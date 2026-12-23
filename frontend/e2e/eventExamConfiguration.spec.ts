@@ -48,8 +48,8 @@ test('admin event cards: mode badge, and interview details only for Exam + Inter
   await expect(rows).toHaveCount(2);
   const a = rows.filter({ hasText: 'LearnIQ Test 31 Oct' });
   const b = rows.filter({ hasText: 'LearnIQ Test 24 Oct' });
-  await expect(a.getByTestId('event-mode')).toHaveText('EXAM ONLY');
-  await expect(b.getByTestId('event-mode')).toHaveText('EXAM + INTERVIEW');
+  await expect(a.getByTestId('event-mode')).toHaveText('Exam Only');
+  await expect(b.getByTestId('event-mode')).toHaveText('Exam + Interview');
   await expect(a).not.toContainText('Interview');
   await expect(a).toContainText('Exam fee ₹10');
   await expect(b).toContainText('Interview eligible 2');

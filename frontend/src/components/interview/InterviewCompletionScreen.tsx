@@ -8,12 +8,11 @@ import { Megaphone } from 'lucide-react';
  * but the results have not been released yet.
  */
 const InterviewCompletionScreen: React.FC<{ announcePassed?: boolean }> = ({ announcePassed }) => (
-  <div className="card-soft rounded-2xl p-6 sm:p-10 border border-[#6C63F2]/30 text-center max-w-xl mx-auto relative overflow-hidden" data-testid="interview-completion">
-    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#8B03ED] to-[#09ACEF]" />
-    <h1 className="font-heading font-bold text-2xl sm:text-3xl text-text-primary">🎉 Congratulations!</h1>
+  <div className="card-soft rounded-2xl p-6 sm:p-10 border border-brand-primary/30 text-center max-w-xl mx-auto relative overflow-hidden" data-testid="interview-completion">
+    <h1 className="font-heading font-bold text-2xl sm:text-3xl text-text-primary">Congratulations!</h1>
     <h2 className="font-heading font-semibold text-lg sm:text-xl text-text-primary mt-2">Your Interview Has Been Completed Successfully!</h2>
-    <div className="mt-5 p-4 rounded-xl bg-[#FFC24B]/10 border border-[#FFC24B]/40">
-      <p className="text-sm font-semibold text-text-primary flex items-center justify-center gap-2"><Megaphone className="w-4 h-4 text-[#B7791F]" aria-hidden="true" /> 📢 Results Announcement</p>
+    <div className="mt-5 p-4 rounded-xl bg-warning-soft border border-warning/40">
+      <p className="text-sm font-semibold text-text-primary flex items-center justify-center gap-2"><Megaphone className="w-4 h-4 text-warning" aria-hidden="true" /> Results Announcement</p>
       {announcePassed ? (
         <p className="mt-2 text-sm text-text-secondary leading-relaxed" data-testid="announce-pending">Your results are being finalised and will appear on your LearnIQ dashboard as soon as they are published.</p>
       ) : (

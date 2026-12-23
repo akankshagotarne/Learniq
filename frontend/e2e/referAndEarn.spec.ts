@@ -247,7 +247,7 @@ test.describe('Unlock the exam and the interview separately', () => {
     await page.goto('/student/exams');
     const pair = card(page);
     await expect(pair.getByTestId('interview-unlocked-badge')).toBeVisible();
-    await expect(pair.getByTestId('interview-via')).toContainText('₹10');
+    await expect(pair.getByTestId('interview-via')).toContainText('Unlocked with an online payment');
     await expect(pair.getByTestId('interview-unlocked-wait')).toContainText('Complete your exam first');
     await expect(pair.getByTestId('interview-unlock-pay')).toHaveCount(0);
     await expect(pair.getByTestId('interview-use-credit')).toHaveCount(0);

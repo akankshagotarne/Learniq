@@ -155,7 +155,8 @@ test('logout ends this session on the server (with its own token) before leaving
   let auth: string | undefined;
   await page.route('**/api/auth/logout', (route) => { auth = route.request().headers().authorization; return fulfill(route, 200, { success: true }); });
   await page.goto('/student');
-  await page.getByRole('button', { name: /Log ?out|Sign ?out/i }).first().click();
+  await page.getByRole('button', { name: /Account menu/i }).click();
+  await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/login$/);
   expect(auth).toBe('Bearer test-student'); // only this session is ended (the server reads the session from the token)
 });

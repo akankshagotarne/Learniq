@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Gift, Copy, Check, Share2, Users, BadgeCheck, Ticket, Wallet, Loader2, AlertTriangle, UserPlus, GraduationCap, ChevronLeft, ChevronRight, Send, MessageCircle } from 'lucide-react';
+import { Copy, Check, Share2, Ticket, Loader2, AlertTriangle, UserPlus, GraduationCap, ChevronLeft, ChevronRight, Send, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Sidebar from '../../components/layout/Sidebar';
 import { Link } from 'react-router-dom';
@@ -22,17 +22,16 @@ const copyText = async (text: string): Promise<boolean> => {
   } catch { return false; }
 };
 
-const StatCard: React.FC<{ icon: React.ElementType; label: string; value: number; hint?: string; tone: string; testId: string }> = ({ icon: Icon, label, value, hint, tone, testId }) => (
-  <div className="card-soft rounded-card border border-border-subtle p-4" data-testid={testId}>
-    <span className={`inline-flex w-9 h-9 rounded-xl items-center justify-center ${tone}`}><Icon className="w-[18px] h-[18px]" aria-hidden /></span>
-    <p className="mt-3 text-2xl font-heading font-bold text-text-primary" data-testid={`${testId}-value`}>{value}</p>
-    <p className="text-xs font-semibold text-text-secondary">{label}</p>
-    {hint && <p className="text-[11px] text-text-muted mt-0.5">{hint}</p>}
+const StatCard: React.FC<{ label: string; value: number; hint?: string; testId: string }> = ({ label, value, hint, testId }) => (
+  <div className="card-soft px-3.5 py-3" data-testid={testId}>
+    <p className="text-sm text-text-secondary leading-tight">{label}</p>
+    <p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words" data-testid={`${testId}-value`}>{value}</p>
+    {hint && <p className="text-xs text-text-muted mt-0.5">{hint}</p>}
   </div>
 );
 
 const STATUS_STYLE: Record<string, string> = {
-  Successful: 'bg-[#DCFCE7] text-[#15803D]', Pending: 'bg-[#FEF3C7] text-[#B45309]', 'Under review': 'bg-[#E0E7FF] text-[#4338CA]', Rejected: 'bg-[#FFE4EC] text-[#9D174D]',
+  Successful: 'bg-success-soft text-success', Pending: 'bg-warning-soft text-warning', 'Under review': 'bg-brand-soft text-brand-primary', Rejected: 'bg-danger-soft text-danger',
 };
 
 const ReferAndEarnPage: React.FC = () => {
@@ -86,68 +85,67 @@ const ReferAndEarnPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto" data-testid="refer-page">
-          <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Rewards</p>
-          <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary flex items-center gap-2"><Gift className="w-6 h-6 text-[#FFC24B]" aria-hidden /> Refer &amp; Earn</h1>
-          <p className="text-text-secondary text-sm mt-1 mb-6">Refer friends to LearnIQ and earn 1 exam credit when they make their first successful exam or interview payment. One credit unlocks either your Olympiad exam or your interview.</p>
-          <p className="text-text-secondary text-xs -mt-4 mb-6" data-testid="refer-explainer">Your friend must complete registration using your referral code and make their first successful payment for an eligible LearnIQ exam or interview. Signing up alone does not earn a credit.</p>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-5xl mx-auto" data-testid="refer-page">
+          <h1 className="page-title">Refer &amp; Earn</h1>
+          <p className="text-text-secondary text-sm mt-0.5 mb-1 max-w-[75ch]">Refer friends to LearnIQ and earn 1 exam credit when they make their first successful exam or interview payment. One credit unlocks either your Olympiad exam or your interview.</p>
+          <p className="text-text-secondary text-sm mb-4 max-w-[75ch]" data-testid="refer-explainer">Your friend must complete registration using your referral code and make their first successful payment for an eligible LearnIQ exam or interview. Signing up alone does not earn a credit.</p>
 
           {error && (
-            <div className="rounded-xl border border-[#F9A8C0] bg-[#FFE4EC] p-4 mb-5 text-sm text-[#9D174D]" role="alert" data-testid="refer-error">
+            <div className="rounded-xl border border-danger/30 bg-danger-soft p-4 mb-5 text-sm text-danger" role="alert" data-testid="refer-error">
               <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="w-4 h-4" aria-hidden /> {error}</p>
-              <button onClick={loadOverview} className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-border-subtle text-text-primary">Try again</button>
+              <button onClick={loadOverview} className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-border-subtle text-text-primary">Try again</button>
             </div>
           )}
           {!data && !error && <div className="flex items-center justify-center gap-3 py-24 text-sm text-text-secondary" data-testid="refer-loading"><Loader2 className="w-5 h-5 animate-spin text-brand-primary" aria-hidden /> Loading…</div>}
 
           {data && s && (
             <>
-              {!data.enabled && <div className="rounded-xl border border-[#FCD34D] bg-[#FEF3C7] p-3 mb-4 text-sm text-[#92400E]" data-testid="refer-paused">The referral programme is paused right now. Your credits are safe and can still be used.</div>}
+              {!data.enabled && <div className="rounded-xl border border-warning/30 bg-warning-soft p-3 mb-4 text-sm text-warning" data-testid="refer-paused">The referral programme is paused right now. Your credits are safe and can still be used.</div>}
 
-              <section className="rounded-card p-5 sm:p-6 mb-5 text-white bg-gradient-to-br from-[#5B52E8] to-[#4F7BF0] shadow-md" aria-labelledby="credit-card-title" data-testid="credit-balance-card">
+              <section className="rounded-xl p-4 sm:p-5 mb-4 bg-brand-soft" aria-labelledby="credit-card-title" data-testid="credit-balance-card">
                 <div className="flex items-center gap-4">
-                  <span className="flex-shrink-0 w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center" aria-hidden><Ticket className="w-7 h-7" /></span>
+                  <span className="flex-shrink-0 w-14 h-14 rounded-2xl bg-surface text-brand-primary flex items-center justify-center" aria-hidden><Ticket className="w-7 h-7" /></span>
                   <div className="min-w-0">
-                    <h2 id="credit-card-title" className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-white/90">Available Exam Credits</h2>
-                    <p className="font-heading font-extrabold leading-none text-5xl sm:text-6xl mt-1 tabular-nums break-all" data-testid="credit-balance-value" aria-label={`Available exam credits: ${available}`}>{available}</p>
+                    <h2 id="credit-card-title" className="text-sm font-semibold text-text-secondary">Available Exam Credits</h2>
+                    <p className="font-heading font-semibold leading-none text-4xl mt-1 text-text-primary tabular-nums break-all" data-testid="credit-balance-value" aria-label={`Available exam credits: ${available}`}>{available}</p>
                   </div>
                 </div>
-                <p className="mt-4 text-sm text-white/95" data-testid="credit-balance-message">
+                <p className="mt-4 text-sm text-text-primary" data-testid="credit-balance-message">
                   {available <= 0 ? 'Share your referral code to earn exam credits.'
                     : available === 1 ? 'Use 1 credit to unlock one eligible exam or interview.'
                     : available === 2 ? 'Use 1 credit for an eligible exam and 1 credit for an eligible interview.'
                     : `You have ${available} credits. Each credit unlocks one eligible exam or one eligible interview.`}
                 </p>
-                <p className="mt-1 text-xs text-white/85" data-testid="credit-balance-rule">1 exam credit = 1 eligible exam OR 1 eligible interview. Use your credits to unlock eligible exams or interviews without payment.</p>
+                <p className="mt-1 text-sm text-text-secondary" data-testid="credit-balance-rule">1 exam credit = 1 eligible exam OR 1 eligible interview. Use your credits to unlock eligible exams or interviews without payment.</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {available <= 0 ? (
-                    <button onClick={canNativeShare ? nativeShare : () => doCopy('link')} className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl bg-white text-[#4338CA] text-sm font-semibold hover:bg-white/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" data-testid="credit-share">
+                    <button onClick={canNativeShare ? nativeShare : () => doCopy('link')} className="btn-primary" data-testid="credit-share">
                       <Share2 className="w-4 h-4" aria-hidden /> Share Referral Link
                     </button>
                   ) : (
-                    <Link to="/student/exams" className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl bg-white text-[#4338CA] text-sm font-semibold hover:bg-white/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" data-testid="credit-explore">
+                    <Link to="/student/exams" className="btn-primary" data-testid="credit-explore">
                       <GraduationCap className="w-4 h-4" aria-hidden /> Explore Eligible Exams
                     </Link>
                   )}
-                  <button onClick={() => { setTab('history'); setPage(1); document.getElementById('referral-lists')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl border border-white/60 text-white text-sm font-semibold hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" data-testid="credit-history-link">
+                  <button onClick={() => { setTab('history'); setPage(1); document.getElementById('referral-lists')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="btn-secondary" data-testid="credit-history-link">
                     View Credit History
                   </button>
                 </div>
               </section>
 
               <section className="card-soft rounded-card border border-border-subtle p-5 mb-5" aria-label="Your referral code">
-                <p className="text-xs font-semibold text-text-secondary uppercase tracking-wide">Your referral code</p>
+                <p className="text-xs font-semibold text-text-secondary">Your referral code</p>
                 <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-3">
-                  <div className="flex-1 min-w-0 rounded-xl border-2 border-dashed border-brand-primary/50 bg-surface-alt px-4 py-3 text-center sm:text-left">
-                    <span className="font-mono text-2xl sm:text-3xl font-bold tracking-[0.2em] text-brand-primary select-all" data-testid="refer-code">{data.code}</span>
+                  <div className="flex-1 min-w-0 rounded-xl border border-border-strong bg-surface-alt px-4 py-3 text-center sm:text-left">
+                    <span className="font-mono text-2xl font-bold tracking-[0.15em] text-brand-primary select-all" data-testid="refer-code">{data.code}</span>
                   </div>
                   <button onClick={() => doCopy('code')} className="btn-primary inline-flex items-center justify-center gap-2 min-h-[44px]" data-testid="copy-code">
                     {copied === 'code' ? <Check className="w-4 h-4" aria-hidden /> : <Copy className="w-4 h-4" aria-hidden />} {copied === 'code' ? 'Copied' : 'Copy code'}
                   </button>
                 </div>
 
-                <p className="text-xs font-semibold text-text-secondary uppercase tracking-wide mt-5">Your referral link</p>
+                <p className="text-xs font-semibold text-text-secondary mt-5">Your referral link</p>
                 <div className="mt-2 flex flex-col sm:flex-row gap-2">
                   <input readOnly value={data.link} onFocus={e => e.currentTarget.select()} className="input-field flex-1 min-w-0 text-sm" aria-label="Referral link" data-testid="refer-link" />
                   <button onClick={() => doCopy('link')} className="btn-outline inline-flex items-center justify-center gap-2 min-h-[44px]" data-testid="copy-link">
@@ -156,10 +154,10 @@ const ReferAndEarnPage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2" data-testid="share-row">
-                  <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl bg-[#25D366] text-white text-sm font-semibold hover:opacity-90" data-testid="share-whatsapp">
+                  <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="btn-secondary" data-testid="share-whatsapp">
                     <MessageCircle className="w-4 h-4" aria-hidden /> WhatsApp
                   </a>
-                  <a href={`https://t.me/share/url?url=${encodeURIComponent(data.link)}&text=${encodeURIComponent(`Join me on LearnIQ! Use my referral code ${data.code}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl bg-[#229ED9] text-white text-sm font-semibold hover:opacity-90" data-testid="share-telegram">
+                  <a href={`https://t.me/share/url?url=${encodeURIComponent(data.link)}&text=${encodeURIComponent(`Join me on LearnIQ! Use my referral code ${data.code}.`)}`} target="_blank" rel="noopener noreferrer" className="btn-secondary" data-testid="share-telegram">
                     <Send className="w-4 h-4" aria-hidden /> Telegram
                   </a>
                   {canNativeShare && (
@@ -170,12 +168,12 @@ const ReferAndEarnPage: React.FC = () => {
                 </div>
               </section>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-5" data-testid="refer-stats">
-                <StatCard testId="stat-total" icon={Users} label="Total referrals" value={s.totalReferrals} hint="Friends who registered with your code" tone="bg-[#E0E7FF] text-[#4338CA]" />
-                <StatCard testId="stat-pending" icon={Users} label="Pending" value={s.pending} hint="Waiting for their first payment" tone="bg-[#FEF3C7] text-[#B45309]" />
-                <StatCard testId="stat-successful" icon={BadgeCheck} label="Successful" value={s.successful} hint="First payment made, credit added" tone="bg-[#DCFCE7] text-[#16A34A]" />
-                <StatCard testId="stat-earned" icon={Ticket} label="Credits earned" value={s.creditsEarned} hint={s.creditsFromAdmin ? `+ ${s.creditsFromAdmin} from LearnIQ` : 'From referrals'} tone="bg-[#FEF3C7] text-[#D97706]" />
-                <StatCard testId="stat-used" icon={GraduationCap} label="Credits used" value={s.creditsUsed} hint="Used for exams / interviews" tone="bg-[#E0E7FF] text-[#4338CA]" />
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-5" data-testid="refer-stats">
+                <StatCard testId="stat-total" label="Total referrals" value={s.totalReferrals} hint="Friends who registered with your code" />
+                <StatCard testId="stat-pending" label="Pending" value={s.pending} hint="Waiting for their first payment" />
+                <StatCard testId="stat-successful" label="Successful" value={s.successful} hint="First payment made, credit added" />
+                <StatCard testId="stat-earned" label="Credits earned" value={s.creditsEarned} hint={s.creditsFromAdmin ? `+ ${s.creditsFromAdmin} from LearnIQ` : 'From referrals'} />
+                <StatCard testId="stat-used" label="Credits used" value={s.creditsUsed} hint="Used for exams / interviews" />
               </div>
               {(s.pending > 0 || s.underReview > 0) && (
                 <p className="text-xs text-text-secondary -mt-2 mb-5" data-testid="stat-notes">
@@ -198,24 +196,24 @@ const ReferAndEarnPage: React.FC = () => {
                     </li>
                   ))}
                 </ol>
-                <p className="text-[11px] text-text-muted mt-2">Credits are earned only when a genuinely new student registers with your code and makes a first successful payment. They cannot be sold or transferred, and they do not expire. LearnIQ may review referrals that look unusual.</p>
+                <p className="text-xs text-text-muted mt-2">Credits are earned only when a genuinely new student registers with your code and makes a first successful payment. They cannot be sold or transferred, and they do not expire. LearnIQ may review referrals that look unusual.</p>
               </section>
 
               <div id="referral-lists" className="flex gap-2 mb-3 scroll-mt-20" role="tablist" aria-label="Referral lists">
                 {([['referrals', 'My referrals'], ['history', 'Credit history']] as const).map(([k, label]) => (
                   <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setPage(1); }} data-testid={`tab-${k}`}
-                    className={`text-xs font-semibold px-4 py-2 rounded-full border transition-colors ${tab === k ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface text-text-primary border-border-subtle hover:bg-surface-alt'}`}>{label}</button>
+                    className={`text-sm font-semibold px-3 min-h-[44px] rounded-xl border ${tab === k ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface text-text-primary border-border-subtle hover:bg-surface-alt'}`}>{label}</button>
                 ))}
               </div>
 
               <div className={`card-soft rounded-card border border-border-subtle overflow-hidden ${tabLoading ? 'opacity-60' : ''}`} aria-busy={tabLoading}>
                 {tabError ? (
-                  <div className="p-6 text-sm text-[#9D174D]" role="alert">{tabError}</div>
+                  <div className="p-6 text-sm text-danger" role="alert">{tabError}</div>
                 ) : tab === 'referrals' ? (
                   !refs || refs.rows.length === 0 ? (
                     <div className="p-10 text-center text-sm text-text-secondary" data-testid="referrals-empty">{tabLoading ? 'Loading…' : 'No referrals yet. Share your code to get started.'}</div>
                   ) : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                       <table className="w-full text-sm min-w-[480px]" data-testid="referrals-table">
                         <thead className="bg-surface-alt border-b border-border-subtle"><tr>{['#', 'Friend', 'Joined on', 'Status', 'Credit'].map(h => <th key={h} className="text-left px-3 py-2 text-xs font-semibold text-text-secondary whitespace-nowrap">{h}</th>)}</tr></thead>
                         <tbody>
@@ -224,7 +222,7 @@ const ReferAndEarnPage: React.FC = () => {
                               <td className="px-3 py-2.5 text-text-muted">{r.no}</td>
                               <td className="px-3 py-2.5 font-semibold text-text-primary">{r.name}</td>
                               <td className="px-3 py-2.5 whitespace-nowrap">{formatISTDate(r.registeredAt)}</td>
-                              <td className="px-3 py-2.5"><span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${STATUS_STYLE[r.status] || ''}`}>{r.status}</span></td>
+                              <td className="px-3 py-2.5"><span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_STYLE[r.status] || ''}`}>{r.status}</span></td>
                               <td className="px-3 py-2.5 font-semibold">{r.credits > 0 ? `+${r.credits}` : '—'}</td>
                             </tr>
                           ))}
@@ -235,7 +233,7 @@ const ReferAndEarnPage: React.FC = () => {
                 ) : !hist || hist.rows.length === 0 ? (
                   <div className="p-10 text-center text-sm text-text-secondary" data-testid="history-empty">{tabLoading ? 'Loading…' : 'No credit activity yet.'}</div>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                     <table className="w-full text-sm min-w-[480px]" data-testid="history-table">
                       <thead className="bg-surface-alt border-b border-border-subtle"><tr>{['Date', 'Activity', 'Credits'].map(h => <th key={h} className="text-left px-3 py-2 text-xs font-semibold text-text-secondary">{h}</th>)}</tr></thead>
                       <tbody>
@@ -243,7 +241,7 @@ const ReferAndEarnPage: React.FC = () => {
                           <tr key={t.id} className="border-b border-border-subtle last:border-0" data-testid="history-row">
                             <td className="px-3 py-2.5 whitespace-nowrap">{formatISTDate(t.at)}</td>
                             <td className="px-3 py-2.5"><span className="font-semibold text-text-primary">{t.label}</span>{t.component ? <span className="sr-only"> ({t.component === 'INTERVIEW' ? 'interview' : 'exam'})</span> : null}{t.examTitle ? <span className="block text-xs text-text-secondary">{t.examTitle}</span> : null}</td>
-                            <td className={`px-3 py-2.5 font-bold ${t.delta > 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}>{t.delta > 0 ? `+${t.delta}` : t.delta}</td>
+                            <td className={`px-3 py-2.5 font-bold ${t.delta > 0 ? 'text-success' : 'text-danger'}`}>{t.delta > 0 ? `+${t.delta}` : t.delta}</td>
                           </tr>
                         ))}
                       </tbody>

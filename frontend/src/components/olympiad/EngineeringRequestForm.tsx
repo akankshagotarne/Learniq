@@ -62,23 +62,23 @@ const EngineeringRequestForm: React.FC<Props> = ({ initial, onSubmitted }) => {
 
   const field = (k: keyof FormValues, label: string, opts?: { required?: boolean; placeholder?: string }) => (
     <div className="min-w-0">
-      <label htmlFor={`eng-${k}`} className="block text-xs font-semibold text-text-secondary mb-1">{label}{opts?.required !== false && <span className="text-[#E1447A]"> *</span>}</label>
+      <label htmlFor={`eng-${k}`} className="block text-xs font-semibold text-text-secondary mb-1">{label}{opts?.required !== false && <span className="text-danger"> *</span>}</label>
       <input
         id={`eng-${k}`} name={k} value={form[k] || ''} onChange={set(k)} maxLength={MAX + 20} autoComplete="off"
         placeholder={opts?.placeholder} className="input-field w-full" aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `eng-${k}-err` : undefined}
       />
-      {errors[k] && <p id={`eng-${k}-err`} className="text-[11px] text-[#E1447A] mt-1" role="alert">{errors[k]}</p>}
+      {errors[k] && <p id={`eng-${k}-err`} className="text-xs text-danger mt-1" role="alert">{errors[k]}</p>}
     </div>
   );
 
   const select = (k: 'degree' | 'year', label: string, options: string[]) => (
     <div className="min-w-0">
-      <label htmlFor={`eng-${k}`} className="block text-xs font-semibold text-text-secondary mb-1">{label} <span className="text-[#E1447A]">*</span></label>
+      <label htmlFor={`eng-${k}`} className="block text-xs font-semibold text-text-secondary mb-1">{label} <span className="text-danger">*</span></label>
       <select id={`eng-${k}`} name={k} value={form[k]} onChange={set(k)} className="input-field w-full" aria-invalid={!!errors[k]}>
         {k === 'year' && <option value="">Select…</option>}
         {options.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
-      {errors[k] && <p className="text-[11px] text-[#E1447A] mt-1" role="alert">{errors[k]}</p>}
+      {errors[k] && <p className="text-xs text-danger mt-1" role="alert">{errors[k]}</p>}
     </div>
   );
 
@@ -99,7 +99,7 @@ const EngineeringRequestForm: React.FC<Props> = ({ initial, onSubmitted }) => {
         {select('year', 'Year of study', YEARS)}
         {field('rollNumber', 'Roll / enrollment number (optional)', { required: false })}
       </div>
-      <p className="text-[11px] text-text-muted">Your name and email are taken from your LearnIQ account. An administrator reviews every request before you can start.</p>
+      <p className="text-xs text-text-muted">Your name and email are taken from your LearnIQ account. An administrator reviews every request before you can start.</p>
       <button type="submit" disabled={busy} className="btn-primary w-full sm:w-auto min-h-[44px] py-3 px-6 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-70">
         {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : <><Send className="w-4 h-4" /> Request to Join</>}
       </button>

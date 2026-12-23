@@ -63,5 +63,5 @@ export const INTERVIEW_LABEL: Record<InterviewStatus, string> = {
 };
 export const RESULT_LABEL: Record<ResultStatus, string> = { PENDING: 'Pending', PROVISIONAL: 'Provisional', FINALIZED: 'Finalized', PUBLISHED: 'Published' };
 export const RESULT_CLS: Record<ResultStatus, string> = {
-  PENDING: 'bg-gray-100 text-gray-700', PROVISIONAL: 'bg-amber-50 text-amber-800', FINALIZED: 'bg-emerald-50 text-emerald-700', PUBLISHED: 'bg-indigo-50 text-indigo-700',
+  PENDING: 'bg-surface-alt text-text-secondary', PROVISIONAL: 'bg-warning-soft text-warning', FINALIZED: 'bg-success-soft text-success', PUBLISHED: 'bg-brand-soft text-brand-primary',
 };

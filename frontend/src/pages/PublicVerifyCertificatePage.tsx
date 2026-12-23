@@ -36,10 +36,6 @@ const PublicVerifyCertificatePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-page flex items-center justify-center p-4 relative overflow-hidden transition-colors">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-20 left-10 w-96 h-96 bg-[#6C63F2]/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#FFC24B]/10 rounded-full blur-3xl" />
-      </div>
 
       <div className="relative z-10 w-full max-w-lg">
         <div className="text-center mb-6">
@@ -48,7 +44,7 @@ const PublicVerifyCertificatePage: React.FC = () => {
           <p className="text-text-secondary text-sm flex items-center justify-center gap-1.5"><ShieldCheck className="w-4 h-4 text-brand-primary" /> Certificate Verification</p>
         </div>
 
-        <div className="card-soft p-6 sm:p-8 rounded-card border border-border-subtle shadow-soft" data-testid="verify-card">
+        <div className="card-soft p-6 sm:p-8 rounded-card border border-border-subtle" data-testid="verify-card">
           {state.kind === 'loading' && (
             <div className="flex items-center justify-center gap-3 py-10 text-sm text-text-secondary">
               <Loader2 className="w-5 h-5 animate-spin text-brand-primary" /> Checking certificate…
@@ -58,8 +54,8 @@ const PublicVerifyCertificatePage: React.FC = () => {
           {state.kind === 'found' && state.data.valid && (
             <>
               <div className="text-center mb-5">
-                <div className="w-14 h-14 rounded-full bg-[#DCFCE7] border border-[#86EFAC] flex items-center justify-center mx-auto mb-3"><CheckCircle2 className="w-7 h-7 text-[#16A34A]" /></div>
-                <h1 className="font-heading text-xl font-bold text-[#16A34A]" data-testid="verify-status">✓ Certificate Valid</h1>
+                <div className="w-14 h-14 rounded-full bg-success-soft border border-success/30 flex items-center justify-center mx-auto mb-3"><CheckCircle2 className="w-7 h-7 text-success" /></div>
+                <h1 className="font-heading text-xl font-bold text-success" data-testid="verify-status">Certificate Valid</h1>
               </div>
               <dl>
                 <Row label="Certificate No." value={<span className="font-mono">{state.data.certificateNumber}</span>} />
@@ -71,13 +67,13 @@ const PublicVerifyCertificatePage: React.FC = () => {
                   <>
                     <Row label="Test status" value="Participated" />
                     {!/^not applicable$/i.test(state.data.interviewStatus ?? '') && <Row label="Interview status" value={state.data.interviewStatus ?? '—'} />}
-                    <Row label="Overall remarks" value={<span className="text-[#16A34A]">Active Participant</span>} />
+                    <Row label="Overall remarks" value={<span className="text-success">Active Participant</span>} />
                   </>
                 ) : (
                   <>
                     <Row label="Test score" value={state.data.scoreLabel ?? `${state.data.percentage}%`} />
                     {!/^not applicable$/i.test(state.data.interviewStatus ?? '') && <Row label="Interview status" value={state.data.interviewStatus ?? '—'} />}
-                    <Row label="Overall result" value={<span className="text-[#16A34A]">{state.data.resultLabel ?? state.data.result}{state.data.grade ? ` / ${state.data.grade}` : ''}</span>} />
+                    <Row label="Overall result" value={<span className="text-success">{state.data.resultLabel ?? state.data.result}{state.data.grade ? ` / ${state.data.grade}` : ''}</span>} />
                   </>
                 )}
                 <Row label="Date of Issue" value={state.data.issueDateLabel} />
@@ -87,7 +83,7 @@ const PublicVerifyCertificatePage: React.FC = () => {
 
           {state.kind === 'found' && !state.data.valid && state.data.status === 'PENDING' && (
             <div className="text-center">
-              <div className="w-14 h-14 rounded-full bg-[#FEF3C7] border border-[#FCD34D] flex items-center justify-center mx-auto mb-3"><AlertTriangle className="w-7 h-7 text-[#D97706]" /></div>
+              <div className="w-14 h-14 rounded-full bg-warning-soft border border-warning/30 flex items-center justify-center mx-auto mb-3"><AlertTriangle className="w-7 h-7 text-warning" /></div>
               <h1 className="font-heading text-xl font-bold text-text-primary" data-testid="verify-status">Certificate not issued yet</h1>
               <p className="text-sm text-text-secondary mt-2">{state.data.message || 'Results have not been officially published yet. This certificate cannot be verified until the declaration.'}</p>
               <div className="mt-5 p-3 rounded-xl bg-surface-alt border border-border-subtle">
@@ -99,16 +95,16 @@ const PublicVerifyCertificatePage: React.FC = () => {
 
           {state.kind === 'found' && !state.data.valid && state.data.status === 'INVALID' && (
             <div className="text-center">
-              <div className="w-14 h-14 rounded-full bg-[#FFE4EC] border border-[#F9A8C0] flex items-center justify-center mx-auto mb-3"><XCircle className="w-7 h-7 text-[#E1447A]" /></div>
-              <h1 className="font-heading text-xl font-bold text-[#E1447A]" data-testid="verify-status">✕ Certificate Invalid</h1>
+              <div className="w-14 h-14 rounded-full bg-danger-soft border border-danger/30 flex items-center justify-center mx-auto mb-3"><XCircle className="w-7 h-7 text-danger" /></div>
+              <h1 className="font-heading text-xl font-bold text-danger" data-testid="verify-status">Certificate Invalid</h1>
               <p className="text-sm text-text-secondary mt-2">{state.data.message || 'This certificate could not be verified.'}</p>
             </div>
           )}
 
           {state.kind === 'found' && !state.data.valid && state.data.status === 'REVOKED' && (
             <div className="text-center">
-              <div className="w-14 h-14 rounded-full bg-[#FFE4EC] border border-[#F9A8C0] flex items-center justify-center mx-auto mb-3"><XCircle className="w-7 h-7 text-[#E1447A]" /></div>
-              <h1 className="font-heading text-xl font-bold text-[#E1447A]" data-testid="verify-status">✕ Certificate Revoked</h1>
+              <div className="w-14 h-14 rounded-full bg-danger-soft border border-danger/30 flex items-center justify-center mx-auto mb-3"><XCircle className="w-7 h-7 text-danger" /></div>
+              <h1 className="font-heading text-xl font-bold text-danger" data-testid="verify-status">Certificate Revoked</h1>
               <p className="text-sm text-text-secondary mt-2">This certificate is no longer valid.</p>
               <div className="mt-5 p-3 rounded-xl bg-surface-alt border border-border-subtle">
                 <p className="text-xs text-text-muted">Certificate Number</p>
@@ -119,7 +115,7 @@ const PublicVerifyCertificatePage: React.FC = () => {
 
           {state.kind === 'missing' && (
             <div className="text-center">
-              <div className="w-14 h-14 rounded-full bg-[#FEF3C7] border border-[#FCD34D] flex items-center justify-center mx-auto mb-3"><AlertTriangle className="w-7 h-7 text-[#D97706]" /></div>
+              <div className="w-14 h-14 rounded-full bg-warning-soft border border-warning/30 flex items-center justify-center mx-auto mb-3"><AlertTriangle className="w-7 h-7 text-warning" /></div>
               <h1 className="font-heading text-xl font-bold text-text-primary" data-testid="verify-status">Certificate not found</h1>
               <p className="text-sm text-text-secondary mt-2">We could not find a LearnIQ certificate with the number <span className="font-mono font-semibold">{certificateNumber}</span>. Please check the number and try again.</p>
             </div>
@@ -127,7 +123,7 @@ const PublicVerifyCertificatePage: React.FC = () => {
 
           {state.kind === 'error' && (
             <div className="text-center">
-              <div className="w-14 h-14 rounded-full bg-[#FEF3C7] border border-[#FCD34D] flex items-center justify-center mx-auto mb-3"><AlertTriangle className="w-7 h-7 text-[#D97706]" /></div>
+              <div className="w-14 h-14 rounded-full bg-warning-soft border border-warning/30 flex items-center justify-center mx-auto mb-3"><AlertTriangle className="w-7 h-7 text-warning" /></div>
               <h1 className="font-heading text-lg font-bold text-text-primary" data-testid="verify-status">Verification unavailable</h1>
               <p className="text-sm text-text-secondary mt-2">We could not reach the server just now. Please try again in a moment.</p>
             </div>

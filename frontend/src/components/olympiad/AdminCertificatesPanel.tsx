@@ -10,10 +10,10 @@ interface ExamOption { _id: string; title: string; standard: number }
 
 const GRADES = ['A+', 'A', 'B+', 'B'];
 const gradeStyle: Record<string, string> = {
-  'A+': 'bg-[#FEF3C7] text-[#B45309]',
-  A: 'bg-[#DCFCE7] text-[#16A34A]',
-  'B+': 'bg-[#E0F2FE] text-[#0284C7]',
-  B: 'bg-[#EDE9FE] text-[#6C63F2]',
+  'A+': 'bg-warning-soft text-warning',
+  A: 'bg-success-soft text-success',
+  'B+': 'bg-brand-soft text-brand-primary',
+  B: 'bg-brand-soft text-brand-primary',
 };
 const selectCls = 'px-3 py-2 bg-surface border border-border-subtle rounded-xl text-xs text-text-primary';
 
@@ -90,7 +90,7 @@ const AdminCertificatesPanel: React.FC<{ examId?: string; exams: ExamOption[] }>
   return (
     <div data-testid="admin-certificates">
       <div className="flex flex-wrap items-center gap-2 mb-4 text-xs text-text-secondary">
-        <span className="inline-flex items-center gap-1 font-semibold text-text-primary"><Award className="w-4 h-4 text-[#FFC24B]" /> Certificates</span>
+        <span className="inline-flex items-center gap-1 font-semibold text-text-primary"><Award className="w-4 h-4 text-warning" /> Certificates</span>
         {(examId || exam !== 'all') && (
           <button
             disabled={busy !== null}
@@ -155,10 +155,10 @@ const AdminCertificatesPanel: React.FC<{ examId?: string; exams: ExamOption[] }>
             <option value="VALID">Valid</option>
             <option value="REVOKED">Revoked</option>
           </select>
-          <label className="flex items-center gap-1 text-[11px] text-text-muted">From
+          <label className="flex items-center gap-1 text-xs text-text-muted">From
             <input type="date" value={from} onChange={e => setFrom(e.target.value)} aria-label="Issued from" className={selectCls} />
           </label>
-          <label className="flex items-center gap-1 text-[11px] text-text-muted">To
+          <label className="flex items-center gap-1 text-xs text-text-muted">To
             <input type="date" value={to} onChange={e => setTo(e.target.value)} aria-label="Issued to" className={selectCls} />
           </label>
           <button onClick={clearFilters} className="flex items-center gap-1 text-xs font-semibold py-2 px-3 rounded-xl border border-border-subtle bg-surface-alt text-text-primary">
@@ -169,7 +169,7 @@ const AdminCertificatesPanel: React.FC<{ examId?: string; exams: ExamOption[] }>
       </div>
 
       <div className="card-soft rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
           <table className="w-full text-xs min-w-[1120px]">
             <thead className="bg-surface-alt text-text-muted">
               <tr className="text-left">
@@ -191,7 +191,7 @@ const AdminCertificatesPanel: React.FC<{ examId?: string; exams: ExamOption[] }>
               {loading && !data ? (
                 <tr><td colSpan={12} className="p-6 text-center text-text-muted">Loading…</td></tr>
               ) : failed ? (
-                <tr><td colSpan={12} className="p-6 text-center text-[#E1447A]">Could not load certificates. <button className="underline font-semibold" onClick={() => setReload(k => k + 1)}>Try again</button></td></tr>
+                <tr><td colSpan={12} className="p-6 text-center text-danger">Could not load certificates. <button className="underline font-semibold" onClick={() => setReload(k => k + 1)}>Try again</button></td></tr>
               ) : rows.length === 0 ? (
                 <tr><td colSpan={12} className="p-6 text-center text-text-muted">No certificates match.</td></tr>
               ) : rows.map(c => (
@@ -202,18 +202,18 @@ const AdminCertificatesPanel: React.FC<{ examId?: string; exams: ExamOption[] }>
                   <td className="p-3 text-text-secondary whitespace-nowrap">{c.standardLabel}</td>
                   <td className="p-3 text-text-secondary max-w-[180px] truncate" title={c.examName}>{c.examName}</td>
                   <td className="p-3 text-text-primary font-semibold">{c.type === 'PARTICIPATION' ? '—' : `${c.percentage}%`}</td>
-                  <td className="p-3">{c.grade ? <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${gradeStyle[c.grade] || ''}`}>{c.grade}</span> : '—'}</td>
-                  <td className={`p-3 font-semibold ${c.result === 'PASS' ? 'text-[#16A34A]' : 'text-text-secondary'}`}>{c.result === 'PASS' ? 'Pass' : c.result === 'BELOW_PASS' ? 'Below pass mark' : 'Participated'}</td>
+                  <td className="p-3">{c.grade ? <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${gradeStyle[c.grade] || ''}`}>{c.grade}</span> : '—'}</td>
+                  <td className={`p-3 font-semibold ${c.result === 'PASS' ? 'text-success' : 'text-text-secondary'}`}>{c.result === 'PASS' ? 'Pass' : c.result === 'BELOW_PASS' ? 'Below pass mark' : 'Participated'}</td>
                   <td className="p-3 text-text-secondary whitespace-nowrap">{c.issueDateLabel}</td>
                   <td className="p-3 whitespace-nowrap" data-testid="generation-status">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${c.generationStatus === 'FAILED' ? 'bg-[#FFE4EC] text-[#E1447A]' : c.generationStatus === 'PENDING' ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-[#DCFCE7] text-[#16A34A]'}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${c.generationStatus === 'FAILED' ? 'bg-danger-soft text-danger' : c.generationStatus === 'PENDING' ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success'}`}>
                       {c.generationStatus === 'FAILED' ? 'Failed' : c.generationStatus === 'PENDING' ? 'Pending' : 'Generated'}
                     </span>
                   </td>
                   <td className="p-3">
                     <span
                       title={c.status === 'REVOKED' ? (c.revokeReason || 'Revoked by an admin') : undefined}
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${c.status === 'VALID' ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#FFE4EC] text-[#E1447A]'}`}
+                      className={`px-2 py-0.5 rounded-full text-xs font-semibold ${c.status === 'VALID' ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'}`}
                     >{c.status === 'VALID' ? 'Valid' : 'Revoked'}</span>
                   </td>
                   <td className="p-3">
@@ -231,13 +231,13 @@ const AdminCertificatesPanel: React.FC<{ examId?: string; exams: ExamOption[] }>
                       {c.status === 'VALID' ? (
                         <button title="Revoke certificate" aria-label={`Revoke ${c.certificateNumber}`} disabled={busy !== null}
                           onClick={() => { setReason(''); setRevoking(c); }}
-                          className="p-1.5 rounded-lg border border-[#F9A8C0] bg-[#FFE4EC] text-[#E1447A] disabled:opacity-50">
+                          className="p-1.5 rounded-lg border border-danger/30 bg-danger-soft text-danger disabled:opacity-50">
                           <Ban className="w-3.5 h-3.5" />
                         </button>
                       ) : (
                         <button title="Reinstate certificate" aria-label={`Reinstate ${c.certificateNumber}`} disabled={busy !== null}
                           onClick={() => void run(`re:${c.certificateNumber}`, async () => { await certificatesApi.adminReinstate(c.certificateNumber); setReload(k => k + 1); }, 'Certificate reinstated.')}
-                          className="p-1.5 rounded-lg border border-[#86EFAC] bg-[#DCFCE7] text-[#16A34A] disabled:opacity-50">
+                          className="p-1.5 rounded-lg border border-success/30 bg-success-soft text-success disabled:opacity-50">
                           <ShieldCheck className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -272,7 +272,7 @@ const AdminCertificatesPanel: React.FC<{ examId?: string; exams: ExamOption[] }>
             <div className="flex justify-end gap-2 mt-4">
               <button onClick={() => setRevoking(null)} className="px-4 py-2 rounded-xl text-xs font-semibold border border-border-subtle bg-surface-alt text-text-primary">Cancel</button>
               <button onClick={() => void confirmRevoke()} disabled={busy !== null}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#E1447A] text-white disabled:opacity-60 inline-flex items-center gap-1.5">
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-danger-fill text-white disabled:opacity-60 inline-flex items-center gap-1.5">
                 {busy?.startsWith('revoke:') && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Revoke certificate
               </button>
             </div>

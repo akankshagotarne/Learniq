@@ -1,7 +1,7 @@
 import ExportToolbar from '../../components/admin/ExportToolbar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Gift, Users, BadgeCheck, Hourglass, ShieldQuestion, Ban, Ticket, Wallet, Download, Search, Loader2, Settings as SettingsIcon, RefreshCw } from 'lucide-react';
+import { Download, Search, Loader2, Settings as SettingsIcon, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Sidebar from '../../components/layout/Sidebar';
 import AdminMentorReferrals from '../../components/referral/AdminMentorReferrals';
@@ -22,12 +22,11 @@ const STD = (n: number | null) => (n === null || n === undefined ? '—' : n ===
 const TX_TYPES = [['REFERRAL_REWARD', 'Referral reward'], ['ADMIN_GRANT', 'Admin grant'], ['EXAM_REDEMPTION', 'Exam redemption'], ['INTERVIEW_REDEMPTION', 'Interview redemption'], ['ADMIN_ADJUSTMENT', 'Adjustment'], ['REVERSAL', 'Reversal']];
 
 // ───────────────────────── overview ─────────────────────────
-const Metric: React.FC<{ icon: React.ElementType; label: string; value: React.ReactNode; hint: string; tone: string; id: string }> = ({ icon: Icon, label, value, hint, tone, id }) => (
-  <div className="card-soft rounded-card border border-border-subtle p-4" data-testid={`metric-${id}`}>
-    <span className={`inline-flex w-9 h-9 rounded-xl items-center justify-center ${tone}`}><Icon className="w-[18px] h-[18px]" aria-hidden /></span>
-    <p className="mt-3 text-2xl font-heading font-bold text-text-primary" data-testid={`metric-${id}-value`}>{value}</p>
-    <p className="text-xs font-semibold text-text-secondary">{label}</p>
-    <p className="text-[11px] text-text-muted mt-0.5">{hint}</p>
+const Metric: React.FC<{ label: string; value: React.ReactNode; hint: string; id: string }> = ({ label, value, hint, id }) => (
+  <div className="card-soft px-3.5 py-3" data-testid={`metric-${id}`}>
+    <p className="text-sm text-text-secondary leading-tight">{label}</p>
+    <p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words" data-testid={`metric-${id}-value`}>{value}</p>
+    <p className="text-xs text-text-muted mt-0.5">{hint}</p>
   </div>
 );
 
@@ -67,19 +66,19 @@ const Overview: React.FC = () => {
         <select className={`${selectCls} w-32`} value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Chart period"><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></select>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <Metric id="total" icon={Users} label="Total referrals" value={m.totalReferrals} hint="Students who joined with a code" tone="bg-[#E0E7FF] text-[#4338CA]" />
-        <Metric id="successful" icon={BadgeCheck} label="Successful referrals" value={m.successfulReferrals} hint={`${m.successRate}% of all referrals`} tone="bg-[#DCFCE7] text-[#16A34A]" />
-        <Metric id="pending" icon={Hourglass} label="Pending rewards" value={m.pendingReferrals} hint="Qualified, credit not yet added" tone="bg-[#FEF3C7] text-[#D97706]" />
-        <Metric id="review" icon={ShieldQuestion} label="Under review" value={m.underReview} hint="Held for a manual check" tone="bg-[#E0E7FF] text-[#4338CA]" />
-        <Metric id="rejected" icon={Ban} label="Rejected" value={m.rejected} hint="Not eligible for a reward" tone="bg-[#FFE4EC] text-[#BE185D]" />
-        <Metric id="awarded" icon={Gift} label="Referral credits awarded" value={m.referralCreditsAwarded} hint="Earned through referrals" tone="bg-[#FEF3C7] text-[#D97706]" />
-        <Metric id="admin" icon={Ticket} label="Admin-granted credits" value={m.adminGrantedCredits} hint={`Adjustments (net): ${m.adjustmentsNet}`} tone="bg-[#CCFBF1] text-[#0D9488]" />
-        <Metric id="redeemed" icon={Wallet} label="Credits redeemed" value={m.creditsRedeemed} hint={`${m.availableCredits} still available`} tone="bg-[#CCFBF1] text-[#0D9488]" />
+        <Metric id="total" label="Total referrals" value={m.totalReferrals} hint="Students who joined with a code" />
+        <Metric id="successful" label="Successful referrals" value={m.successfulReferrals} hint={`${m.successRate}% of all referrals`} />
+        <Metric id="pending" label="Pending rewards" value={m.pendingReferrals} hint="Qualified, credit not yet added" />
+        <Metric id="review" label="Under review" value={m.underReview} hint="Held for a manual check" />
+        <Metric id="rejected" label="Rejected" value={m.rejected} hint="Not eligible for a reward" />
+        <Metric id="awarded" label="Referral credits awarded" value={m.referralCreditsAwarded} hint="Earned through referrals" />
+        <Metric id="admin" label="Admin-granted credits" value={m.adminGrantedCredits} hint={`Adjustments (net): ${m.adjustmentsNet}`} />
+        <Metric id="redeemed" label="Credits redeemed" value={m.creditsRedeemed} hint={`${m.availableCredits} still available`} />
       </div>
       <div className="grid md:grid-cols-3 gap-3 mb-5">
-        <Bars testId="chart-referrals" title="New referrals per day" data={data.referralsByDate} color="#6C63F2" />
-        <Bars testId="chart-issued" title="Credits issued per day" data={data.creditsIssuedByDate} color="#16A34A" />
-        <Bars testId="chart-redeemed" title="Credits used per day" data={data.creditsRedeemedByDate} color="#F59E0B" />
+        <Bars testId="chart-referrals" title="New referrals per day" data={data.referralsByDate} color="rgb(var(--c-brand-fill))" />
+        <Bars testId="chart-issued" title="Credits issued per day" data={data.creditsIssuedByDate} color="rgb(var(--c-brand-fill))" />
+        <Bars testId="chart-redeemed" title="Credits used per day" data={data.creditsRedeemedByDate} color="rgb(var(--c-brand-fill))" />
       </div>
       <section className="card-soft rounded-card border border-border-subtle p-4" aria-label="Top referrers">
         <h3 className="font-heading font-bold text-text-primary mb-2">Top referrers</h3>
@@ -121,7 +120,7 @@ const ReferralDetail: React.FC<{ id: string; onClose: () => void; onChanged: () 
   };
 
   const person = (label: string, p: AdminReferralDetail['referrer']) => (
-    <div className="min-w-0"><p className="text-[11px] text-text-muted">{label}</p><p className="font-semibold text-text-primary break-words">{p.name}{p.deleted ? ' (account deleted)' : ''}</p><p className="text-xs text-text-secondary break-all">{p.email || '—'}</p><p className="text-xs text-text-secondary">{p.phone || '—'} · {STD(p.standard)}</p></div>
+    <div className="min-w-0"><p className="text-xs text-text-muted">{label}</p><p className="font-semibold text-text-primary break-words">{p.name}{p.deleted ? ' (account deleted)' : ''}</p><p className="text-xs text-text-secondary break-all">{p.email || '—'}</p><p className="text-xs text-text-secondary">{p.phone || '—'} · {STD(p.standard)}</p></div>
   );
   return (
     <Modal title="Referral details" onClose={onClose} wide locked={busy} testId="referral-dialog">
@@ -131,20 +130,20 @@ const ReferralDetail: React.FC<{ id: string; onClose: () => void; onChanged: () 
         <div className="space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">{person('Referrer', d.referrer)}{person('Referred student', d.referred)}</div>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-            <div><dt className="text-[11px] text-text-muted">Code used</dt><dd className="font-mono font-semibold">{d.code}</dd></div>
-            <div><dt className="text-[11px] text-text-muted">Registered</dt><dd>{formatISTDateTime(d.registeredAt)}</dd></div>
-            <div><dt className="text-[11px] text-text-muted">Status</dt><dd><StatusPill value={d.status} /></dd></div>
-            <div><dt className="text-[11px] text-text-muted">Reward</dt><dd><StatusPill value={d.rewardStatus} /> {d.credits > 0 ? `· ${d.credits} credit(s)` : ''}</dd></div>
+            <div><dt className="text-xs text-text-muted">Code used</dt><dd className="font-mono font-semibold">{d.code}</dd></div>
+            <div><dt className="text-xs text-text-muted">Registered</dt><dd>{formatISTDateTime(d.registeredAt)}</dd></div>
+            <div><dt className="text-xs text-text-muted">Status</dt><dd><StatusPill value={d.status} /></dd></div>
+            <div><dt className="text-xs text-text-muted">Reward</dt><dd><StatusPill value={d.rewardStatus} /> {d.credits > 0 ? `· ${d.credits} credit(s)` : ''}</dd></div>
           </dl>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm" data-testid="ref-qualification">
-            <div><dt className="text-[11px] text-text-muted">Qualifying payment</dt><dd>{d.qualified ? (d.qualifyingComponent === 'INTERVIEW' ? 'Interview' : 'Exam') : d.rewardPolicy === 'ON_FIRST_PAYMENT' ? 'None yet' : 'Legacy (rewarded at registration)'}</dd></div>
-            <div><dt className="text-[11px] text-text-muted">Amount</dt><dd>{d.qualifyingAmount != null ? `₹${d.qualifyingAmount}` : '—'}</dd></div>
-            <div><dt className="text-[11px] text-text-muted">Qualified at</dt><dd>{d.qualifiedAt ? formatISTDateTime(d.qualifiedAt) : '—'}</dd></div>
-            <div><dt className="text-[11px] text-text-muted">Rewarded at</dt><dd>{d.rewardedAt ? formatISTDateTime(d.rewardedAt) : '—'}</dd></div>
-            <div className="col-span-2"><dt className="text-[11px] text-text-muted">Payment reference</dt><dd className="font-mono text-xs break-all">{d.qualifyingGatewayRef || d.qualifyingPaymentId || '—'}</dd></div>
-            <div className="col-span-2"><dt className="text-[11px] text-text-muted">Reward credit transaction</dt><dd className="font-mono text-xs break-all">{d.rewardTransactionId || '—'}</dd></div>
+            <div><dt className="text-xs text-text-muted">Qualifying payment</dt><dd>{d.qualified ? (d.qualifyingComponent === 'INTERVIEW' ? 'Interview' : 'Exam') : d.rewardPolicy === 'ON_FIRST_PAYMENT' ? 'None yet' : 'Legacy (rewarded at registration)'}</dd></div>
+            <div><dt className="text-xs text-text-muted">Amount</dt><dd>{d.qualifyingAmount != null ? `₹${d.qualifyingAmount}` : '—'}</dd></div>
+            <div><dt className="text-xs text-text-muted">Qualified at</dt><dd>{d.qualifiedAt ? formatISTDateTime(d.qualifiedAt) : '—'}</dd></div>
+            <div><dt className="text-xs text-text-muted">Rewarded at</dt><dd>{d.rewardedAt ? formatISTDateTime(d.rewardedAt) : '—'}</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-text-muted">Payment reference</dt><dd className="font-mono text-xs break-all">{d.qualifyingGatewayRef || d.qualifyingPaymentId || '—'}</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-text-muted">Reward credit transaction</dt><dd className="font-mono text-xs break-all">{d.rewardTransactionId || '—'}</dd></div>
           </dl>
-          {d.risk.length > 0 && <p className="text-xs rounded-lg bg-[#E0E7FF] text-[#4338CA] px-3 py-2" data-testid="risk-note">Review signal: {d.risk.map(r => (r === 'VELOCITY' ? 'many referrals from this code in a short time' : r)).join(', ')}. This is a hint for a human check, not a verdict.</p>}
+          {d.risk.length > 0 && <p className="text-xs rounded-lg bg-brand-soft text-brand-primary px-3 py-2" data-testid="risk-note">Review signal: {d.risk.map(r => (r === 'VELOCITY' ? 'many referrals from this code in a short time' : r)).join(', ')}. This is a hint for a human check, not a verdict.</p>}
           <section><h3 className="text-sm font-bold text-text-primary mb-1">History</h3>
             <ol className="text-xs border border-border-subtle rounded-xl divide-y divide-border-subtle" data-testid="timeline">{d.timeline.map((e, i) => <li key={i} className="px-3 py-2"><span className="font-semibold">{e.event.replace(/_/g, ' ')}</span> · {formatISTDateTime(e.at)}{e.byName ? ` · ${e.byName}` : ''}{e.reason ? <span className="block text-text-secondary break-words">{e.reason}</span> : null}</li>)}</ol>
           </section>
@@ -159,7 +158,7 @@ const ReferralDetail: React.FC<{ id: string; onClose: () => void; onChanged: () 
                   <label className="flex items-center gap-2 min-h-[36px]"><input type="radio" name="rev" checked={reverse === 'yes'} onChange={() => setReverse('yes')} /> Reverse the credit (deduct it from the referrer)</label>
                   <label className="flex items-center gap-2 min-h-[36px]"><input type="radio" name="rev" checked={reverse === 'no'} onChange={() => setReverse('no')} /> Keep the credit</label>
                 </fieldset>)}
-              {formError && <p role="alert" className="text-xs text-[#9D174D]" data-testid="review-error">{formError}</p>}
+              {formError && <p role="alert" className="text-xs text-danger" data-testid="review-error">{formError}</p>}
               <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 <button onClick={() => { setAction(null); setFormError(''); }} disabled={busy} className="btn-outline min-h-[40px] text-xs">Cancel</button>
                 <button onClick={() => void run(action)} disabled={busy} className={`${action === 'reject' ? 'btn-danger' : 'btn-primary'} min-h-[40px] text-xs inline-flex items-center justify-center gap-2`} data-testid="review-confirm">{busy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />} Confirm</button>
@@ -234,11 +233,11 @@ const Referrals: React.FC<{ onChanged: () => void }> = ({ onChanged }) => {
               <p className="text-xs text-text-secondary mt-0.5">Referred by {r.referrerName} · {r.code}</p><p className="text-xs text-text-muted">{formatISTDate(r.registeredAt)} · {STD(r.standard)} · reward <StatusPill value={r.rewardStatus} /></p>
             </li>))}</ul>
         ) : (
-          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[820px]" data-testid="ref-table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more"><table className="w-full text-sm min-w-[820px]" data-testid="ref-table">
             <thead className="bg-surface-alt border-b border-border-subtle"><tr>{['Referred student', 'Referrer', 'Code', 'Standard', 'Registered', 'Status', 'Reward', 'First payment', 'Credits', ''].map(h => <th key={h} className="text-left px-3 py-2 text-xs font-semibold text-text-secondary whitespace-nowrap">{h}</th>)}</tr></thead>
             <tbody>{data.rows.map(r => (
               <tr key={r.id} className="border-b border-border-subtle last:border-0 align-top" data-testid="ref-row">
-                <td className="px-3 py-2.5 font-semibold text-text-primary">{r.referredName}{r.risk.length > 0 && <span className="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E0E7FF] text-[#4338CA]">flagged</span>}</td>
+                <td className="px-3 py-2.5 font-semibold text-text-primary">{r.referredName}{r.risk.length > 0 && <span className="ml-1 text-xs font-semibold px-1.5 py-0.5 rounded bg-brand-soft text-brand-primary">flagged</span>}</td>
                 <td className="px-3 py-2.5">{r.referrerName}</td><td className="px-3 py-2.5 font-mono text-xs">{r.code}</td><td className="px-3 py-2.5 whitespace-nowrap">{STD(r.standard)}</td>
                 <td className="px-3 py-2.5 whitespace-nowrap text-xs">{formatISTDate(r.registeredAt)}</td><td className="px-3 py-2.5"><StatusPill value={r.status} /></td><td className="px-3 py-2.5"><StatusPill value={r.rewardStatus} /></td>
                 <td className="px-3 py-2.5 text-xs whitespace-nowrap" data-testid="ref-payment">{r.qualified ? `${r.qualifyingComponent === 'INTERVIEW' ? 'Interview' : 'Exam'}${r.qualifyingAmount != null ? ` · ₹${r.qualifyingAmount}` : ''}` : r.rewardPolicy === 'ON_FIRST_PAYMENT' ? 'Not yet' : 'Legacy'}</td>
@@ -273,7 +272,7 @@ const Transactions: React.FC = () => {
   const dirty = !!(student || type !== 'all' || source !== 'all' || batch || from || to);
   const reset = () => { setStudent(''); setType('all'); setSource('all'); setBatch(''); setFrom(''); setTo(''); };
   const doExport = async () => { setExporting(true); try { await adminReferralApi.exportTransactions(filters); } catch (err) { toast.error(olympiadErrorMessage(err, 'Could not export.')); } finally { setExporting(false); } };
-  const Delta = ({ v }: { v: number }) => <span className={`font-bold ${v > 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}>{v > 0 ? `+${v}` : v}</span>;
+  const Delta = ({ v }: { v: number }) => <span className={`font-bold ${v > 0 ? 'text-success' : 'text-danger'}`}>{v > 0 ? `+${v}` : v}</span>;
   return (
     <div data-testid="transactions-tab">
       <div className="card-soft rounded-card border border-border-subtle p-4 mb-4">
@@ -296,14 +295,14 @@ const Transactions: React.FC = () => {
           <ul className="divide-y divide-border-subtle" data-testid="tx-list">{data.rows.map(t => (
             <li key={t.id} className="p-3 text-sm" data-testid="tx-row"><div className="flex justify-between gap-2"><span className="font-semibold break-words">{t.studentName || 'Student'}</span><Delta v={t.delta} /></div><p className="text-xs text-text-secondary">{t.type.replace(/_/g, ' ').toLowerCase()} · {formatISTDateTime(t.at)}</p><p className="text-xs text-text-muted break-words">{t.reason || t.examTitle || ''} · {t.performedBy}</p></li>))}</ul>
         ) : (
-          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[860px]" data-testid="tx-table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more"><table className="w-full text-sm min-w-[860px]" data-testid="tx-table">
             <thead className="bg-surface-alt border-b border-border-subtle"><tr>{['Date', 'Student', 'Type', 'Credits', 'Reason / exam', 'By', 'Batch'].map(h => <th key={h} className="text-left px-3 py-2 text-xs font-semibold text-text-secondary whitespace-nowrap">{h}</th>)}</tr></thead>
             <tbody>{data.rows.map(t => (
               <tr key={t.id} className="border-b border-border-subtle last:border-0 align-top" data-testid="tx-row">
                 <td className="px-3 py-2.5 whitespace-nowrap text-xs">{formatISTDateTime(t.at)}</td><td className="px-3 py-2.5 font-semibold text-text-primary">{t.studentName || '—'}</td>
                 <td className="px-3 py-2.5 text-xs">{t.type.replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase())}</td><td className="px-3 py-2.5"><Delta v={t.delta} /></td>
                 <td className="px-3 py-2.5 text-xs break-words min-w-[12rem]">{t.reason || '—'}{t.examTitle ? <span className="block text-text-secondary">{t.examTitle}</span> : null}</td>
-                <td className="px-3 py-2.5 text-xs">{t.performedBy}</td><td className="px-3 py-2.5 font-mono text-[11px]">{t.batchId || '—'}</td>
+                <td className="px-3 py-2.5 text-xs">{t.performedBy}</td><td className="px-3 py-2.5 font-mono text-xs">{t.batchId || '—'}</td>
               </tr>))}</tbody></table></div>
         )}
       </div>
@@ -345,7 +344,7 @@ const SettingsPanel: React.FC<{ settings: ReferralSettings | null; onSaved: (s: 
         </div>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={form.rewardUnderReview} onChange={set('rewardUnderReview')} className="mt-1 w-5 h-5" /><span><span className="font-semibold text-text-primary block">Reward referrals that are under review</span><span className="text-xs text-text-secondary">Off by default: held referrals earn nothing until you approve them.</span></span></label>
         <p className="text-xs text-text-muted">Credits do not expire. Changes apply to new activity only; past referrals and credits are never rewritten.{settings.updatedByName ? ` Last changed by ${settings.updatedByName}${settings.updatedAt ? ` on ${formatISTDateTime(settings.updatedAt)}` : ''}.` : ''}</p>
-        {error && <p role="alert" className="text-xs text-[#9D174D]" data-testid="set-error">{error}</p>}
+        {error && <p role="alert" className="text-xs text-danger" data-testid="set-error">{error}</p>}
         <div className="flex justify-end"><button onClick={() => void save()} disabled={saving} className="btn-primary min-h-[44px] inline-flex items-center gap-2" data-testid="set-save">{saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />} Save settings</button></div>
       </section>
       <section className="card-soft rounded-card border border-border-subtle p-4">
@@ -371,15 +370,14 @@ const AdminReferEarn: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto" data-testid="admin-refer">
-          <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Rewards</p>
-          <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary flex items-center gap-2"><Gift className="w-6 h-6 text-[#FFC24B]" aria-hidden /> Refer &amp; Earn</h1>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-6xl mx-auto" data-testid="admin-refer">
+          <h1 className="page-title">Refer &amp; Earn</h1>
           <p className="text-text-secondary text-sm mt-1 mb-5">Referrals, exam credits and manual grants in one place.</p>
           <div className="flex gap-2 overflow-x-auto pb-2 mb-4" role="tablist" aria-label="Refer and earn sections" data-testid="admin-tabs">
             {TABS.map(t => (
               <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => go(t.key)} data-testid={`tab-${t.key}`}
-                className={`flex-shrink-0 text-xs font-semibold px-4 py-2 rounded-full border transition-colors ${tab === t.key ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface text-text-primary border-border-subtle hover:bg-surface-alt'}`}>
+                className={`flex-shrink-0 text-sm font-semibold px-3 min-h-[44px] rounded-xl border transition-colors ${tab === t.key ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface text-text-primary border-border-subtle hover:bg-surface-alt'}`}>
                 {t.key === 'settings' && <SettingsIcon className="w-3 h-3 inline mr-1 -mt-0.5" aria-hidden />}{t.label}
               </button>
             ))}

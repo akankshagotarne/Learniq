@@ -31,17 +31,12 @@ async function setup(page: Page, handler?: (path: string, q: URLSearchParams) =>
   return calls;
 }
 
-test('sidebar item opens the leaderboard between Exams and Results & Certificates', async ({ page }) => {
+test('My results in the sidebar leads to the Leaderboard tab', async ({ page }) => {
   await setup(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/student');
-  await page.locator('aside nav a').first().waitFor();
-  const labels = await page.locator('aside nav a').allInnerTexts();
-  const clean = labels.map((l) => l.trim()).filter(Boolean);
-  const i = clean.findIndex((l) => l.includes('Leaderboard'));
-  expect(i).toBeGreaterThan(-1);
-  expect(clean[i - 1]).toContain('Exams'); expect(clean[i + 1]).toContain('Results & Certificates');
-  await page.locator('aside nav a', { hasText: 'Leaderboard' }).first().click();
+  await page.locator('aside').getByRole('link', { name: 'My results' }).click();
+  await page.getByRole('navigation', { name: 'Results pages' }).getByRole('link', { name: 'Leaderboard' }).click();
   await expect(page).toHaveURL(/\/student\/leaderboard$/);
   await expect(page.getByRole('heading', { name: /LearnIQ Leaderboard/ })).toBeVisible();
 });

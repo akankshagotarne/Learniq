@@ -3,7 +3,7 @@ import { MeetingSettingsForm, summarize } from '../../features/live/MeetingSetti
 import { DEFAULT_CONFIG, type MeetingConfig } from '../../features/live/types';
 import { DEFAULT_AUDIENCE, audienceLabel, clone, validateAudience } from '../../features/live/audience';
 import { Link } from 'react-router-dom';
-import { Radio, Plus, Copy, CheckCircle, Play, Square, Clock, Users, Link2 } from 'lucide-react';
+import { Radio, Plus, Copy, Play, Square, Clock, Users, Link2 } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
 import { LiveSession } from '../../types';
@@ -106,12 +106,12 @@ const TeacherLiveSessions: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Live Sessions</h1>
-              <p className="text-text-secondary text-sm mt-1">Create and manage your live teaching sessions</p>
+              <h1 className="page-title">Live Sessions</h1>
+              <p className="text-text-secondary text-sm mt-0.5">Create and manage your live teaching sessions</p>
             </div>
             <button onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2">
               <Plus className="w-4 h-4" /> Create Session
@@ -258,7 +258,7 @@ const TeacherLiveSessions: React.FC = () => {
                             <Radio className="w-4 h-4" /> Join Session
                           </Link>
                           <button onClick={() => handleEnd(session._id)}
-                            className="px-4 py-2 bg-[#FFE4EC] text-[#E1447A] border border-[#FFE4EC] hover:bg-[#FFE4EC]/80 font-medium text-sm rounded-xl transition-all flex items-center gap-1.5">
+                            className="px-4 py-2 bg-danger-soft text-danger border border-danger/30 hover:bg-danger-soft font-medium text-sm rounded-xl transition-all flex items-center gap-1.5">
                             <Square className="w-4 h-4" /> End Session
                           </button>
                         </>

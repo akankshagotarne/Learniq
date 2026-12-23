@@ -86,7 +86,7 @@ export const useOlympiadPayment = (onUnlocked: (examId: string) => void) => {
         order_id: order.id,
         prefill: { name: user?.name || '', email: user?.email || '', contact: user?.phone || '' },
         notes: { examId: exam._id, component },
-        theme: { color: '#6C63F2' },
+        theme: { color: '#2E3A8C' },
         handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
           toast.loading('Verifying your payment securely…', { id: 'oly-verify' });
           try {

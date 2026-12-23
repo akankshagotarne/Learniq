@@ -106,14 +106,11 @@ const TeacherDoubts: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-6">
-            <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Teacher</p>
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary flex items-center gap-2">
-              <MessageCircle className="w-7 h-7 text-brand-primary" /> Student Questions
-            </h1>
-            <p className="text-text-secondary text-sm mt-1">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title">Student Questions</h1>
+            <p className="text-text-secondary text-sm mt-0.5">
               Doubts your students asked about your courses{awaitingCount > 0 && !loadingList ? ` — ${awaitingCount} awaiting your reply` : ''}.
             </p>
           </div>
@@ -144,10 +141,10 @@ const TeacherDoubts: React.FC = () => {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-sm font-semibold text-text-primary truncate">{t.studentName}</p>
-                          {needsReply && <span className="w-2 h-2 rounded-full bg-[#E1447A] flex-shrink-0 mt-1.5" title="Awaiting your reply" />}
+                          {needsReply && <span className="w-2 h-2 rounded-full bg-danger-fill flex-shrink-0 mt-1.5" title="Awaiting your reply" />}
                         </div>
                         <p className="text-xs text-text-secondary truncate mt-0.5">{courseObj ? courseObj.title : 'Course'}</p>
-                        <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-text-muted">
+                        <div className="flex items-center gap-1.5 mt-1.5 text-xs text-text-muted">
                           <Clock className="w-3 h-3" /> {timeAgo(t.lastMessageAt)}
                         </div>
                       </button>
@@ -189,10 +186,10 @@ const TeacherDoubts: React.FC = () => {
                         <div key={m._id || i} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                           <div className={`max-w-[85%] min-w-0 rounded-2xl px-3.5 py-2.5 ${isMine ? 'bg-brand-primary text-white' : 'bg-surface-alt text-text-primary'}`}>
                             <div className="flex items-center gap-1.5 mb-1">
-                              <span className={`text-[11px] font-semibold ${isMine ? 'text-white/90' : 'text-text-secondary'}`}>
+                              <span className={`text-xs font-semibold ${isMine ? 'text-white/90' : 'text-text-secondary'}`}>
                                 {isMine ? 'You' : m.senderName}
                               </span>
-                              <span className={`text-[10px] ${isMine ? 'text-white/70' : 'text-text-muted'}`}>{timeAgo(m.createdAt)}</span>
+                              <span className={`text-xs ${isMine ? 'text-white/70' : 'text-text-muted'}`}>{timeAgo(m.createdAt)}</span>
                             </div>
                             {m.message && <p className="text-sm whitespace-pre-wrap break-words">{m.message}</p>}
                             {m.attachmentUrl && (
@@ -213,7 +210,7 @@ const TeacherDoubts: React.FC = () => {
                       <div className="flex items-center gap-2 mb-2 px-2.5 py-1.5 bg-surface-alt rounded-lg text-xs text-text-secondary w-fit">
                         <ImageIcon className="w-3.5 h-3.5" /> {replyFile.name}
                         <button onClick={() => { setReplyFile(null); if (replyFileInputRef.current) replyFileInputRef.current.value = ''; }}>
-                          <X className="w-3.5 h-3.5 text-text-muted hover:text-[#E1447A]" />
+                          <X className="w-3.5 h-3.5 text-text-muted hover:text-danger" />
                         </button>
                       </div>
                     )}
@@ -236,7 +233,7 @@ const TeacherDoubts: React.FC = () => {
                       <button
                         onClick={submitReply}
                         disabled={sending}
-                        className="p-2.5 bg-brand-primary hover:bg-brand-primary-hover text-white rounded-xl transition-all shadow-xs disabled:opacity-60 flex-shrink-0"
+                        aria-label="Send reply" className="w-11 h-11 inline-flex items-center justify-center bg-brand-primary hover:bg-brand-primary-hover text-white rounded-xl transition-all disabled:opacity-60 flex-shrink-0"
                       >
                         {sending ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                       </button>

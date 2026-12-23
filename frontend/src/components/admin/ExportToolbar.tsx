@@ -67,10 +67,10 @@ const ExportToolbar: React.FC<Props> = ({ section, params = {}, disabled, scopeL
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`} role="group" aria-label="Download this list" data-testid="export-toolbar" aria-busy={busy !== null}>
       <button type="button" className={base} disabled={disabled || busy !== null} onClick={() => void run('pdf')} data-testid="export-pdf" title={scopeLabel ? `Download PDF - ${scopeLabel}` : 'Download PDF of the current results'}>
-        {busy === 'pdf' ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <FileText className="w-3.5 h-3.5 text-[#E1447A]" aria-hidden />} Download PDF
+        {busy === 'pdf' ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <FileText className="w-3.5 h-3.5 text-danger" aria-hidden />} Download PDF
       </button>
       <button type="button" className={base} disabled={disabled || busy !== null} onClick={() => void run('xlsx')} data-testid="export-xlsx" title={scopeLabel ? `Download Excel - ${scopeLabel}` : 'Download Excel of the current results'}>
-        {busy === 'xlsx' ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <FileSpreadsheet className="w-3.5 h-3.5 text-[#16A34A]" aria-hidden />} Download Excel (.xlsx)
+        {busy === 'xlsx' ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <FileSpreadsheet className="w-3.5 h-3.5 text-success" aria-hidden />} Download Excel (.xlsx)
       </button>
       <span className="sr-only" role="status">{busy ? 'Preparing your file' : ''}</span>
     </div>

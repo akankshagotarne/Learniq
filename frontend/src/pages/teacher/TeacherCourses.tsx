@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
-  BookOpen, Plus, Search, Video, FileText, Star, Users, Layers,
-  Globe, Lock, Edit3, X, UploadCloud, CheckCircle2, PlayCircle,
-  ChevronDown, ChevronUp, Clock, IndianRupee, Archive, ArchiveRestore,
+  BookOpen, Plus, Search, Video, FileText, Star, Users, Globe, Edit3, X, UploadCloud, CheckCircle2, PlayCircle, ChevronDown,
+  ChevronUp, Clock, IndianRupee, Archive, ArchiveRestore,
 } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
@@ -22,9 +21,9 @@ const getSubjectBadgeClass = (subject: string) => {
 };
 
 const levelColor: Record<string, string> = {
-  Beginner: 'bg-[#4ADE9A]/15 text-[#16A34A] dark:text-[#4ADE9A]',
-  Intermediate: 'bg-[#FFC24B]/15 text-[#B7791F] dark:text-[#FFC24B]',
-  Advanced: 'bg-[#E1447A]/15 text-[#E1447A]',
+  Beginner: 'bg-success-soft text-success',
+  Intermediate: 'bg-warning-soft text-warning',
+  Advanced: 'bg-danger-soft text-danger',
 };
 
 const emptyCourseForm = {
@@ -255,26 +254,26 @@ const TeacherCourses: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="p-2 rounded-xl bg-[#6C63F2]/10 text-brand-primary">
+                <span className="p-2 rounded-xl bg-brand-soft text-brand-primary">
                   <BookOpen className="w-5 h-5" />
                 </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+                <span className="text-xs font-bold text-brand-primary">
                   Course Management
                 </span>
               </div>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">My Courses</h1>
-              <p className="text-text-secondary text-sm mt-1">
+              <h1 className="page-title">My Courses</h1>
+              <p className="text-text-secondary text-sm mt-0.5">
                 Create courses, upload video lectures, and attach study notes for your students
               </p>
             </div>
 
-            <button onClick={openCreateCourse} className="btn-primary self-start sm:self-auto py-2.5 px-5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-brand-primary/20">
+            <button onClick={openCreateCourse} className="btn-primary self-start sm:self-auto py-2.5 px-5 rounded-xl text-xs font-bold flex items-center gap-2">
               <Plus className="w-4 h-4" /> Create New Course
             </button>
           </div>
@@ -282,7 +281,7 @@ const TeacherCourses: React.FC = () => {
           {/* Stats Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
             <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#6C63F2]/10 text-brand-primary flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center font-bold">
                 <BookOpen className="w-5 h-5" />
               </div>
               <div>
@@ -291,7 +290,7 @@ const TeacherCourses: React.FC = () => {
               </div>
             </div>
             <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#5AC8FA]/15 text-[#5AC8FA] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center font-bold">
                 <Video className="w-5 h-5" />
               </div>
               <div>
@@ -300,7 +299,7 @@ const TeacherCourses: React.FC = () => {
               </div>
             </div>
             <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#4ADE9A]/15 text-[#4ADE9A] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-success-soft text-success flex items-center justify-center font-bold">
                 <Users className="w-5 h-5" />
               </div>
               <div>
@@ -309,7 +308,7 @@ const TeacherCourses: React.FC = () => {
               </div>
             </div>
             <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#FFC24B]/15 text-[#FFC24B] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-warning-soft text-warning flex items-center justify-center font-bold">
                 <Globe className="w-5 h-5" />
               </div>
               <div>
@@ -328,17 +327,17 @@ const TeacherCourses: React.FC = () => {
                 placeholder="Search your courses by title or subject..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-surface-alt border border-border-subtle rounded-xl text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-brand-primary transition-all"
+                className="input-field !pl-9 transition-all"
               />
             </div>
             <div className="flex items-center gap-2">
               <select value={standardFilter} onChange={e => setStandardFilter(e.target.value)}
-                className="px-3 py-2 bg-surface-alt border border-border-subtle rounded-xl text-xs text-text-primary focus:outline-none focus:border-brand-primary">
+                className="input-field !w-auto">
                 <option value="All">All Standards</option>
                 {[...Array(10)].map((_, i) => <option key={i + 1} value={String(i + 1)}>Std {i + 1}</option>)}
               </select>
               <select value={subjectFilter} onChange={e => setSubjectFilter(e.target.value)}
-                className="px-3 py-2 bg-surface-alt border border-border-subtle rounded-xl text-xs text-text-primary focus:outline-none focus:border-brand-primary">
+                className="input-field !w-auto">
                 <option value="All">All Subjects</option>
                 {SUBJECTS.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -352,7 +351,7 @@ const TeacherCourses: React.FC = () => {
             </div>
           ) : filteredCourses.length === 0 ? (
             <div className="card-soft p-12 text-center max-w-md mx-auto my-8 bg-surface">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#6C63F2]/10 text-brand-primary flex items-center justify-center mb-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-brand-soft text-brand-primary flex items-center justify-center mb-4">
                 <BookOpen className="w-7 h-7" />
               </div>
               <h3 className="font-heading font-bold text-lg text-text-primary mb-1">
@@ -384,12 +383,12 @@ const TeacherCourses: React.FC = () => {
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-2 mb-3">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="badge-primary text-[10px] py-0 px-2">Std {course.standard}</span>
-                          <span className={`${getSubjectBadgeClass(course.subject)} text-[10px] font-semibold px-2 py-0.5 rounded-full`}>{course.subject}</span>
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${levelColor[course.level] || levelColor.Beginner}`}>{course.level}</span>
+                          <span className="badge-primary text-xs py-0 px-2">Std {course.standard}</span>
+                          <span className={`${getSubjectBadgeClass(course.subject)} text-xs font-semibold px-2 py-0.5 rounded-full`}>{course.subject}</span>
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${levelColor[course.level] || levelColor.Beginner}`}>{course.level}</span>
                         </div>
                         {!course.isActive && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-alt text-text-muted border border-border-subtle flex items-center gap-1 flex-shrink-0">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-surface-alt text-text-muted border border-border-subtle flex items-center gap-1 flex-shrink-0">
                             <Archive className="w-3 h-3" /> Archived
                           </span>
                         )}
@@ -400,26 +399,26 @@ const TeacherCourses: React.FC = () => {
 
                       <div className="grid grid-cols-3 gap-2 my-4 p-3 bg-surface-alt rounded-xl border border-border-subtle text-xs">
                         <div className="flex items-center gap-1.5 text-text-secondary">
-                          <Video className="w-3.5 h-3.5 text-[#5AC8FA] flex-shrink-0" />
+                          <Video className="w-3.5 h-3.5 text-brand-primary flex-shrink-0" />
                           <span>{courseLectures.length} Lectures</span>
                         </div>
                         <div className="flex items-center gap-1.5 text-text-secondary">
-                          <Users className="w-3.5 h-3.5 text-[#4ADE9A] flex-shrink-0" />
+                          <Users className="w-3.5 h-3.5 text-success flex-shrink-0" />
                           <span>{course.enrolledCount || 0} Enrolled</span>
                         </div>
                         <div className="flex items-center gap-1.5 text-text-secondary">
-                          <Star className="w-3.5 h-3.5 text-[#FFC24B] flex-shrink-0" />
+                          <Star className="w-3.5 h-3.5 text-warning flex-shrink-0" />
                           <span>{(course.rating || 0).toFixed(1)}</span>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 mb-4">
                         {course.isFree ? (
-                          <span className="text-[11px] font-bold text-[#16A34A] dark:text-[#4ADE9A] flex items-center gap-1">
+                          <span className="text-xs font-bold text-success flex items-center gap-1">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Free Course
                           </span>
                         ) : (
-                          <span className="text-[11px] font-bold text-text-primary flex items-center gap-0.5">
+                          <span className="text-xs font-bold text-text-primary flex items-center gap-0.5">
                             <IndianRupee className="w-3 h-3" /> {course.price}
                           </span>
                         )}
@@ -431,14 +430,14 @@ const TeacherCourses: React.FC = () => {
                           <UploadCloud className="w-3.5 h-3.5" /> Add Lecture
                         </button>
                         <button onClick={() => openEditCourse(course)} className="btn-secondary text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 font-bold">
-                          <Edit3 className="w-3.5 h-3.5 text-[#5AC8FA]" /> Edit Course
+                          <Edit3 className="w-3.5 h-3.5 text-brand-primary" /> Edit Course
                         </button>
                       </div>
 
                       <div className="flex items-center justify-between pt-3 mt-3 border-t border-border-subtle">
                         <button
                           onClick={() => handleToggleActive(course)}
-                          className="text-[11px] text-text-muted hover:text-text-primary p-1.5 rounded-lg transition-colors flex items-center gap-1"
+                          className="text-xs text-text-muted hover:text-text-primary p-1.5 rounded-lg transition-colors flex items-center gap-1"
                         >
                           {course.isActive ? (
                             <><Archive className="w-3.5 h-3.5" /> Archive</>
@@ -448,7 +447,7 @@ const TeacherCourses: React.FC = () => {
                         </button>
                         <button
                           onClick={() => setExpandedCourseId(isExpanded ? null : course._id)}
-                          className="text-[11px] font-bold text-brand-primary hover:opacity-80 p-1.5 rounded-lg transition-colors flex items-center gap-1"
+                          className="text-xs font-bold text-brand-primary hover:opacity-80 p-1.5 rounded-lg transition-colors flex items-center gap-1"
                         >
                           {isExpanded ? <>Hide Lectures <ChevronUp className="w-3.5 h-3.5" /></> : <>View Lectures <ChevronDown className="w-3.5 h-3.5" /></>}
                         </button>
@@ -473,19 +472,19 @@ const TeacherCourses: React.FC = () => {
                               .sort((a, b) => a.order - b.order)
                               .map(lecture => (
                                 <div key={lecture._id} className="flex items-center gap-3 p-2.5 bg-surface rounded-xl border border-border-subtle">
-                                  <div className="w-8 h-8 rounded-lg bg-[#6C63F2]/10 text-brand-primary flex items-center justify-center flex-shrink-0 text-xs font-bold">
+                                  <div className="w-8 h-8 rounded-lg bg-brand-soft text-brand-primary flex items-center justify-center flex-shrink-0 text-xs font-bold">
                                     {lecture.order}
                                   </div>
                                   <div className="flex-1 min-w-0">
                                     <p className="text-xs font-semibold text-text-primary truncate">{lecture.title}</p>
-                                    <div className="flex items-center gap-2 text-[10px] text-text-muted mt-0.5">
+                                    <div className="flex items-center gap-2 text-xs text-text-muted mt-0.5">
                                       <span className="flex items-center gap-0.5"><Clock className="w-3 h-3" /> {lecture.videoDuration || '0:00'}</span>
                                       <span>•</span>
                                       <span>{lecture.isFree ? 'Free' : `₹${lecture.price}`}</span>
                                       {lecture.hasNotes && (
                                         <>
                                           <span>•</span>
-                                          <span className="flex items-center gap-0.5 text-[#16A34A] dark:text-[#4ADE9A]"><FileText className="w-3 h-3" /> Notes attached</span>
+                                          <span className="flex items-center gap-0.5 text-success"><FileText className="w-3 h-3" /> Notes attached</span>
                                         </>
                                       )}
                                     </div>
@@ -494,7 +493,7 @@ const TeacherCourses: React.FC = () => {
                                     <button
                                       onClick={() => { setNotesModalLecture(lecture); setNotesFile(null); }}
                                       title="Attach PDF notes to this lecture"
-                                      className="flex-shrink-0 text-[10px] font-bold text-brand-primary hover:bg-brand-primary/10 px-2 py-1.5 rounded-lg flex items-center gap-1"
+                                      className="flex-shrink-0 text-xs font-bold text-brand-primary hover:bg-brand-primary/10 px-2 py-1.5 rounded-lg flex items-center gap-1"
                                     >
                                       <FileText className="w-3.5 h-3.5" /> Add Notes
                                     </button>
@@ -569,11 +568,11 @@ const TeacherCourses: React.FC = () => {
                 <label className="input-label">Pricing</label>
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => setCourseForm(p => ({ ...p, isFree: true }))}
-                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${courseForm.isFree ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-alt text-text-secondary border-border-subtle'}`}>
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${courseForm.isFree ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface-alt text-text-secondary border-border-subtle'}`}>
                     Free
                   </button>
                   <button type="button" onClick={() => setCourseForm(p => ({ ...p, isFree: false }))}
-                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${!courseForm.isFree ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-alt text-text-secondary border-border-subtle'}`}>
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${!courseForm.isFree ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface-alt text-text-secondary border-border-subtle'}`}>
                     Paid
                   </button>
                 </div>
@@ -641,11 +640,11 @@ const TeacherCourses: React.FC = () => {
                 <label className="input-label">Pricing</label>
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => setLectureForm(p => ({ ...p, isFree: true }))}
-                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${lectureForm.isFree ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-alt text-text-secondary border-border-subtle'}`}>
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${lectureForm.isFree ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface-alt text-text-secondary border-border-subtle'}`}>
                     Free Preview
                   </button>
                   <button type="button" onClick={() => setLectureForm(p => ({ ...p, isFree: false }))}
-                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${!lectureForm.isFree ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-alt text-text-secondary border-border-subtle'}`}>
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${!lectureForm.isFree ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface-alt text-text-secondary border-border-subtle'}`}>
                     Paid
                   </button>
                 </div>
@@ -656,7 +655,7 @@ const TeacherCourses: React.FC = () => {
                   <div className="w-full h-2 bg-surface-alt rounded-full overflow-hidden">
                     <div className="h-full bg-brand-primary transition-all" style={{ width: `${lectureUploadPct}%` }} />
                   </div>
-                  <p className="text-[10px] text-text-muted mt-1">Uploading video... {lectureUploadPct}%</p>
+                  <p className="text-xs text-text-muted mt-1">Uploading video... {lectureUploadPct}%</p>
                 </div>
               )}
 

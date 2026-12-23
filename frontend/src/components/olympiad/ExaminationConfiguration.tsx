@@ -22,7 +22,7 @@ const ExaminationConfiguration: React.FC<{ value: ExaminationMode; onChange: (m:
   const name = useId();
   return (
     <fieldset className="space-y-2" data-testid="exam-config" disabled={disabled}>
-      <legend className="block text-[11px] font-semibold text-text-muted mb-1">Examination Configuration</legend>
+      <legend className="block text-xs font-semibold text-text-muted mb-1">Examination Configuration</legend>
       <div role="radiogroup" aria-label="Examination Configuration" className="grid sm:grid-cols-2 gap-3">
         {OPTIONS.map(({ mode, title, summary, bullets, Icon }) => {
           const selected = value === mode;
@@ -39,12 +39,12 @@ const ExaminationConfiguration: React.FC<{ value: ExaminationMode; onChange: (m:
                 {selected && <CheckCircle2 className="w-4 h-4 text-brand-primary flex-shrink-0" aria-hidden="true" />}
               </span>
               <span className="block text-xs text-text-secondary mt-1">{summary}</span>
-              <ul className="mt-2 space-y-0.5 text-[11px] text-text-muted list-disc pl-4">{bullets.map(b => <li key={b}>{b}</li>)}</ul>
+              <ul className="mt-2 space-y-0.5 text-xs text-text-muted list-disc pl-4">{bullets.map(b => <li key={b}>{b}</li>)}</ul>
             </label>
           );
         })}
       </div>
-      {error && <p className="text-xs text-red-600 mt-1" role="alert">{error}</p>}
+      {error && <p className="text-xs text-danger mt-1" role="alert">{error}</p>}
     </fieldset>
   );
 };

@@ -1,3 +1,6 @@
+/** colour token -> rgb(var(--c-…) / alpha), so opacity modifiers such as bg-brand-primary/10 work */
+const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
@@ -7,78 +10,37 @@ export default {
   ],
   theme: {
     extend: {
+      // Clean & Minimal design system. Every colour is a CSS variable in src/index.css (light + dark), so a page never needs a hard-coded hex.
       colors: {
-        // Spec design system tokens
-        page: 'var(--bg-page)',
-        surface: 'var(--bg-surface)',
-        'surface-alt': 'var(--bg-surface-alt)',
-        border: {
-          subtle: 'var(--border-subtle)',
-        },
-        text: {
-          primary: 'var(--text-primary)',
-          secondary: 'var(--text-secondary)',
-          muted: 'var(--text-muted)',
-        },
-        brand: {
-          primary: 'var(--brand-primary)',
-          'primary-hover': 'var(--brand-primary-hover)',
-          secondary: 'var(--brand-secondary)',
-        },
-        accent: {
-          mint: 'var(--accent-mint)',
-          amber: 'var(--accent-amber)',
-          sky: 'var(--accent-sky)',
-          lilac: 'var(--accent-lilac)',
-        },
-        // Harmonized color scales
-        primary: {
-          50: '#f4f3ff',
-          100: '#ebe9fe',
-          200: '#d9d6fe',
-          300: '#bdb6fd',
-          400: '#9b8ffb',
-          500: '#6C63F2', // Soft indigo / periwinkle
-          600: '#5A52E0',
-          700: '#4c42c9',
-          800: '#3f36a5',
-          900: '#352e84',
-        },
-        secondary: {
-          50: '#fff1f4',
-          100: '#ffe4ea',
-          200: '#ffccd8',
-          300: '#ffa2b8',
-          400: '#ff8fa3', // Soft coral-pink
-          500: '#f8587d',
-          600: '#e53664',
-          700: '#c1234f',
-          800: '#a12046',
-          900: '#871f3e',
-        },
-        dark: {
-          900: '#12121F',
-          800: '#1B1C2E',
-          700: '#242540',
-          600: '#2E2F4A',
-          500: '#3B3D5E',
-        },
+        page: v('page'),
+        surface: v('surface'),
+        'surface-alt': v('surface-alt'),
+        border: { DEFAULT: v('line'), subtle: v('line'), strong: v('line-strong') },
+        text: { primary: v('ink'), secondary: v('ink-2'), muted: v('ink-3') },
+        // brand-primary = links, icons and text; brand-fill = solid buttons (white text on it is readable in both themes)
+        brand: { primary: v('brand'), 'primary-hover': v('brand-hover'), fill: v('brand-fill'), 'fill-hover': v('brand-fill-hover'), soft: v('brand-soft'), secondary: v('coral'), dark: v('brand-dark') },
+        coral: { DEFAULT: v('coral'), ink: v('coral-ink') },
+        success: { DEFAULT: v('success'), soft: v('success-soft') },
+        warning: { DEFAULT: v('warning'), soft: v('warning-soft') },
+        danger: { DEFAULT: v('danger'), soft: v('danger-soft'), fill: v('danger-fill') },
+        accent: { mint: '#1FA97D', amber: '#E7A93B', sky: '#5B74D8', lilac: '#7C87CF' },
+        primary: { DEFAULT: v('brand'), 50: '#F3F4FC', 100: '#ECEEFA', 200: '#D3D8F3', 300: '#A9B3E4', 400: '#6F7DC9', 500: '#2E3A8C', 600: '#263077', 700: '#1F2861', 800: '#1A2152', 900: '#141A40' },
+        secondary: { DEFAULT: v('coral'), 50: '#FFF3F0', 100: '#FFE4DE', 200: '#FFCABD', 300: '#FFA58F', 400: '#FF6B4A', 500: '#E8532F', 600: '#C93A1C', 700: '#A52E15', 800: '#852814', 900: '#6C2413' },
+        dark: { 900: '#12172F', 800: '#1A2144', 700: '#28305C', 600: '#313A66', 500: '#48527F' },
       },
+      backgroundColor: { 'brand-primary': v('brand-fill'), 'brand-primary-hover': v('brand-fill-hover'), primary: v('brand-fill') },
+      textColor: { 'accent-mint': v('success'), 'accent-amber': v('warning'), 'accent-sky': v('brand'), 'accent-lilac': v('brand') },
       fontFamily: {
         heading: ['Poppins', 'system-ui', 'sans-serif'],
         display: ['Poppins', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
         body: ['Inter', 'system-ui', 'sans-serif'],
       },
-      borderRadius: {
-        card: '16px',
-        pill: '9999px',
-        panel: '20px',
-      },
-      boxShadow: {
-        soft: 'var(--shadow-soft)',
-        'soft-hover': 'var(--shadow-soft-hover)',
-      },
+      borderRadius: { lg: '8px', xl: '10px', '2xl': '12px', '3xl': '16px', card: '12px', pill: '9999px', panel: '16px' },
+      // small text never drops below 12px; headings use one calm weight
+      fontSize: { xs: ['0.8125rem', { lineHeight: '1.15rem' }] },
+      fontWeight: { bold: '600', extrabold: '700', black: '700' },
+      boxShadow: { sm: 'none', DEFAULT: 'none', md: '0 1px 3px rgb(31 40 97 / 0.08)', lg: '0 4px 14px rgb(31 40 97 / 0.10)', xl: '0 8px 30px rgb(31 40 97 / 0.18)', '2xl': '0 12px 40px rgb(31 40 97 / 0.22)', soft: 'none', 'soft-hover': '0 1px 3px rgb(31 40 97 / 0.08)' },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',
         'slide-up': 'slideUp 0.4s ease-out',

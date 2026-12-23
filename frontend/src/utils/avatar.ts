@@ -11,5 +11,5 @@ export const apiOrigin = (): string => API_BASE.replace(/\/api\/?$/, '');
 export const avatarSrc = (name: string | undefined | null, avatar?: string | null, size = 96): string => {
   if (avatar && avatar.startsWith('/api/profile-photos/')) return `${apiOrigin()}${avatar}`;
   if (avatar) return avatar;
-  return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'U')}&background=6C63F2&color=fff&size=${size}`;
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'U')}&background=ECEEFA&color=2E3A8C&size=${size}`;
 };

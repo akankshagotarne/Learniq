@@ -1,9 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  Trophy, ArrowLeft, CheckCircle2, XCircle, MinusCircle, Target, Clock, Calendar, AlertCircle,
-  HelpCircle, ListChecks, Loader2, Award,
-} from 'lucide-react';
+import { Trophy, ArrowLeft, CheckCircle2, XCircle, MinusCircle, Clock, Calendar, AlertCircle, Loader2, Award } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import { olympiadApi, olympiadErrorCode, olympiadErrorMessage } from '../../services/olympiad';
 import { OlympiadCertificate, OlympiadCompletion, OlympiadExam, OlympiadResultSummary, OlympiadReviewItem, isResultReleased } from '../../types/olympiad';
@@ -18,17 +15,17 @@ type Filter = 'ALL' | 'CORRECT' | 'INCORRECT' | 'NOT_ATTEMPTED';
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 const statusMeta = {
-  CORRECT: { label: 'Correct', cls: 'bg-[#4ADE9A]/15 text-[#16A34A] border-[#4ADE9A]/40', icon: CheckCircle2 },
-  INCORRECT: { label: 'Incorrect', cls: 'bg-[#E1447A]/10 text-[#E1447A] border-[#E1447A]/40', icon: XCircle },
+  CORRECT: { label: 'Correct', cls: 'bg-success-soft text-success border-success/40', icon: CheckCircle2 },
+  INCORRECT: { label: 'Incorrect', cls: 'bg-danger-soft text-danger border-danger/40', icon: XCircle },
   NOT_ATTEMPTED: { label: 'Not Attempted', cls: 'bg-surface-alt text-text-secondary border-border-subtle', icon: MinusCircle },
 } as const;
 
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="flex min-h-screen bg-page transition-colors">
     <Sidebar />
-    <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0">
-      <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
-        <Link to="/student/exams" className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary hover:text-brand-primary mb-5">
+    <main className="app-main">
+      <div className="p-4 lg:px-8 lg:py-6 max-w-5xl mx-auto">
+        <Link to="/student/exams" className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-secondary hover:text-brand-primary mb-1">
           <ArrowLeft className="w-4 h-4" /> Back to Exams
         </Link>
         {children}
@@ -103,7 +100,7 @@ const OlympiadResultPage: React.FC = () => {
     return (
       <Shell>
         <div className="card-soft p-10 text-center max-w-md mx-auto">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#E1447A]/10 text-[#E1447A] flex items-center justify-center mb-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-danger-soft text-danger flex items-center justify-center mb-4">
             <AlertCircle className="w-7 h-7" />
           </div>
           <h2 className="font-heading font-bold text-lg text-text-primary mb-1">Result unavailable</h2>
@@ -119,12 +116,12 @@ const OlympiadResultPage: React.FC = () => {
     : null;
 
   const statCards = [
-    { label: 'Correct', value: result.correctCount, icon: CheckCircle2, color: 'text-[#4ADE9A]', bg: 'bg-[#4ADE9A]/10' },
-    { label: 'Wrong', value: result.wrongCount, icon: XCircle, color: 'text-[#E1447A]', bg: 'bg-[#E1447A]/10' },
-    { label: 'Unanswered', value: result.unansweredCount, icon: MinusCircle, color: 'text-text-muted', bg: 'bg-surface-alt' },
-    { label: 'Accuracy', value: `${result.accuracy}%`, icon: Target, color: 'text-[#6C63F2]', bg: 'bg-[#6C63F2]/10' },
-    { label: 'Total Questions', value: totalQ, icon: HelpCircle, color: 'text-[#5AC8FA]', bg: 'bg-[#5AC8FA]/10' },
-    { label: 'Attempted', value: result.attemptedCount, icon: ListChecks, color: 'text-[#FFC24B]', bg: 'bg-[#FFC24B]/10' },
+    { label: 'Correct', value: result.correctCount },
+    { label: 'Wrong', value: result.wrongCount },
+    { label: 'Unanswered', value: result.unansweredCount },
+    { label: 'Accuracy', value: `${result.accuracy}%` },
+    { label: 'Total Questions', value: totalQ },
+    { label: 'Attempted', value: result.attemptedCount },
   ];
 
   const filters: { key: Filter; label: string; count: number }[] = [
@@ -138,28 +135,27 @@ const OlympiadResultPage: React.FC = () => {
     <Shell>
       {schedule && <InterviewScheduleBanner info={schedule} />}
       {/* Score hero */}
-      <div className="card-soft rounded-2xl p-6 border border-[#6C63F2]/30 relative overflow-hidden mb-6">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#8B03ED] to-[#09ACEF]" />
+      <div className="card-soft rounded-2xl p-6 border border-brand-primary/30 relative overflow-hidden mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 mt-1">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="p-2 rounded-xl bg-[#FFC24B]/15 text-[#FFC24B]"><Trophy className="w-5 h-5" /></span>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#6C63F2]">Your Result</span>
-              <span className="badge-success text-[10px] py-0.5 px-2 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Completed</span>
+              <span className="p-2 rounded-xl bg-warning-soft text-warning"><Trophy className="w-5 h-5" /></span>
+              <span className="text-xs font-bold text-brand-primary">Your Result</span>
+              <span className="badge-success text-xs py-0.5 px-2 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Completed</span>
             </div>
-            <h1 className="font-heading font-bold text-xl sm:text-2xl text-text-primary">{exam.title}</h1>
+            <h1 className="page-title">{exam.title}</h1>
             <p className="text-xs text-text-secondary mt-1">{exam.accessMode === 'approval' ? `${exam.category || 'BE Engineering'} · Mock test by ${exam.conductedBy || 'LearnIQ'}` : `Standard ${exam.standard} · ${exam.conductedBy ? `Exam by ${exam.conductedBy}` : 'LearnIQ Olympiad'}`}</p>
-            {autoNote && <p className="text-xs text-[#B7791F] dark:text-[#FFC24B] mt-2">{autoNote}</p>}
+            {autoNote && <p className="text-xs text-warning mt-2">{autoNote}</p>}
           </div>
           <div className="flex items-center gap-4 self-start sm:self-auto">
-            <div className="text-center px-5 py-3 rounded-2xl bg-[#6C63F2]/10 border border-[#6C63F2]/30">
-              <p className="text-[11px] text-text-muted font-semibold">Score</p>
+            <div className="text-center px-5 py-3 rounded-2xl bg-brand-soft border border-brand-primary/30">
+              <p className="text-xs text-text-muted font-semibold">Score</p>
               <p className="font-heading font-extrabold text-3xl text-text-primary" data-testid="olympiad-score">
                 {result.score}<span className="text-lg text-text-muted">/{result.totalMarks}</span>
               </p>
             </div>
-            <div className="text-center px-5 py-3 rounded-2xl bg-[#4ADE9A]/10 border border-[#4ADE9A]/30">
-              <p className="text-[11px] text-text-muted font-semibold">Percentage</p>
+            <div className="text-center px-5 py-3 rounded-2xl bg-success-soft border border-success/30">
+              <p className="text-xs text-text-muted font-semibold">Percentage</p>
               <p className="font-heading font-extrabold text-3xl text-text-primary">{result.percentage}%</p>
             </div>
           </div>
@@ -185,13 +181,7 @@ const OlympiadResultPage: React.FC = () => {
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         {statCards.map(s => (
-          <div key={s.label} className="card-soft p-4 flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.bg} ${s.color}`}><s.icon className="w-5 h-5" /></div>
-            <div>
-              <p className="text-xs text-text-muted">{s.label}</p>
-              <p className="text-xl font-heading font-bold text-text-primary">{s.value}</p>
-            </div>
-          </div>
+          <div key={s.label} className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{s.label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary">{s.value}</p></div>
         ))}
       </div>
 
@@ -201,7 +191,7 @@ const OlympiadResultPage: React.FC = () => {
           <h2 className="font-heading font-bold text-sm text-text-primary mb-3 flex items-center gap-2">
             <Award className="w-4 h-4 text-brand-primary" /> Section-wise Performance
           </h2>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
             <table className="w-full text-xs min-w-[480px]">
               <thead>
                 <tr className="text-left text-text-muted border-b border-border-subtle">
@@ -217,8 +207,8 @@ const OlympiadResultPage: React.FC = () => {
                   <tr key={s.subject} className="border-b border-border-subtle last:border-0">
                     <td className="py-2 pr-3 font-medium text-text-primary">{s.subject}</td>
                     <td className="py-2 pr-3 text-text-secondary">{s.score}/{s.maxScore}</td>
-                    <td className="py-2 pr-3 text-[#16A34A]">{s.correct}</td>
-                    <td className="py-2 pr-3 text-[#E1447A]">{s.wrong}</td>
+                    <td className="py-2 pr-3 text-success">{s.correct}</td>
+                    <td className="py-2 pr-3 text-danger">{s.wrong}</td>
                     <td className="py-2 text-text-secondary">{s.unanswered}</td>
                   </tr>
                 ))}
@@ -232,13 +222,13 @@ const OlympiadResultPage: React.FC = () => {
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <h2 className="font-heading font-bold text-lg text-text-primary">Question-wise Review</h2>
-          <div className="flex bg-surface-alt p-1 rounded-xl border border-border-subtle self-start overflow-x-auto max-w-full">
+          <div className="flex gap-1.5 self-start overflow-x-auto max-w-full">
             {filters.map(f => (
               <button
                 key={f.key}
                 onClick={() => setFilter(f.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-                  filter === f.key ? 'bg-brand-primary text-white shadow-sm' : 'text-text-secondary hover:text-text-primary'
+                className={`px-3 min-h-[44px] rounded-xl border text-sm font-semibold whitespace-nowrap ${
+                  filter === f.key ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'border-border-subtle bg-surface text-text-secondary hover:bg-surface-alt'
                 }`}
               >
                 {f.label} ({f.count})
@@ -258,12 +248,12 @@ const OlympiadResultPage: React.FC = () => {
                 <div key={item._id} className="card-soft rounded-2xl p-5" data-testid="olympiad-review-item">
                   <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#6C63F2]/10 text-[#6C63F2]">Q{item.questionNumber}</span>
-                      {item.subject && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-surface-alt border border-border-subtle text-text-secondary">{item.subject}</span>}
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-soft text-brand-primary">Q{item.questionNumber}</span>
+                      {item.subject && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface-alt border border-border-subtle text-text-secondary">{item.subject}</span>}
                     </div>
-                    <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border flex items-center gap-1 ${meta.cls}`}>
+                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border flex items-center gap-1 ${meta.cls}`}>
                       <Icon className="w-3.5 h-3.5" /> {meta.label}
-                      <span className="opacity-70">· {item.marksAwarded}/{item.marks}</span>
+                      <span>· {item.marksAwarded}/{item.marks}</span>
                     </span>
                   </div>
 
@@ -274,15 +264,15 @@ const OlympiadResultPage: React.FC = () => {
                       const isCorrect = i === item.correctAnswer;
                       const isYours = i === item.selectedOption;
                       let cls = 'border-border-subtle bg-surface';
-                      if (isCorrect) cls = 'border-[#4ADE9A] bg-[#4ADE9A]/10';
-                      else if (isYours) cls = 'border-[#E1447A] bg-[#E1447A]/10';
+                      if (isCorrect) cls = 'border-success bg-success-soft';
+                      else if (isYours) cls = 'border-danger bg-danger-soft';
                       return (
                         <div key={i} className={`flex items-start gap-3 p-3 rounded-xl border-2 ${cls}`}>
-                          <span className="flex-shrink-0 w-6 h-6 rounded-full bg-surface-alt border border-border-subtle text-[11px] font-bold flex items-center justify-center text-text-secondary">{LETTERS[i]}</span>
+                          <span className="flex-shrink-0 w-6 h-6 rounded-full bg-surface-alt border border-border-subtle text-xs font-bold flex items-center justify-center text-text-secondary">{LETTERS[i]}</span>
                           <span className="text-sm text-text-primary flex-1 break-words">{opt}</span>
-                          <span className="flex flex-col items-end gap-0.5 text-[10px] font-bold whitespace-nowrap">
-                            {isYours && <span className={isCorrect ? 'text-[#16A34A]' : 'text-[#E1447A]'}>Your answer</span>}
-                            {isCorrect && <span className="text-[#16A34A]">Correct answer</span>}
+                          <span className="flex flex-col items-end gap-0.5 text-xs font-bold whitespace-nowrap">
+                            {isYours && <span className={isCorrect ? 'text-success' : 'text-danger'}>Your answer</span>}
+                            {isCorrect && <span className="text-success">Correct answer</span>}
                           </span>
                         </div>
                       );

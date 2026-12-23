@@ -11,7 +11,7 @@ const CertificateActions: React.FC<{ certificate: OlympiadCertificate; compact?:
 
   if (certificate.status === 'REVOKED') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-[#FFE4EC] text-[#E1447A]">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-danger-soft text-danger">
         <ShieldX className="w-4 h-4" /> Certificate revoked
       </span>
     );

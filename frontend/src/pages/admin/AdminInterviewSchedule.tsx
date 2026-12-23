@@ -38,10 +38,10 @@ const AdminInterviewSchedule: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
-          <Link to="/admin/interviews" className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary hover:text-brand-primary mb-4"><ArrowLeft className="w-4 h-4" /> Interviews</Link>
-          <h1 className="font-heading font-bold text-2xl text-text-primary">Interview schedule &amp; reminders</h1>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-5xl mx-auto">
+          <Link to="/admin/interviews" className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-secondary hover:text-brand-primary mb-1"><ArrowLeft className="w-4 h-4" /> Interviews</Link>
+          <h1 className="page-title">Interview schedule &amp; reminders</h1>
           <p className="text-sm text-text-secondary mb-3">All times are Indian Standard Time (IST). Students see only what you set here. The schedule belongs to the selected Olympiad event.</p>
           <div className="mb-5 max-w-md"><EventSelector value={ev.eventId} options={ev.options} onChange={ev.setEvent} loading={ev.loading} error={ev.error} /></div>
 
@@ -49,7 +49,7 @@ const AdminInterviewSchedule: React.FC = () => {
           {!data && !error && <div className="flex items-center gap-2 text-sm text-text-secondary"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>}
 
           {rem && (
-            <section className={`rounded-2xl border p-4 mb-6 ${rem.automated ? 'border-[#4ADE9A]/50 bg-[#4ADE9A]/10' : 'border-[#FFC24B]/60 bg-[#FFC24B]/15'}`} data-testid="reminder-status" role="status">
+            <section className={`rounded-2xl border p-4 mb-6 ${rem.automated ? 'border-success/50 bg-success-soft' : 'border-warning/60 bg-warning-soft'}`} data-testid="reminder-status" role="status">
               <h2 className="font-heading font-bold text-base text-text-primary">
                 {rem.automated ? `Automatic reminders are ON (${rem.provider.activeChannel === 'sms' ? 'SMS' : 'WhatsApp'}, ${rem.provider.leadMinutes} min before)` : 'Automatic reminders are OFF'}
               </h2>
@@ -79,7 +79,7 @@ const AdminInterviewSchedule: React.FC = () => {
                   {data.exams.map((e) => (
                     <label key={e._id} className={`min-h-[44px] px-3 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 cursor-pointer ${examIds.includes(e._id) ? 'border-brand-primary bg-brand-primary/10' : 'border-border-subtle bg-surface-alt'}`}>
                       <input type="checkbox" checked={examIds.includes(e._id)} onChange={() => toggle(e._id)} data-testid={`std-${e.standard}`} /> Std {e.standard}
-                      {e.schedule && <span className="text-[11px] font-normal text-text-muted">· set</span>}
+                      {e.schedule && <span className="text-xs font-normal text-text-muted">· set</span>}
                     </label>
                   ))}
                   <button type="button" className="min-h-[44px] px-3 rounded-xl text-sm underline" onClick={() => setExamIds(examIds.length === data.exams.length ? [] : data.exams.map((e) => e._id))}>{examIds.length === data.exams.length ? 'Clear all' : 'Select all'}</button>

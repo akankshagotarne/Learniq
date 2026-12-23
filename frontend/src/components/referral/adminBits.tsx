@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, AlertTriangle } from 'lucide-react';
 
 export const selectCls = 'w-full text-sm rounded-xl border border-border-subtle bg-surface px-3 py-2 text-text-primary';
-export const labelCls = 'block text-[11px] font-semibold text-text-secondary mb-1';
+export const labelCls = 'block text-xs font-semibold text-text-secondary mb-1';
 
 export const useDebounced = <T,>(value: T, ms = 350): T => {
   const [v, setV] = useState(value);
@@ -28,9 +28,9 @@ export const Pager: React.FC<{ page: number; limit: number; total: number; loadi
 };
 
 export const ErrorBox: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
-  <div className="rounded-xl border border-[#F9A8C0] bg-[#FFE4EC] p-4 mb-4 text-sm text-[#9D174D]" role="alert" data-testid="error">
+  <div className="rounded-xl border border-danger/30 bg-danger-soft p-4 mb-4 text-sm text-danger" role="alert" data-testid="error">
     <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="w-4 h-4" aria-hidden /> {message}</p>
-    {onRetry && <button onClick={onRetry} className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-border-subtle text-text-primary">Try again</button>}
+    {onRetry && <button onClick={onRetry} className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-border-subtle text-text-primary">Try again</button>}
   </div>
 );
 
@@ -39,13 +39,13 @@ export const Busy: React.FC<{ label?: string }> = ({ label = 'Loading…' }) => 
 );
 
 const TONES: Record<string, string> = {
-  SUCCESSFUL: 'bg-[#DCFCE7] text-[#15803D]', REWARDED: 'bg-[#DCFCE7] text-[#15803D]', GRANTED: 'bg-[#DCFCE7] text-[#15803D]', COMPLETED: 'bg-[#DCFCE7] text-[#15803D]',
-  PENDING: 'bg-[#FEF3C7] text-[#B45309]', PARTIAL: 'bg-[#FEF3C7] text-[#B45309]', PROCESSING: 'bg-[#FEF3C7] text-[#B45309]', ALREADY_GRANTED: 'bg-[#E0E7FF] text-[#4338CA]',
-  UNDER_REVIEW: 'bg-[#E0E7FF] text-[#4338CA]', WITHHELD: 'bg-[#E0E7FF] text-[#4338CA]', SKIPPED: 'bg-surface-alt text-text-secondary',
-  REJECTED: 'bg-[#FFE4EC] text-[#9D174D]', REVERSED: 'bg-[#FFE4EC] text-[#9D174D]', FAILED: 'bg-[#FFE4EC] text-[#9D174D]', NOT_REWARDED: 'bg-surface-alt text-text-secondary',
+  SUCCESSFUL: 'bg-success-soft text-success', REWARDED: 'bg-success-soft text-success', GRANTED: 'bg-success-soft text-success', COMPLETED: 'bg-success-soft text-success',
+  PENDING: 'bg-warning-soft text-warning', PARTIAL: 'bg-warning-soft text-warning', PROCESSING: 'bg-warning-soft text-warning', ALREADY_GRANTED: 'bg-brand-soft text-brand-primary',
+  UNDER_REVIEW: 'bg-brand-soft text-brand-primary', WITHHELD: 'bg-brand-soft text-brand-primary', SKIPPED: 'bg-surface-alt text-text-secondary',
+  REJECTED: 'bg-danger-soft text-danger', REVERSED: 'bg-danger-soft text-danger', FAILED: 'bg-danger-soft text-danger', NOT_REWARDED: 'bg-surface-alt text-text-secondary',
 };
 export const StatusPill: React.FC<{ value: string }> = ({ value }) => (
-  <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${TONES[value] || 'bg-surface-alt text-text-secondary'}`}>{value.replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase())}</span>
+  <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${TONES[value] || 'bg-surface-alt text-text-secondary'}`}>{value.replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase())}</span>
 );
 
 export const useNarrow = (query = '(max-width: 767px)'): boolean => {

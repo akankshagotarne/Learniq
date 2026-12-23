@@ -60,10 +60,10 @@ const posterAlt = (std: number, art: number) =>
   `Test link open 1 to 5 October 2026. Mode: online. Fees: ₹${OLYMPIAD_PROMO.fee} only. Scan the QR code to register at learniq-livid.vercel.app.`;
 
 const DECOR: { node: React.ReactNode; className: string; dur: number; delay: number; rot?: number }[] = [
-  { node: <Star className="w-4 h-4 fill-current" />, className: 'top-[3%] left-[8%] text-[#FFC24B]', dur: 4.2, delay: 0, rot: 14 },
-  { node: <Sparkles className="w-5 h-5" />, className: 'top-[6%] right-[8%] text-[#B69CF2]', dur: 5, delay: 0.8 },
-  { node: <span className="oly-symbol text-2xl">π</span>, className: 'top-[46%] left-[1%] text-[#6C63F2]/35 hidden xl:block', dur: 4.6, delay: 0.4, rot: -8 },
-  { node: <span className="oly-symbol text-xl">√x</span>, className: 'bottom-[18%] right-[1%] text-[#E1447A]/40 hidden xl:block', dur: 5.4, delay: 1.2, rot: 8 },
+  { node: <Star className="w-4 h-4 fill-current" />, className: 'top-[3%] left-[8%] text-warning', dur: 4.2, delay: 0, rot: 14 },
+  { node: <Sparkles className="w-5 h-5" />, className: 'top-[6%] right-[8%] text-brand-primary', dur: 5, delay: 0.8 },
+  { node: <span className="oly-symbol text-2xl">π</span>, className: 'top-[46%] left-[1%] text-brand-primary/35 hidden xl:block', dur: 4.6, delay: 0.4, rot: -8 },
+  { node: <span className="oly-symbol text-xl">√x</span>, className: 'bottom-[18%] right-[1%] text-danger/40 hidden xl:block', dur: 5.4, delay: 1.2, rot: 8 },
 ];
 
 /** active = selected standard index (0 → Std 1); art = the one visible poster */
@@ -423,7 +423,7 @@ const OlympiadShowcase: React.FC = () => {
                 </p>
                 <h2
                   id="olympiad-2026-heading"
-                  className="oly-title oly-stagger font-display font-black text-[1.75rem] leading-[1.08] sm:text-[2.6rem] xl:text-[3.1rem] tracking-tight mt-3 text-[#22243A] dark:text-[#F4F4FA]"
+                  className="oly-title oly-stagger font-display font-black text-[1.75rem] leading-[1.08] sm:text-[2.6rem] xl:text-[3.1rem] tracking-tight mt-3 text-text-primary"
                   style={vars({ '--d': 1 })}
                 >
                   All India <span className="gradient-text">Olympiad</span>
@@ -431,10 +431,10 @@ const OlympiadShowcase: React.FC = () => {
                   Test 2026
                 </h2>
                 <p
-                  className="oly-tagline-line oly-stagger hidden sm:block mt-3 text-base leading-relaxed text-[#6B6E8C] dark:text-[#A6A8C4]"
+                  className="oly-tagline-line oly-stagger hidden sm:block mt-3 text-base leading-relaxed text-text-secondary"
                   style={vars({ '--d': 2 })}
                 >
-                  <span className="font-semibold text-[#22243A] dark:text-[#F4F4FA]">Think. Explore. Achieve.</span>{' '}
+                  <span className="font-semibold text-text-primary">Think. Explore. Achieve.</span>{' '}
                   Challenge yourself with LearnIQ’s online Olympiad.
                 </p>
                 <div
@@ -452,7 +452,7 @@ const OlympiadShowcase: React.FC = () => {
                     <span>1–5 OCTOBER 2026</span>
                   </span>
                   <span className="oly-chip hidden min-[400px]:inline-flex">
-                    <Laptop className="w-4 h-4 text-[#6C63F2] dark:text-[#C4ADFF]" aria-hidden="true" />
+                    <Laptop className="w-4 h-4 text-brand-primary" aria-hidden="true" />
                     ONLINE
                   </span>
                 </div>
@@ -555,7 +555,7 @@ const OlympiadShowcase: React.FC = () => {
                           style={vars({ '--state-accent': a.accent })}
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <p className="whitespace-nowrap font-display font-extrabold text-[1.35rem] sm:text-2xl leading-none text-[#22243A] dark:text-[#F4F4FA]">
+                            <p className="whitespace-nowrap font-display font-extrabold text-[1.35rem] sm:text-2xl leading-none text-text-primary">
                               Standard {s.std}
                             </p>
                             <span className="oly-test-chip hidden sm:inline-flex">ONLINE OLYMPIAD EXAM</span>
@@ -596,14 +596,14 @@ const OlympiadShowcase: React.FC = () => {
                     </button>
                   )}
                   {cta.loginHint ? (
-                    <p className="text-sm text-center sm:text-left whitespace-nowrap text-[#6B6E8C] dark:text-[#A6A8C4]">
+                    <p className="text-sm text-center sm:text-left whitespace-nowrap text-text-secondary">
                       Already registered?{' '}
-                      <Link to="/login" className="oly-login rounded font-semibold text-[#6C63F2] dark:text-[#C4ADFF] hover:underline underline-offset-4">
+                      <Link to="/login" className="oly-login rounded font-semibold text-brand-primary hover:underline underline-offset-4">
                         Log in
                       </Link>
                     </p>
                   ) : (
-                    <p className="text-xs text-center sm:text-left text-[#6B6E8C] dark:text-[#A6A8C4]">
+                    <p className="text-xs text-center sm:text-left text-text-secondary">
                       {cta.note ?? 'Online · No negative marking'}
                     </p>
                   )}
@@ -611,7 +611,7 @@ const OlympiadShowcase: React.FC = () => {
 
                 <div className="oly-stagger mt-5" style={vars({ '--d': 6 })}>
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <p className="whitespace-nowrap text-[10px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.16em] text-[#8A8DAA] dark:text-[#8F92B4]">SELECT YOUR STANDARD</p>
+                    <p className="whitespace-nowrap text-xs sm:text-xs font-bold tracking-[0.12em] sm:tracking-[0.16em] text-[#8A8DAA] dark:text-[#8F92B4]">SELECT YOUR STANDARD</p>
                     <div className="flex items-center gap-1.5">
                       <button type="button" className="oly-ctrl hidden sm:inline-flex" onClick={() => stepByUser(-1)} aria-label="Previous standard">
                         <ChevronLeft className="w-4 h-4" aria-hidden="true" />

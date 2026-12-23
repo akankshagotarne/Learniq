@@ -15,9 +15,9 @@ type StatusFilter = 'all' | 'open' | 'in-progress' | 'resolved';
 
 const StatusBadge: React.FC<{ status: SupportTicket['status'] }> = ({ status }) => {
   const map = {
-    open: { label: 'Open', cls: 'bg-[#EDE9FE] text-[#6C63F2]', Icon: CircleDot },
-    'in-progress': { label: 'In Progress', cls: 'bg-[#FEF3C7] text-[#D97706]', Icon: Clock },
-    resolved: { label: 'Resolved', cls: 'bg-[#DCFCE7] text-[#16A34A]', Icon: CheckCircle2 },
+    open: { label: 'Open', cls: 'bg-brand-soft text-brand-primary', Icon: CircleDot },
+    'in-progress': { label: 'In Progress', cls: 'bg-warning-soft text-warning', Icon: Clock },
+    resolved: { label: 'Resolved', cls: 'bg-success-soft text-success', Icon: CheckCircle2 },
   } as const;
   const { label, cls, Icon } = map[status];
   return (
@@ -145,32 +145,19 @@ const AdminSupport: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-6">
-            <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin</p>
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary flex items-center gap-2">
-              <HelpCircle className="w-7 h-7 text-brand-primary" /> Help &amp; Support Inbox
-            </h1>
-            <p className="text-text-secondary text-sm mt-1">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title">Help &amp; Support Inbox</h1>
+            <p className="text-text-secondary text-sm mt-0.5">
               Issues, bugs, and glitches reported by students and teachers.
             </p>
           </div>
 
           {/* Stat cards */}
-          <div className="grid grid-cols-3 gap-4 mb-6">
-            {[
-              { label: 'Open', value: openCount, cls: 'bg-[#EDE9FE] text-[#6C63F2]' },
-              { label: 'In Progress', value: inProgressCount, cls: 'bg-[#FEF3C7] text-[#D97706]' },
-              { label: 'Resolved', value: resolvedCount, cls: 'bg-[#DCFCE7] text-[#16A34A]' },
-            ].map(({ label, value, cls }) => (
-              <div key={label} className="card-soft p-4">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${cls}`}>
-                  <HelpCircle className="w-4 h-4" />
-                </div>
-                <p className="text-xl md:text-2xl font-bold font-heading text-text-primary">{loadingList ? '...' : value}</p>
-                <p className="text-text-secondary text-xs mt-1 font-medium">{label}</p>
-              </div>
+          <div className="grid grid-cols-3 gap-2.5 mb-4">
+            {[{ label: 'Open', value: openCount }, { label: 'In Progress', value: inProgressCount }, { label: 'Resolved', value: resolvedCount }].map(({ label, value }) => (
+              <div key={label} className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary">{loadingList ? '...' : value}</p></div>
             ))}
           </div>
 
@@ -180,8 +167,8 @@ const AdminSupport: React.FC = () => {
               <button
                 key={f}
                 onClick={() => setStatusFilter(f)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
-                  statusFilter === f ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'
+                className={`px-3 min-h-[44px] rounded-xl text-sm font-semibold border capitalize ${
+                  statusFilter === f ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'
                 }`}
               >
                 {f.replace('-', ' ')}
@@ -211,12 +198,12 @@ const AdminSupport: React.FC = () => {
                     >
                       <div className="flex items-center gap-1.5 mb-1">
                         {t.userRole === 'teacher' ? <GraduationCap className="w-3.5 h-3.5 text-brand-secondary flex-shrink-0" /> : <UserIcon className="w-3.5 h-3.5 text-brand-primary flex-shrink-0" />}
-                        <span className="text-[11px] font-semibold text-text-secondary truncate">{t.userName}</span>
+                        <span className="text-xs font-semibold text-text-secondary truncate">{t.userName}</span>
                       </div>
                       <p className="text-sm font-semibold text-text-primary line-clamp-1">{t.subject}</p>
                       <div className="flex items-center gap-2 mt-1.5">
                         <StatusBadge status={t.status} />
-                        <span className="text-[11px] text-text-muted">{timeAgo(t.lastMessageAt)}</span>
+                        <span className="text-xs text-text-muted">{timeAgo(t.lastMessageAt)}</span>
                       </div>
                     </button>
                   ))}
@@ -255,9 +242,9 @@ const AdminSupport: React.FC = () => {
                             key={s}
                             disabled={updatingStatus || selectedTicket.status === s}
                             onClick={() => changeStatus(s)}
-                            className={`px-2.5 py-1 min-h-[32px] rounded-lg text-[11px] font-semibold border capitalize transition-all disabled:cursor-default ${
+                            className={`px-2.5 py-1 min-h-[32px] rounded-lg text-xs font-semibold border capitalize transition-all disabled:cursor-default ${
                               selectedTicket.status === s
-                                ? 'bg-brand-primary text-white border-brand-primary'
+                                ? 'border-brand-primary bg-brand-soft text-brand-primary'
                                 : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'
                             }`}
                           >
@@ -276,10 +263,10 @@ const AdminSupport: React.FC = () => {
                         <div key={m._id || i} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                           <div className={`max-w-[85%] min-w-0 rounded-2xl px-3.5 py-2.5 ${isMine ? 'bg-brand-primary text-white' : 'bg-surface-alt text-text-primary'}`}>
                             <div className="flex items-center gap-1.5 mb-1">
-                              <span className={`text-[11px] font-semibold ${isMine ? 'text-white/90' : 'text-text-secondary'}`}>
+                              <span className={`text-xs font-semibold ${isMine ? 'text-white/90' : 'text-text-secondary'}`}>
                                 {isMine ? 'You' : `${m.senderName} · ${m.senderRole}`}
                               </span>
-                              <span className={`text-[10px] ${isMine ? 'text-white/70' : 'text-text-muted'}`}>{timeAgo(m.createdAt)}</span>
+                              <span className={`text-xs ${isMine ? 'text-white/70' : 'text-text-muted'}`}>{timeAgo(m.createdAt)}</span>
                             </div>
                             {m.message && <p className="text-sm whitespace-pre-wrap break-words">{m.message}</p>}
                             {m.attachmentUrl && (
@@ -300,7 +287,7 @@ const AdminSupport: React.FC = () => {
                       <div className="flex items-center gap-2 mb-2 px-2.5 py-1.5 bg-surface-alt rounded-lg text-xs text-text-secondary w-fit">
                         <ImageIcon className="w-3.5 h-3.5" /> {replyFile.name}
                         <button onClick={() => { setReplyFile(null); if (replyFileInputRef.current) replyFileInputRef.current.value = ''; }}>
-                          <X className="w-3.5 h-3.5 text-text-muted hover:text-[#E1447A]" />
+                          <X className="w-3.5 h-3.5 text-text-muted hover:text-danger" />
                         </button>
                       </div>
                     )}
@@ -323,7 +310,7 @@ const AdminSupport: React.FC = () => {
                       <button
                         onClick={submitReply}
                         disabled={sending}
-                        className="p-2.5 bg-brand-primary hover:bg-brand-primary-hover text-white rounded-xl transition-all shadow-xs disabled:opacity-60 flex-shrink-0"
+                        aria-label="Send reply" className="w-11 h-11 inline-flex items-center justify-center bg-brand-primary hover:bg-brand-primary-hover text-white rounded-xl transition-all disabled:opacity-60 flex-shrink-0"
                       >
                         {sending ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                       </button>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Filter, ChevronRight, Mail, Phone, Award, BookOpen, HelpCircle } from 'lucide-react';
+import { Search, ChevronRight, Mail, Phone, Award, BookOpen, HelpCircle } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
 import { standardLabel } from '../../constants/standards';
@@ -36,11 +36,11 @@ const TeacherStudents: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">My Students</h1>
-            <p className="text-text-secondary text-sm mt-1">Students enrolled in your courses</p>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title">My Students</h1>
+            <p className="text-text-secondary text-sm mt-0.5">Students enrolled in your courses</p>
           </div>
 
           {/* Search */}
@@ -75,13 +75,13 @@ const TeacherStudents: React.FC = () => {
                     <div
                       key={student._id}
                       onClick={() => fetchStudentDetail(student._id)}
-                      className={`card-soft p-4 cursor-pointer hover:-translate-y-0.5 transition-all ${
-                        selectedStudent?._id === student._id ? 'border-brand-primary ring-2 ring-brand-primary/20 bg-[#EDE9FE]/20' : ''
+                      className={`card-soft p-4 cursor-pointer transition-all ${
+                        selectedStudent?._id === student._id ? 'border-brand-primary ring-2 ring-brand-primary/20 bg-brand-soft' : ''
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <img
-                          src={student.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(student.name || 'S')}&background=6C63F2&color=fff&size=48`}
+                          src={student.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(student.name || 'S')}&background=ECEEFA&color=2E3A8C&size=48`}
                           alt={student.name}
                           className="w-10 h-10 rounded-full object-cover"
                         />
@@ -104,13 +104,13 @@ const TeacherStudents: React.FC = () => {
                 <div className="card-soft p-6">
                   <div className="flex items-start gap-4 mb-6">
                     <img
-                      src={selectedStudent.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedStudent.name)}&background=6C63F2&color=fff&size=80`}
+                      src={selectedStudent.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedStudent.name)}&background=ECEEFA&color=2E3A8C&size=80`}
                       alt={selectedStudent.name}
-                      className="w-16 h-16 rounded-2xl object-cover shadow-soft"
+                      className="w-16 h-16 rounded-2xl object-cover"
                     />
                     <div>
                       <h3 className="text-text-primary font-bold text-xl font-heading">{selectedStudent.name}</h3>
-                      <div className="flex items-center gap-1.5 text-text-secondary text-sm mt-1">
+                      <div className="flex items-center gap-1.5 text-text-secondary text-sm mt-0.5">
                         <Mail className="w-3.5 h-3.5 text-text-muted" /> {selectedStudent.email}
                       </div>
                       {selectedStudent.phone && (
@@ -118,7 +118,7 @@ const TeacherStudents: React.FC = () => {
                           <Phone className="w-3.5 h-3.5 text-text-muted" /> {selectedStudent.phone}
                         </div>
                       )}
-                      <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EDE9FE] text-[#6C63F2]">
+                      <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-soft text-brand-primary">
                         {standardLabel(selectedStudent.currentStandard, 'No standard')}
                       </span>
                     </div>
@@ -130,7 +130,7 @@ const TeacherStudents: React.FC = () => {
                       { label: 'Courses', value: studentDetail.stats?.coursesEnrolled || 0, icon: BookOpen, color: 'text-brand-primary' },
                       { label: 'Quizzes', value: studentDetail.stats?.quizzesTaken || 0, icon: HelpCircle, color: 'text-accent-amber' },
                       { label: 'Avg Score', value: `${studentDetail.stats?.avgQuizScore || 0}%`, icon: Award, color: 'text-accent-mint' },
-                      { label: 'Live Classes', value: studentDetail.stats?.liveClassesAttended || 0, icon: null, color: 'text-[#E1447A]' },
+                      { label: 'Live Classes', value: studentDetail.stats?.liveClassesAttended || 0, icon: null, color: 'text-danger' },
                     ].map(({ label, value, color }) => (
                       <div key={label} className="text-center p-3.5 bg-surface-alt rounded-xl border border-border-subtle">
                         <p className={`text-xl font-bold font-heading ${color}`}>{value}</p>
@@ -151,7 +151,7 @@ const TeacherStudents: React.FC = () => {
                               <p className="text-text-muted text-xs">{a.quiz?.subject}</p>
                             </div>
                             <div className="text-right">
-                              <p className={`text-sm font-bold ${a.percentage >= 60 ? 'text-[#16A34A]' : 'text-[#E1447A]'}`}>{a.score}/{a.totalMarks}</p>
+                              <p className={`text-sm font-bold ${a.percentage >= 60 ? 'text-success' : 'text-danger'}`}>{a.score}/{a.totalMarks}</p>
                               <p className="text-text-muted text-xs">{a.percentage}%</p>
                             </div>
                           </div>

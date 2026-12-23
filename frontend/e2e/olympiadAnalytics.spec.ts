@@ -21,11 +21,11 @@ async function open(page: Page, extra?: Override) {
   return log;
 }
 
-test('sidebar entry sits under Olympiad and opens the page; heading is exact and the subtitle no longer mentions payments', async ({ page }) => {
+test('the sidebar entry opens the page; heading is exact and the subtitle no longer mentions payments', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await mockApi(page, 'admin');
   await page.goto('/admin/olympiad');
-  await page.getByRole('link', { name: 'Olympiad Student Analytics' }).click();
+  await page.locator('aside').getByRole('link', { name: 'Student analytics' }).click();
   await expect(page).toHaveURL(/\/admin\/olympiad\/analytics$/);
   await expect(page.getByTestId('page-title')).toHaveText('Olympiad Student Analytics & Participation Management');
   await expect(page.getByText('See which students registered for the Olympiad and whether they have submitted their exam.')).toBeVisible();

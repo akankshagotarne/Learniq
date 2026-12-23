@@ -47,8 +47,8 @@ const open = async (page: Page) => { await page.setViewportSize({ width: 1280, h
 test('sidebar entry (student only) opens the page; summary keeps money and credits apart', async ({ page }) => {
   await setup(page); await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/student'); await page.locator('aside nav a').first().waitFor();
   const labels = (await page.locator('aside nav a').allInnerTexts()).map((t) => t.trim());
-  expect(labels.filter((l) => l === 'Payments & Transactions')).toHaveLength(1);
-  await page.locator('aside nav a', { hasText: 'Payments & Transactions' }).click();
+  expect(labels.filter((l) => l === 'Payments')).toHaveLength(1);
+  await page.locator('aside nav').getByRole('link', { name: 'Payments', exact: true }).click();
   await expect(page).toHaveURL(/\/student\/payments$/);
   await expect(page.getByRole('heading', { name: 'Payments & Transactions' })).toBeVisible();
   await expect(page.getByText('View your payments, track exam credits, and download your receipts.')).toBeVisible();

@@ -38,7 +38,7 @@ export const useSubscriptionCheckout = () => {
     const prefill = { name: c.prefill?.name || user?.name || '', email: c.prefill?.email || user?.email || '', contact: c.prefill?.contact || user?.phone || '' };
     const options: Record<string, any> = {
       key, name: 'LearnIQ', description: `Monthly Subscription · Std ${c.standard}`,
-      prefill, notes: { standard: String(c.standard) }, theme: { color: '#6C63F2' },
+      prefill, notes: { standard: String(c.standard) }, theme: { color: '#2E3A8C' },
       handler: async (resp: { razorpay_payment_id: string; razorpay_signature: string; razorpay_order_id?: string; razorpay_subscription_id?: string }) => {
         failedReason.current = null;
         toast.loading('Verifying your payment securely…', { id: 'sub-verify' });

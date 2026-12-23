@@ -127,7 +127,7 @@ const SendCredits: React.FC<{ settings: ReferralSettings | null; onChanged: () =
           </div>
           <dl className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm mt-3">
             {[['Requested', outcome.batch.requested], ['Granted', outcome.batch.granted], ['Skipped', outcome.batch.skipped], ['Failed', outcome.batch.failed], ['Credits issued', outcome.batch.totalCredits]].map(([k, v]) => (
-              <div key={String(k)}><dt className="text-[11px] text-text-muted">{k}</dt><dd className="font-heading font-bold text-text-primary" data-testid={`result-${String(k).toLowerCase().replace(' ', '-')}`}>{v}</dd></div>
+              <div key={String(k)}><dt className="text-xs text-text-muted">{k}</dt><dd className="font-heading font-bold text-text-primary" data-testid={`result-${String(k).toLowerCase().replace(' ', '-')}`}>{v}</dd></div>
             ))}
           </dl>
           {(outcome.batch.failed > 0 || outcome.batch.skipped > 0) && (
@@ -137,12 +137,12 @@ const SendCredits: React.FC<{ settings: ReferralSettings | null; onChanged: () =
               ))}
             </ul>
           )}
-          {submitError && <p role="alert" className="text-xs text-[#9D174D] mt-3">{submitError}</p>}
+          {submitError && <p role="alert" className="text-xs text-danger mt-3">{submitError}</p>}
           <div className="flex flex-wrap gap-2 mt-3">
             {outcome.batch.failed > 0 && <button onClick={retryFailed} disabled={submitting} className="btn-primary inline-flex items-center gap-2 text-xs min-h-[40px]" data-testid="retry-failed">{submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <RotateCcw className="w-3.5 h-3.5" aria-hidden />} Retry failed students</button>}
             <button onClick={() => void adminReferralApi.exportBatch(outcome.batch.batchId).catch(() => toast.error('Could not download the report.'))} className="btn-outline inline-flex items-center gap-2 text-xs min-h-[40px]" data-testid="export-batch"><Download className="w-3.5 h-3.5" aria-hidden /> Download report (CSV)</button>
           </div>
-          {outcome.batch.failed > 0 && <p className="text-[11px] text-text-muted mt-2">Retrying uses the same operation: students who were already granted are not granted again.</p>}
+          {outcome.batch.failed > 0 && <p className="text-xs text-text-muted mt-2">Retrying uses the same operation: students who were already granted are not granted again.</p>}
         </section>
       )}
 
@@ -150,12 +150,12 @@ const SendCredits: React.FC<{ settings: ReferralSettings | null; onChanged: () =
         <div className="grid sm:grid-cols-3 gap-3">
           <Field label="Credits per student">
             <input type="number" inputMode="numeric" min={1} max={maxCredits} step={1} value={credits} onChange={e => { setCredits(e.target.value); setFieldErr(p => ({ ...p, credits: undefined })); }} className={selectCls} aria-invalid={!!fieldErr.credits} data-testid="credits-input" />
-            {fieldErr.credits && <span role="alert" className="text-[11px] text-[#9D174D]" data-testid="credits-error">{fieldErr.credits}</span>}
+            {fieldErr.credits && <span role="alert" className="text-xs text-danger" data-testid="credits-error">{fieldErr.credits}</span>}
           </Field>
           <div className="sm:col-span-2">
             <Field label="Reason (shown to the team; required)">
               <input value={reason} maxLength={500} onChange={e => { setReason(e.target.value); setFieldErr(p => ({ ...p, reason: undefined })); }} placeholder="e.g. Scholarship winners, festival offer, support resolution" className={selectCls} aria-invalid={!!fieldErr.reason} data-testid="reason-input" />
-              {fieldErr.reason && <span role="alert" className="text-[11px] text-[#9D174D]" data-testid="reason-error">{fieldErr.reason}</span>}
+              {fieldErr.reason && <span role="alert" className="text-xs text-danger" data-testid="reason-error">{fieldErr.reason}</span>}
             </Field>
           </div>
         </div>
@@ -179,7 +179,7 @@ const SendCredits: React.FC<{ settings: ReferralSettings | null; onChanged: () =
           <button onClick={selectAllMatching} disabled={!list?.total || selecting} className="px-3 py-1.5 rounded-lg border border-border-subtle bg-surface disabled:opacity-50 inline-flex items-center gap-1" data-testid="select-all-matching">{selecting ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> : <CheckSquare className="w-3 h-3" aria-hidden />} Select all {list?.total ?? 0} matching{(list?.total ?? 0) > maxBulk ? ` (max ${maxBulk})` : ''}</button>
           {selected.size > 0 && <button onClick={() => setSelected(new Map())} className="px-3 py-1.5 rounded-lg border border-border-subtle bg-surface" data-testid="clear-selection">Clear selection</button>}
         </div>
-        {fieldErr.students && <p role="alert" className="text-xs text-[#9D174D] mb-2" data-testid="students-error">{fieldErr.students}</p>}
+        {fieldErr.students && <p role="alert" className="text-xs text-danger mb-2" data-testid="students-error">{fieldErr.students}</p>}
         {error && <ErrorBox message={error} onRetry={load} />}
 
         <div className={`card-soft rounded-card border border-border-subtle overflow-hidden ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
@@ -195,7 +195,7 @@ const SendCredits: React.FC<{ settings: ReferralSettings | null; onChanged: () =
               ))}
             </ul>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
               <table className="w-full text-sm min-w-[640px]" data-testid="students-table">
                 <thead className="bg-surface-alt border-b border-border-subtle"><tr>
                   <th className="px-3 py-2 w-10"><input type="checkbox" checked={allOnPage} onChange={togglePage} aria-label="Select all students on this page" className="w-4 h-4" /></th>
@@ -251,8 +251,8 @@ const SendCredits: React.FC<{ settings: ReferralSettings | null; onChanged: () =
             <div><dt className="text-xs text-text-muted">Reason</dt><dd className="text-text-primary break-words">{confirm.draft.reason}</dd></div>
           </dl>
           {confirm.draft.ids.length <= 5 && <p className="text-xs text-text-secondary mb-3 break-words">{confirm.draft.ids.map(id => nameFor(confirm.draft, id)).join(', ')}</p>}
-          <p className="text-[11px] text-text-muted mb-3">Each student is notified. This cannot be undone in one click; a mistaken grant is corrected with a recorded adjustment.</p>
-          {submitError && <p role="alert" className="text-xs text-[#9D174D] mb-3" data-testid="confirm-error">{submitError}</p>}
+          <p className="text-xs text-text-muted mb-3">Each student is notified. This cannot be undone in one click; a mistaken grant is corrected with a recorded adjustment.</p>
+          {submitError && <p role="alert" className="text-xs text-danger mb-3" data-testid="confirm-error">{submitError}</p>}
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <button onClick={() => setConfirm(null)} disabled={submitting} className="btn-outline min-h-[44px]" data-testid="confirm-cancel">Cancel</button>
             <button onClick={() => void submit(confirm.draft, confirm.requestId)} disabled={submitting} className="btn-primary min-h-[44px] inline-flex items-center justify-center gap-2" data-testid="confirm-send">{submitting ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Sending…</> : submitError ? 'Try again' : `Send ${total} credit${total === 1 ? '' : 's'}`}</button>
@@ -264,7 +264,7 @@ const SendCredits: React.FC<{ settings: ReferralSettings | null; onChanged: () =
         <Modal title={`Operation ${openBatch.batchId}`} onClose={() => setOpenBatch(null)} wide testId="batch-dialog">
           <p className="text-xs text-text-secondary mb-3">{formatISTDateTime(openBatch.createdAt)} · by {openBatch.admin || '—'} · {openBatch.creditsPerStudent} credit(s) each · reason: {openBatch.reason}</p>
           <div className="max-h-80 overflow-y-auto border border-border-subtle rounded-xl">
-            <ul className="divide-y divide-border-subtle text-sm">{openBatch.results.map((r, i) => <li key={`${r.studentId}-${i}`} className="px-3 py-2 flex items-center justify-between gap-2"><span className="min-w-0 break-words">{r.studentName || r.studentId}<span className="block text-[11px] text-text-muted">{r.message}</span></span><StatusPill value={r.status} /></li>)}</ul>
+            <ul className="divide-y divide-border-subtle text-sm">{openBatch.results.map((r, i) => <li key={`${r.studentId}-${i}`} className="px-3 py-2 flex items-center justify-between gap-2"><span className="min-w-0 break-words">{r.studentName || r.studentId}<span className="block text-xs text-text-muted">{r.message}</span></span><StatusPill value={r.status} /></li>)}</ul>
           </div>
           <div className="flex justify-end gap-2 mt-4">
             <button onClick={() => void adminReferralApi.exportBatch(openBatch.batchId).catch(() => toast.error('Could not download the report.'))} className="btn-outline inline-flex items-center gap-2 min-h-[40px] text-xs"><Download className="w-3.5 h-3.5" aria-hidden /> CSV</button>

@@ -35,10 +35,10 @@ export const Pager: React.FC<{ page: number; pages: number; total: number; onPag
 );
 
 export const Stat: React.FC<{ label: string; value: React.ReactNode; sub?: string; tone?: string }> = ({ label, value, sub, tone }) => (
-  <div className="card-soft p-4 rounded-2xl min-w-0">
-    <p className="text-[11px] uppercase tracking-wide text-text-muted font-semibold">{label}</p>
-    <p className={`font-heading font-extrabold text-2xl mt-1 break-words ${tone || 'text-text-primary'}`}>{value}</p>
-    {sub && <p className="text-[11px] text-text-muted mt-0.5">{sub}</p>}
+  <div className="card-soft px-3.5 py-3 min-w-0">
+    <p className="text-sm text-text-secondary leading-tight">{label}</p>
+    <p className={`font-heading text-[1.375rem] leading-snug font-semibold break-words ${tone || 'text-text-primary'}`}>{value}</p>
+    {sub && <p className="text-xs text-text-muted mt-0.5">{sub}</p>}
   </div>
 );
 

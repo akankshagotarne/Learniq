@@ -10,7 +10,7 @@ const marks = (got: number | null, max: number | null) => (got === null || max =
 
 const Section: React.FC<{ title: string; children: React.ReactNode; testId?: string }> = ({ title, children, testId }) => (
   <section className="mb-5" data-testid={testId}>
-    <h3 className="text-[11px] font-semibold uppercase tracking-wide text-text-muted mb-2">{title}</h3>
+    <h3 className="text-xs font-semibold text-text-muted mb-2">{title}</h3>
     <div className="rounded-xl border border-border-subtle bg-surface p-3 text-sm space-y-1.5">{children}</div>
   </section>
 );
@@ -40,7 +40,7 @@ const ResultDrawer: React.FC<{ studentId: string; eventId: string; examId?: stri
       <aside role="dialog" aria-modal="true" aria-label="Student result" className="w-full sm:max-w-md h-full bg-page overflow-y-auto p-4 sm:p-5 shadow-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-primary">Student result</p>
+            <p className="text-xs font-semibold text-brand-primary">Student result</p>
             <h2 className="font-heading font-bold text-xl text-text-primary break-words" data-testid="drawer-name">{data ? data.student.name : 'Loading…'}</h2>
             {data && <p className="text-xs text-text-secondary mt-0.5">{data.student.standardLabel} · {data.event.name}</p>}
           </div>
@@ -48,7 +48,7 @@ const ResultDrawer: React.FC<{ studentId: string; eventId: string; examId?: stri
         </div>
 
         {!data && !error && <p className="text-sm text-text-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Loading result…</p>}
-        {error && <p role="alert" className="text-sm text-[#9D174D] flex items-center gap-2"><AlertTriangle className="w-4 h-4" aria-hidden /> {error}</p>}
+        {error && <p role="alert" className="text-sm text-danger flex items-center gap-2"><AlertTriangle className="w-4 h-4" aria-hidden /> {error}</p>}
 
         {data && (
           <>
@@ -78,7 +78,7 @@ const ResultDrawer: React.FC<{ studentId: string; eventId: string; examId?: stri
               )}
               {data.interview.remarks && <p className="pt-2 mt-1 border-t border-border-subtle text-xs text-text-secondary whitespace-pre-wrap">{data.interview.remarks}</p>}
               {data.interview.history.length > 1 && (
-                <p className="pt-2 mt-1 border-t border-border-subtle text-[11px] text-text-muted">Interview sessions: {data.interview.history.map(h => h.status.toLowerCase().replace(/_/g, ' ')).join(', ')}. Only the submitted evaluation counts; sessions are never added together.</p>
+                <p className="pt-2 mt-1 border-t border-border-subtle text-xs text-text-muted">Interview sessions: {data.interview.history.map(h => h.status.toLowerCase().replace(/_/g, ' ')).join(', ')}. Only the submitted evaluation counts; sessions are never added together.</p>
               )}
             </Section>}
 
@@ -90,7 +90,7 @@ const ResultDrawer: React.FC<{ studentId: string; eventId: string; examId?: stri
               <Line k={`${data.student.standardLabel} rank`} v={data.overall.standardRank === null ? 'Not ranked yet' : `${data.overall.standardRank} of ${data.overall.rankedInStandard}`} />
               {data.overall.finalizedAt && <Line k="Finalized" v={formatISTDateTime(data.overall.finalizedAt)} />}
               {!data.overall.finalized && <p className="text-xs text-text-muted pt-1">{data.event.interviewIncluded === false ? 'A final rank needs a scored exam.' : 'A final rank needs a scored exam and a submitted interview evaluation.'} Missing marks are never counted as zero.</p>}
-              <p className="text-[11px] text-text-muted pt-1">{data.formula}</p>
+              <p className="text-xs text-text-muted pt-1">{data.formula}</p>
             </Section>
           </>
         )}

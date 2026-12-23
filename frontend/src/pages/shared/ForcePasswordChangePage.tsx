@@ -35,7 +35,7 @@ const ForcePasswordChangePage: React.FC = () => {
       <label htmlFor={`fp-${id}`} className="mb-1 block text-xs font-semibold text-text-secondary">{label}</label>
       <input id={`fp-${id}`} type="password" autoComplete={auto} className="input-field" value={form[id]} required
         onChange={(e) => setForm({ ...form, [id]: e.target.value })} />
-      {err[id] && <p role="alert" className="mt-1 text-xs text-[#E1447A]">{err[id]}</p>}
+      {err[id] && <p role="alert" className="mt-1 text-xs text-danger">{err[id]}</p>}
     </div>
   );
 
@@ -43,7 +43,7 @@ const ForcePasswordChangePage: React.FC = () => {
     <div className="flex min-h-screen items-center justify-center bg-page p-4">
       <form onSubmit={submit} className="card-soft w-full max-w-md space-y-4 p-6" aria-labelledby="fp-title" data-testid="force-password-change">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#6C63F2]"><KeyRound className="h-5 w-5" aria-hidden="true" /></span>
+          <span className="mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-primary"><KeyRound className="h-5 w-5" aria-hidden="true" /></span>
           <div>
             <h1 id="fp-title" className="font-heading text-lg font-bold text-text-primary">Choose a new password</h1>
             <p className="mt-1 text-sm text-text-secondary">LearnIQ gave you a temporary password. Please choose your own before you continue.</p>
@@ -51,7 +51,7 @@ const ForcePasswordChangePage: React.FC = () => {
         </div>
         {field('currentPassword', 'Temporary password', 'current-password')}
         {field('newPassword', 'New password', 'new-password')}
-        <p className="-mt-2 text-[11px] text-text-muted">{PASSWORD_HELP}</p>
+        <p className="-mt-2 text-xs text-text-muted">{PASSWORD_HELP}</p>
         {field('confirm', 'Confirm new password', 'new-password')}
         <button type="submit" disabled={busy} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} Save new password

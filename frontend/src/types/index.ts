@@ -212,7 +212,7 @@ export interface Payment {
   itemTitle?: string;
   /** Olympiad exam fee payments (source === 'olympiad') */
   exam?: { _id: string; title: string; standard: number } | null;
-  source?: 'course' | 'olympiad';
+  source?: 'course' | 'olympiad' | 'subscription';
   /** rupees */
   amount: number;
   currency: string;

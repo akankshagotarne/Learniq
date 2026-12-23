@@ -1,7 +1,9 @@
 import ExportToolbar from '../../components/admin/ExportToolbar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, CreditCard, IndianRupee, CheckCircle2, XCircle, Clock, Eye, Trash2, Undo2, X } from 'lucide-react';
+import { Search, CreditCard, Eye, Trash2, Undo2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'react-router-dom';
+import { PageHeader, StatRow } from '../../components/ui/page';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
 import { Payment, PaymentStats } from '../../types';
@@ -15,11 +17,11 @@ type StatusFilter = 'all' | 'completed' | 'pending' | 'failed' | 'unconfirmed';
 const statusLabel = (status: string) => (status === 'unconfirmed' ? 'Not confirmed' : status);
 
 const statusStyle: Record<string, string> = {
-  completed: 'bg-[#DCFCE7] text-[#16A34A]',
-  pending: 'bg-[#FEF3C7] text-[#D97706]',
-  failed: 'bg-[#FFE4EC] text-[#E1447A]',
+  completed: 'bg-success-soft text-success',
+  pending: 'bg-warning-soft text-warning',
+  failed: 'bg-danger-soft text-danger',
   refunded: 'bg-surface-alt text-text-muted',
-  unconfirmed: 'bg-[#E0E7FF] text-[#4F46E5]',
+  unconfirmed: 'bg-brand-soft text-brand-primary',
 };
 
 const itemTitle = (p: Payment) =>
@@ -30,6 +32,10 @@ const AdminPayments: React.FC = () => {
   const [stats, setStats] = useState<PaymentStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  // what was paid for; kept in the address so "Subscriptions" in the menu opens the same page already filtered
+  const [params, setParams] = useSearchParams();
+  const typeFilter = params.get('type') || 'all';
+  const setTypeFilter = (t: string) => setParams(t === 'all' ? {} : { type: t }, { replace: true });
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   // 'active' = normal list; 'history' = every record incl. Not confirmed / archived (kept for audit, never revenue)
   const [view, setView] = useState<'active' | 'history' | 'removed'>('active');
@@ -77,6 +83,7 @@ const AdminPayments: React.FC = () => {
   useEffect(() => { if (view === 'active' && statusFilter === 'unconfirmed') setStatusFilter('all'); }, [view, statusFilter]);
 
   const filtered = useMemo(() => payments.filter(p => {
+    if (typeFilter !== 'all' && sourceOf(p) !== typeFilter) return false;
     if (statusFilter !== 'all' && p.status !== statusFilter) return false;
     if (search) {
       const q = search.toLowerCase();
@@ -85,8 +92,10 @@ const AdminPayments: React.FC = () => {
       if (!studentName.toLowerCase().includes(q) && !courseTitle.toLowerCase().includes(q)) return false;
     }
     return true;
-  }), [payments, search, statusFilter]);
+  }), [payments, search, statusFilter, typeFilter]);
 
+  const inr = (n: number) => `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  const sub = (stats as unknown as { bySource?: { subscription?: any } } | null)?.bySource?.subscription;
   const totalRevenue = stats?.totalRevenue ?? 0;
   const completedCount = stats?.completedCount ?? 0;
   const pendingCount = stats?.pendingCount ?? 0;
@@ -97,80 +106,60 @@ const AdminPayments: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-8">
-            <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin</p>
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Payments</h1>
-            <p className="text-text-secondary text-sm mt-1">All transactions across the platform</p>
-          </div>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <PageHeader title={typeFilter === 'subscription' ? 'Subscriptions' : 'Payments'} description={typeFilter === 'subscription' ? 'Monthly plan payments: ₹99 for 30 days, linked to one standard.' : 'All transactions across the platform'} />
 
-          {/* Stat cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-            {[
-              { label: 'Total Revenue', value: `₹${totalRevenue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`, icon: IndianRupee, iconBg: 'bg-[#F3E8FF] text-[#9333EA]' },
-              { label: 'Completed', value: completedCount, icon: CheckCircle2, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
-              { label: 'Pending', value: pendingCount, icon: Clock, iconBg: 'bg-[#FEF3C7] text-[#D97706]' },
-              { label: 'Failed', value: failedCount, icon: XCircle, iconBg: 'bg-[#FFE4EC] text-[#E1447A]' },
-            ].map(({ label, value, icon: Icon, iconBg }) => (
-              <div key={label} className="card-soft p-4 flex flex-col justify-between">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${iconBg}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xl md:text-2xl font-bold font-heading text-text-primary">{loading ? '...' : value}</p>
-                  <p className="text-text-secondary text-xs mt-1 font-medium">{label}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <StatRow className="mb-4" items={typeFilter === 'subscription' && sub ? [
+            { label: 'Subscription revenue', value: loading ? '...' : inr(sub.revenue || 0) },
+            { label: 'Paid once', value: loading ? '...' : sub.oneTime?.count ?? 0, hint: inr(sub.oneTime?.revenue || 0) },
+            { label: 'Auto-renew charges', value: loading ? '...' : sub.recurring?.successfulCount ?? 0, hint: `${sub.recurring?.failedRenewalCount ?? 0} failed` },
+            { label: 'Auto-renew on', value: loading ? '...' : sub.activeAutoRenewals ?? 0 },
+          ] : [
+            { label: 'Total Revenue', value: loading ? '...' : inr(totalRevenue) },
+            { label: 'Completed', value: loading ? '...' : completedCount },
+            { label: 'Pending', value: loading ? '...' : pendingCount },
+            { label: 'Failed', value: loading ? '...' : failedCount },
+          ]} />
           {!loading && (view === 'history' ? (
-            <p className="text-text-secondary text-xs -mt-3 mb-6">
+            <p className="text-text-secondary text-xs mb-4">
               <b>Payment History</b> — every record, including <b>Not confirmed</b> and archived ones. They are kept for audit and are never counted in revenue.{' '}
               <button onClick={() => setView('active')} className="underline font-semibold text-brand-primary">Back to active payments</button>
             </p>
           ) : historyCount > 0 && (
-            <p className="text-text-secondary text-xs -mt-3 mb-6">
+            <p className="text-text-secondary text-xs mb-4">
               {historyCount} older record{historyCount !== 1 ? 's are' : ' is'} hidden from this list (<b>Not confirmed</b> / archived). They are kept for audit and are not counted in revenue.{' '}
-              <button onClick={() => setView('history')} className="underline font-semibold text-brand-primary">View Payment History</button>
+              <button onClick={() => setView('history')} className="inline-flex items-center min-h-[36px] underline font-semibold text-brand-primary">View Payment History</button>
             </p>
           ))}
 
           <div className="mb-5 flex gap-2" role="tablist" aria-label="Payment views">
             {([['active', 'Payments'], ['history', 'Payment History'], ['removed', `Removed${removedCount ? ` (${removedCount})` : ''}`]] as const).map(([id, label]) => (
               <button key={id} role="tab" aria-selected={view === id} onClick={() => setView(id)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${view === id ? 'border-brand-primary bg-brand-primary text-white' : 'border-border-subtle bg-surface text-text-secondary hover:bg-surface-alt'}`}>{label}</button>
+                className={`rounded-xl border px-3 min-h-[44px] inline-flex items-center text-sm font-semibold ${view === id ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'border-border-subtle bg-surface text-text-secondary hover:bg-surface-alt'}`}>{label}</button>
             ))}
           </div>
           {view === 'removed' && <p className="text-text-secondary text-xs mb-4">Records an admin removed from the history. They are kept (never deleted), are not counted anywhere, and can be restored.</p>}
 
           {/* Filters */}
-          <div className="flex items-center gap-3 mb-6 flex-wrap">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-              <input
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search by student or course..."
-                className="input-field pl-9"
-              />
+          <div className="flex items-center gap-2 mb-4 flex-wrap">
+            <div className="relative flex-1 min-w-[13rem] max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" aria-hidden />
+              <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by student or item" aria-label="Search payments" className="input-field !pl-9" />
             </div>
-            <div className="flex gap-2">
+            <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)} aria-label="Payment type" className="input-field !w-auto" data-testid="payment-type">
+              <option value="all">All types</option><option value="olympiad">Olympiad exams and interviews</option><option value="subscription">Subscriptions</option><option value="course">Courses</option>
+            </select>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Payment status">
               {(['all', 'completed', 'pending', 'failed', ...(view === 'history' ? ['unconfirmed'] : [])] as StatusFilter[]).map(m => (
-                <button
-                  key={m}
-                  onClick={() => setStatusFilter(m)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
-                    statusFilter === m ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'
-                  }`}
-                >
+                <button key={m} type="button" onClick={() => setStatusFilter(m)} aria-pressed={statusFilter === m}
+                  className={`min-h-[44px] px-3 rounded-xl text-sm font-semibold border capitalize ${statusFilter === m ? 'bg-brand-soft text-brand-primary border-brand-primary' : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'}`}>
                   {statusLabel(m)}
                 </button>
               ))}
             </div>
             <span className="text-text-secondary text-sm font-medium">{filtered.length} transaction{filtered.length !== 1 ? 's' : ''}</span>
-            <ExportToolbar section="payments" params={{ view, status: statusFilter, search: search.trim() }} disabled={loading} scopeLabel="payments matching the current view, status and search" className="sm:ml-auto" />
+            <ExportToolbar section="payments" params={{ view, status: statusFilter, search: search.trim(), type: typeFilter }} disabled={loading} scopeLabel="payments matching the current view, type, status and search" className="sm:ml-auto" />
           </div>
 
           {loading ? (
@@ -201,7 +190,7 @@ const AdminPayments: React.FC = () => {
                   >
                     {statusLabel(payment.status)}
                   </span>
-                  {payment.archivedAt && <span className="text-[10px] text-text-muted" title={payment.archiveReason || 'Archived — kept for audit'}>Archived</span>}
+                  {payment.archivedAt && <span className="text-xs text-text-muted" title={payment.archiveReason || 'Archived — kept for audit'}>Archived</span>}
                   <p className="text-text-primary text-sm font-bold ml-auto sm:ml-0 sm:w-24 text-right">₹{payment.amount?.toLocaleString('en-IN')}</p>
                   <p className="text-text-muted text-xs sm:w-28 text-right">{new Date(payment.createdAt).toLocaleDateString('en-IN')}</p>
                   <div className="flex items-center gap-1.5 ml-auto">
@@ -209,7 +198,7 @@ const AdminPayments: React.FC = () => {
                     {view === 'removed' ? (
                       <button type="button" disabled={busy} onClick={() => doRestore(payment)} className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-semibold text-brand-primary hover:bg-surface-alt disabled:opacity-60"><Undo2 className="w-3.5 h-3.5" aria-hidden="true" /> Restore</button>
                     ) : (payment as any).source === 'subscription' ? null : ( // subscription payments are financial records: never removable from here
-                      <button type="button" onClick={() => { setReason(''); setRemoving(payment); }} className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-semibold text-[#E1447A] hover:bg-surface-alt"><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remove from History</button>
+                      <button type="button" onClick={() => { setReason(''); setRemoving(payment); }} className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-semibold text-danger hover:bg-surface-alt"><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remove from History</button>
                     )}
                   </div>
                 </div>
@@ -245,7 +234,7 @@ const AdminPayments: React.FC = () => {
 
       {details && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-900/70 p-4" role="presentation" onClick={() => setDetails(null)}>
-          <div role="dialog" aria-modal="true" aria-label="Payment details" onClick={e => e.stopPropagation()} className="relative w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-label="Payment details" onClick={e => e.stopPropagation()} className="relative w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6">
             <button type="button" onClick={() => setDetails(null)} aria-label="Close" className="absolute right-3 top-3 rounded-lg p-1.5 text-text-muted hover:bg-surface-alt"><X className="h-4 w-4" /></button>
             <h3 className="font-heading font-bold text-lg text-text-primary mb-3">Payment details</h3>
             <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-2 text-sm">

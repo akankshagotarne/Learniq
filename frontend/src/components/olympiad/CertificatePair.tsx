@@ -37,20 +37,20 @@ const CertificatePair: React.FC<Props> = ({ examId, released, releaseAt, certifi
   const card = (kind: 'RESULT' | 'PARTICIPATION', cert: OlympiadCertificate | null) => {
     const isResult = kind === 'RESULT';
     return (
-      <div className="card-soft rounded-2xl p-5 border border-[#FFC24B]/40 flex flex-col" data-testid={isResult ? 'certificate-card-result' : 'certificate-card-participation'}>
+      <div className="card-soft rounded-2xl p-5 border border-warning/40 flex flex-col" data-testid={isResult ? 'certificate-card-result' : 'certificate-card-participation'}>
         <div className="flex items-center gap-2 mb-2">
-          <span className={`p-1.5 rounded-lg ${isResult ? 'bg-[#FFC24B]/15 text-[#D97706]' : 'bg-[#EDE9FE] text-[#6C63F2]'}`}>{isResult ? <Award className="w-4 h-4" /> : <Users className="w-4 h-4" />}</span>
+          <span className={`p-1.5 rounded-lg ${isResult ? 'bg-warning-soft text-warning' : 'bg-brand-soft text-brand-primary'}`}>{isResult ? <Award className="w-4 h-4" /> : <Users className="w-4 h-4" />}</span>
           <h3 className="font-heading font-bold text-sm text-text-primary">{isResult ? 'Result Certificate' : 'Participation Certificate'}</h3>
         </div>
         <p className="text-xs text-text-secondary">{isResult ? 'Your percentage and grade for this examination.' : 'Recognises your participation in the LearnIQ Proctored (Test & Interview).'}</p>
         {!released ? (
-          <p className="mt-4 text-xs text-text-secondary flex items-start gap-1.5" data-testid="certificate-unreleased"><Clock className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#D97706]" /> {releaseNotice(releaseAt)}</p>
+          <p className="mt-4 text-xs text-text-secondary flex items-start gap-1.5" data-testid="certificate-unreleased"><Clock className="w-4 h-4 mt-0.5 flex-shrink-0 text-warning" /> {releaseNotice(releaseAt)}</p>
         ) : cert ? (
           <>
             <p className="text-xs text-text-secondary mt-3">
               {isResult && <>{cert.percentage}%{cert.grade ? ` · Grade ${cert.grade}` : ''} · </>}Issued {cert.issueDateLabel}
             </p>
-            <p className="text-[11px] text-text-muted mt-1">Certificate No. <span className="font-mono font-semibold text-text-secondary">{cert.certificateNumber}</span></p>
+            <p className="text-xs text-text-muted mt-1">Certificate No. <span className="font-mono font-semibold text-text-secondary">{cert.certificateNumber}</span></p>
             <div className="mt-4"><CertificateActions certificate={cert} compact /></div>
           </>
         ) : (

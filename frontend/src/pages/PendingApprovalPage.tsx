@@ -17,8 +17,8 @@ const PendingApprovalPage: React.FC = () => {
   const rejected = user.approvalStatus === 'REJECTED';
   return (
     <div className="min-h-screen bg-page flex items-center justify-center p-4">
-      <div className="w-full max-w-md card-soft p-8 rounded-card border border-border-subtle shadow-soft text-center" data-testid="pending-approval">
-        <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-[#FEF3C7] dark:bg-[#3D2C0C] flex items-center justify-center"><Clock className="w-7 h-7 text-[#D97706]" aria-hidden /></div>
+      <div className="w-full max-w-md card-soft p-8 rounded-card border border-border-subtle text-center" data-testid="pending-approval">
+        <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-warning-soft flex items-center justify-center"><Clock className="w-7 h-7 text-warning" aria-hidden /></div>
         <h1 className="font-heading text-2xl font-bold text-text-primary mb-2">{rejected ? 'Registration not approved' : 'Waiting for admin approval'}</h1>
         <p className="text-text-secondary text-sm mb-6">
           {rejected

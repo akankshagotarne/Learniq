@@ -15,9 +15,10 @@ const navGeometry = (page: Page) => page.evaluate(() => {
   const nav = document.querySelector('nav')!; const r = (e: Element) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
   const vis = (e: Element) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const line = [...nav.querySelectorAll('[data-testid="society-affiliation"]')].find(vis)!;
-  const logo = [...nav.querySelectorAll('img[alt="LearnIQ"]')].find(vis)!;
+  const logo = [...nav.querySelectorAll('a[href="/"] img')].find(vis)!;
+  const word = r(logo.parentElement!.querySelector('span > span')!);
   const controls = [...nav.querySelectorAll('a, button')].filter(vis).filter((e) => !e.contains(logo));
-  return { nav: r(nav), line: r(line), lineText: line.textContent, logo: r(logo), logoText: getComputedStyle(logo.parentElement!.querySelector('span')!).fontSize, lineFont: getComputedStyle(line).fontSize, controls: controls.map(r) };
+  return { nav: r(nav), line: r(line), lineText: line.textContent, logo: r(logo), word, logoText: getComputedStyle(logo.parentElement!.querySelector('span > span')!).fontSize, lineFont: getComputedStyle(line).fontSize, controls: controls.map(r) };
 });
 const overlaps = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
 
@@ -29,7 +30,7 @@ test('A: navbar - LearnIQ logo unchanged and primary, affiliation line beneath i
     await expect(page.locator('nav [data-testid="society-affiliation"]:visible')).toHaveCount(1);
     const g = await navGeometry(page);
     expect(g.lineText).toBe(AFF);
-    expect(g.line.y).toBeGreaterThanOrEqual(g.logo.y + g.logo.h - 2);                     // beneath the logo
+    expect(g.line.y).toBeGreaterThanOrEqual(g.word.y + g.word.h - 2);                     // beneath the LearnIQ name, beside the bolt
     expect(parseFloat(g.lineFont)).toBeLessThan(parseFloat(g.logoText) / 1.5);            // secondary: far smaller than "LearnIQ"
     expect(g.line.y + g.line.h).toBeLessThanOrEqual(g.nav.y + g.nav.h);                     // inside the 64 px bar (no taller navbar)
     expect(g.nav.h).toBeLessThanOrEqual(66);

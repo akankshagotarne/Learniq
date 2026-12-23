@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, CheckCircle2, DoorClosed, Loader2, PhoneOff, ShieldCheck, ShieldX, Undo2, UserRound } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, DoorClosed, Loader2, PhoneOff, ShieldCheck, ShieldX, Undo2 } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import InterviewRoomView from '../../components/interview/InterviewRoomView';
 import InterviewEvaluationForm from '../../components/interview/InterviewEvaluationForm';
@@ -52,8 +52,8 @@ const TeacherInterviewRoomPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-5xl mx-auto">
           <Link to="/teacher/interview" className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-brand-primary mb-4 min-h-[44px]"><ArrowLeft className="w-4 h-4" /> Back to Interview</Link>
 
           {loadError && !data && <div className="card-soft p-5 rounded-2xl" role="alert"><p className="text-sm text-text-secondary">{loadError}</p><button type="button" onClick={load} className="btn-primary mt-3 min-h-[44px] px-4 rounded-xl text-sm font-bold">Try again</button></div>}
@@ -64,7 +64,7 @@ const TeacherInterviewRoomPage: React.FC = () => {
               <div className="card-soft p-5 rounded-2xl border border-border-subtle">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <h1 className="font-heading font-bold text-xl text-text-primary flex items-center gap-2"><UserRound className="w-5 h-5 text-brand-primary" aria-hidden="true" /> {data.student?.name || 'Student'}</h1>
+                    <h1 className="page-title">{data.student?.name || 'Student'}</h1>
                     <p className="text-sm text-text-secondary mt-1">{data.exam?.title}{data.student?.standard ? ` · Standard ${data.student.standard}` : ''}</p>
                   </div>
                   <span className={`text-xs font-semibold px-3 py-1 rounded-full ${statusTone(status)}`} data-testid="interview-status">{staffStatusLabel(status)}</span>
@@ -79,7 +79,7 @@ const TeacherInterviewRoomPage: React.FC = () => {
                   </div>
                 )}
                 {mine && status === 'WAITING_FOR_APPROVAL' && (
-                  <div className="mt-4 p-4 rounded-xl bg-[#FFC24B]/10 border border-[#FFC24B]/40" data-testid="approval-box">
+                  <div className="mt-4 p-4 rounded-xl bg-warning-soft border border-warning/40" data-testid="approval-box">
                     <p className="text-sm font-medium text-text-primary">{data.student?.name} is waiting to enter the interview.</p>
                     <div className="mt-3 flex flex-wrap gap-3">
                       <button type="button" disabled={busy} onClick={() => run(() => interviewApi.approve(interviewId))} className="btn-primary min-h-[44px] px-5 rounded-xl text-sm font-bold inline-flex items-center gap-2" data-testid="approve"><ShieldCheck className="w-4 h-4" /> Approve &amp; start</button>
@@ -87,7 +87,7 @@ const TeacherInterviewRoomPage: React.FC = () => {
                     </div>
                   </div>
                 )}
-                {status === 'COMPLETED' && <p className="mt-3 text-sm text-[#15803D] dark:text-[#4ADE9A] flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Interview completed.</p>}
+                {status === 'COMPLETED' && <p className="mt-3 text-sm text-success flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Interview completed.</p>}
                 {(status === 'CANCELLED' || status === 'FAILED') && <p className="mt-3 text-sm text-text-secondary">This interview is {status === 'CANCELLED' ? 'cancelled' : 'closed'}.</p>}
               </div>
 
@@ -103,11 +103,11 @@ const TeacherInterviewRoomPage: React.FC = () => {
                   <InterviewRoomView
                     interviewId={interviewId} role="teacher" peerLabel={data.student?.name || 'Student'} onEnded={load}
                     actions={running
-                      ? <button type="button" onClick={() => setConfirmEnd(true)} className="min-h-[44px] px-4 rounded-xl bg-[#E1447A] text-white text-sm font-bold inline-flex items-center gap-2" data-testid="end-interview"><PhoneOff className="w-4 h-4" /> End Interview &amp; Evaluate</button>
-                      : <button type="button" onClick={() => setConfirmClose(true)} className="min-h-[44px] px-4 rounded-xl bg-[#E1447A] text-white text-sm font-bold inline-flex items-center gap-2" data-testid="close-waiting"><DoorClosed className="w-4 h-4" /> Close Waiting Session</button>}
+                      ? <button type="button" onClick={() => setConfirmEnd(true)} className="min-h-[44px] px-4 rounded-xl bg-danger-fill text-white text-sm font-bold inline-flex items-center gap-2" data-testid="end-interview"><PhoneOff className="w-4 h-4" /> End Interview &amp; Evaluate</button>
+                      : <button type="button" onClick={() => setConfirmClose(true)} className="min-h-[44px] px-4 rounded-xl bg-danger-fill text-white text-sm font-bold inline-flex items-center gap-2" data-testid="close-waiting"><DoorClosed className="w-4 h-4" /> Close Waiting Session</button>}
                   />
                   {confirmClose && !running && (
-                    <div className="card-soft p-4 rounded-2xl border border-[#E1447A]/30" role="dialog" aria-label="Close this interview session" data-testid="close-waiting-dialog">
+                    <div className="card-soft p-4 rounded-2xl border border-danger/30" role="dialog" aria-label="Close this interview session" data-testid="close-waiting-dialog">
                       <p className="text-sm font-medium text-text-primary">Close this interview session?</p>
                       <p className="text-xs text-text-muted mt-1">The student has not joined yet. Closing this session will end the current waiting session. No interview evaluation will be required.</p>
                       <div className="mt-3 flex flex-col-reverse sm:flex-row gap-3">
@@ -117,7 +117,7 @@ const TeacherInterviewRoomPage: React.FC = () => {
                     </div>
                   )}
                   {confirmEnd && running && (
-                    <div className="card-soft p-4 rounded-2xl border border-[#E1447A]/30" role="dialog" aria-label="End interview and evaluate">
+                    <div className="card-soft p-4 rounded-2xl border border-danger/30" role="dialog" aria-label="End interview and evaluate">
                       <p className="text-sm font-medium text-text-primary">End the video call and open the evaluation form?</p>
                       <p className="text-xs text-text-muted mt-1">The call closes for both of you. The interview is completed only after you submit the evaluation.</p>
                       <div className="mt-3 flex flex-col-reverse sm:flex-row gap-3">

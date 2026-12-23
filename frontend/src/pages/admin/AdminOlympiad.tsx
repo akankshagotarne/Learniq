@@ -4,9 +4,7 @@ import { ProctoringBadges, ProctoringReviewDialog } from '../../proctoring/Proct
 import { proctoringApi, errorMessage as proctoringError } from '../../proctoring/api';
 import { DEFAULT_PROCTORING_POLICY, ProctoringPolicy } from '../../proctoring/types';
 import toast from 'react-hot-toast';
-import {
-  Trophy, Users, IndianRupee, CheckCircle2, XCircle, Clock, BarChart2, TrendingUp, TrendingDown, Target, RefreshCw,
-} from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import ExportToolbar from '../../components/admin/ExportToolbar';
 import EventSelector from '../../components/olympiad/EventSelector';
@@ -22,11 +20,11 @@ type AdminExam = OlympiadExam & { stats: OlympiadAdminStats; isPublished?: boole
 const ALL = 'all';
 
 const payStyle: Record<string, string> = {
-  SUCCESS: 'bg-[#DCFCE7] text-[#16A34A]',
-  PENDING: 'bg-[#FEF3C7] text-[#D97706]',
-  FAILED: 'bg-[#FFE4EC] text-[#E1447A]',
+  SUCCESS: 'bg-success-soft text-success',
+  PENDING: 'bg-warning-soft text-warning',
+  FAILED: 'bg-danger-soft text-danger',
   REFUNDED: 'bg-surface-alt text-text-secondary',
-  UNCONFIRMED: 'bg-[#E0E7FF] text-[#4F46E5]',
+  UNCONFIRMED: 'bg-brand-soft text-brand-primary',
 };
 
 /** UNCONFIRMED = kept for audit, not matched to a captured LIVE Razorpay payment (never revenue) */
@@ -118,37 +116,34 @@ const AdminOlympiad: React.FC = () => {
   const activeTab = isAll && tab !== 'certificates' ? 'payments' : tab; // results are per exam; All Standards combines payments (and certificates)
 
   const cards = s ? [
-    { label: 'Registrations', value: s.totalRegistrations, icon: Users, iconBg: 'bg-[#EDE9FE] text-[#6C63F2]' },
-    { label: 'Revenue', value: formatRupees(s.revenue), icon: IndianRupee, iconBg: 'bg-[#F3E8FF] text-[#9333EA]' },
-    { label: 'Payments Succeeded', value: s.successfulPayments, icon: CheckCircle2, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
-    { label: 'Payments Failed', value: s.failedPayments, icon: XCircle, iconBg: 'bg-[#FFE4EC] text-[#E1447A]' },
-    { label: 'Attempts', value: s.totalAttempts, icon: BarChart2, iconBg: 'bg-[#E0F2FE] text-[#0284C7]' },
-    { label: 'Completed', value: s.completedAttempts, icon: Target, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
-    { label: 'Average Score', value: `${s.averageScore}/${exam!.totalMarks}`, icon: BarChart2, iconBg: 'bg-[#FEF3C7] text-[#D97706]' },
-    { label: 'Highest Score', value: s.highestScore, icon: TrendingUp, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
-    { label: 'Lowest Score', value: s.lowestScore, icon: TrendingDown, iconBg: 'bg-[#FFE4EC] text-[#E1447A]' },
-    { label: 'In Progress', value: s.inProgressAttempts, icon: Clock, iconBg: 'bg-[#FEF3C7] text-[#D97706]' },
+    { label: 'Registrations', value: s.totalRegistrations },
+    { label: 'Revenue', value: formatRupees(s.revenue) },
+    { label: 'Payments Succeeded', value: s.successfulPayments },
+    { label: 'Payments Failed', value: s.failedPayments },
+    { label: 'Attempts', value: s.totalAttempts },
+    { label: 'Completed', value: s.completedAttempts },
+    { label: 'Average Score', value: `${s.averageScore}/${exam!.totalMarks}` },
+    { label: 'Highest Score', value: s.highestScore },
+    { label: 'Lowest Score', value: s.lowestScore },
+    { label: 'In Progress', value: s.inProgressAttempts },
   ] : summary ? [
-    { label: 'Revenue', value: formatRupees(summary.revenue), icon: IndianRupee, iconBg: 'bg-[#F3E8FF] text-[#9333EA]' },
-    { label: 'Payments Succeeded', value: summary.successfulPayments, icon: CheckCircle2, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
-    { label: 'Payments Pending', value: summary.pendingPayments, icon: Clock, iconBg: 'bg-[#FEF3C7] text-[#D97706]' },
-    { label: 'Payments Failed', value: summary.failedPayments, icon: XCircle, iconBg: 'bg-[#FFE4EC] text-[#E1447A]' },
+    { label: 'Revenue', value: formatRupees(summary.revenue) },
+    { label: 'Payments Succeeded', value: summary.successfulPayments },
+    { label: 'Payments Pending', value: summary.pendingPayments },
+    { label: 'Payments Failed', value: summary.failedPayments },
   ] : [];
 
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin</p>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary flex items-center gap-2">
-                <Trophy className="w-6 h-6 text-[#FFC24B]" /> Olympiad Exams
-              </h1>
-              <p className="text-text-secondary text-sm mt-1">Registrations, payments, attempts and results</p>
+              <h1 className="page-title">Olympiad Exams</h1>
+              <p className="text-text-secondary text-sm mt-0.5">Registrations, payments, attempts and results</p>
             </div>
-            <button onClick={() => { void loadExams(); setReloadKey(k => k + 1); }} className="self-start sm:self-auto flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border-subtle bg-surface-alt text-text-primary">
+            <button onClick={() => { void loadExams(); setReloadKey(k => k + 1); }} className="btn-secondary self-start disabled:opacity-60">
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
             </button>
           </div>
@@ -188,7 +183,7 @@ const AdminOlympiad: React.FC = () => {
                 <div className="mb-4 p-3 rounded-xl border border-border-subtle bg-surface-alt flex flex-wrap items-center justify-between gap-3" data-testid="results-publication">
                   <p className="text-sm text-text-primary">
                     <b>Student test results:</b>{' '}
-                    {exam.resultsPublishedAt ? <span className="text-[#16A34A]">Published {formatISTDateTime(exam.resultsPublishedAt)}</span> : <span className="text-[#B7791F]">Hidden — students see a completion message only</span>}
+                    {exam.resultsPublishedAt ? <span className="text-success">Published {formatISTDateTime(exam.resultsPublishedAt)}</span> : <span className="text-warning">Hidden — students see a completion message only</span>}
                   </p>
                   <button
                     type="button"
@@ -210,7 +205,7 @@ const AdminOlympiad: React.FC = () => {
               <div className="card-soft rounded-2xl p-5 mb-6">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <h2 className="font-heading font-bold text-lg text-text-primary">{exam.title}</h2>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#6C63F2]">{windowLabel[exam.window] || exam.window}</span>
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-primary">{windowLabel[exam.window] || exam.window}</span>
                 </div>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-text-secondary">
                   <p><span className="text-text-muted block">Standard</span><b className="text-text-primary">{exam.standard}</b></p>
@@ -244,14 +239,8 @@ const AdminOlympiad: React.FC = () => {
 
               {/* Stats */}
               <div className={`grid grid-cols-2 gap-4 mb-6 ${isAll ? 'md:grid-cols-4' : 'md:grid-cols-3 lg:grid-cols-5'}`}>
-                {cards.map(({ label, value, icon: Icon, iconBg }) => (
-                  <div key={label} className="card-soft p-4 flex flex-col justify-between">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${iconBg}`}><Icon className="w-4 h-4" /></div>
-                    <div>
-                      <p className="text-xl font-bold font-heading text-text-primary">{value}</p>
-                      <p className="text-text-secondary text-xs mt-1 font-medium">{label}</p>
-                    </div>
-                  </div>
+                {cards.map(({ label, value }) => (
+                  <div key={label} className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{value}</p></div>
                 ))}
               </div>
 
@@ -264,7 +253,7 @@ const AdminOlympiad: React.FC = () => {
               ) : historyCount > 0 && (
                 <p className="text-text-secondary text-xs -mt-2 mb-4">
                   {historyCount} older record{historyCount === 1 ? ' is' : 's are'} hidden from this list (<b>Not confirmed</b> / archived). They are kept for audit and are not counted in revenue.{' '}
-                  <button onClick={() => setView('history')} className="underline font-semibold text-brand-primary">View Payment History</button>
+                  <button onClick={() => setView('history')} className="inline-flex items-center min-h-[36px] underline font-semibold text-brand-primary">View Payment History</button>
                 </p>
               ))}
 
@@ -275,7 +264,7 @@ const AdminOlympiad: React.FC = () => {
                   <button
                     key={t}
                     onClick={() => setTab(t)}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${activeTab === t ? 'bg-brand-primary text-white shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
+                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${activeTab === t ? 'bg-brand-primary text-white' : 'text-text-secondary hover:text-text-primary'}`}
                   >
                     {t === 'results' ? `Results (${attempts.length})` : t === 'payments' ? `Payments (${payments.length})` : 'Certificates'}
                   </button>
@@ -293,7 +282,7 @@ const AdminOlympiad: React.FC = () => {
                 <AdminCertificatesPanel examId={isAll ? undefined : selectedId} exams={exams} />
               ) : (
               <div className="card-soft rounded-2xl overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                   {activeTab === 'results' ? (
                     <table className="w-full text-xs min-w-[720px]">
                       <thead className="bg-surface-alt text-text-muted">
@@ -313,7 +302,7 @@ const AdminOlympiad: React.FC = () => {
                         {detailLoading ? (
                           <tr><td colSpan={9} className="p-6 text-center text-text-muted">Loading…</td></tr>
                         ) : detailError ? (
-                          <tr><td colSpan={9} className="p-6 text-center text-[#E1447A]">Could not load results. Press Refresh to try again.</td></tr>
+                          <tr><td colSpan={9} className="p-6 text-center text-danger">Could not load results. Press Refresh to try again.</td></tr>
                         ) : attempts.length === 0 ? (
                           <tr><td colSpan={9} className="p-6 text-center text-text-muted">No attempts yet.</td></tr>
                         ) : attempts.map((a, i) => (
@@ -324,7 +313,7 @@ const AdminOlympiad: React.FC = () => {
                               <p className="text-text-muted">{a.student?.email}</p>
                             </td>
                             <td className="p-3">
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${a.status === 'COMPLETED' ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#FEF3C7] text-[#D97706]'}`}>
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${a.status === 'COMPLETED' ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'}`}>
                                 {a.status === 'COMPLETED' ? 'Completed' : 'In progress'}
                               </span>
                             </td>
@@ -336,7 +325,7 @@ const AdminOlympiad: React.FC = () => {
                             <td className="p-3 min-w-[170px]">
                               <ProctoringBadges summary={a.proctoring} />
                               {a.proctoring && (
-                                <button type="button" onClick={() => setReviewSession(a.proctoring.sessionId)} className="text-[11px] font-semibold text-brand-primary hover:underline mt-1">
+                                <button type="button" onClick={() => setReviewSession(a.proctoring.sessionId)} className="text-xs font-semibold text-brand-primary hover:underline mt-1">
                                   {a.proctoring.reviewRequired ? 'Review events' : 'View events'}
                                 </button>
                               )}
@@ -364,7 +353,7 @@ const AdminOlympiad: React.FC = () => {
                         {detailLoading ? (
                           <tr><td colSpan={isAll ? 9 : 8} className="p-6 text-center text-text-muted">Loading…</td></tr>
                         ) : detailError ? (
-                          <tr><td colSpan={isAll ? 9 : 8} className="p-6 text-center text-[#E1447A]">Could not load payments. Press Refresh to try again.</td></tr>
+                          <tr><td colSpan={isAll ? 9 : 8} className="p-6 text-center text-danger">Could not load payments. Press Refresh to try again.</td></tr>
                         ) : payments.length === 0 ? (
                           <tr><td colSpan={isAll ? 9 : 8} className="p-6 text-center text-text-muted">No payments yet.</td></tr>
                         ) : payments.map(p => (
@@ -383,10 +372,10 @@ const AdminOlympiad: React.FC = () => {
                             <td className="p-3">
                               <span
                                 title={p.status === 'UNCONFIRMED' ? (p.reviewNote || 'Not matched to a captured LIVE Razorpay payment — excluded from revenue.') : undefined}
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${payStyle[p.status] || ''}`}
+                                className={`px-2 py-0.5 rounded-full text-xs font-semibold ${payStyle[p.status] || ''}`}
                               >{payLabel(p.status)}</span>
-                              {p.failureReason && <p className="text-[10px] text-text-muted mt-0.5 max-w-[180px] truncate" title={p.failureReason}>{p.failureReason}</p>}
-                              {p.archivedAt && <p className="text-[10px] text-text-muted mt-0.5" title={p.archiveReason || 'Archived — kept for audit'}>Archived</p>}
+                              {p.failureReason && <p className="text-xs text-text-muted mt-0.5 max-w-[180px] truncate" title={p.failureReason}>{p.failureReason}</p>}
+                              {p.archivedAt && <p className="text-xs text-text-muted mt-0.5" title={p.archiveReason || 'Archived — kept for audit'}>Archived</p>}
                             </td>
                             <td className="p-3 text-text-secondary font-mono">{p.razorpayOrderId || '—'}</td>
                             <td className="p-3 text-text-secondary font-mono">{p.razorpayPaymentId || '—'}</td>

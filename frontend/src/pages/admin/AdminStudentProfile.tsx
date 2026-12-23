@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  Pencil, Award, BookOpen, CheckCircle2, CreditCard, Flame, IndianRupee, KeyRound, Mail, Phone, Power, Trash2, Trophy, UserCheck, UserX, Users,
-} from 'lucide-react';
+import { Pencil, BookOpen, CreditCard, KeyRound, Mail, Phone, Trash2, Trophy, UserCheck, UserX } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import EditProfileDialog from '../../components/admin/EditProfileDialog';
 import ExamAccessPanel from '../../components/admin/ExamAccessPanel';
@@ -115,8 +113,8 @@ const AdminStudentProfilePage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-6xl mx-auto">
           <BackButton label="Back to students" onClick={back} />
 
           {loading ? <ProfileSkeleton /> : error || !profile || !u || !a ? (
@@ -129,7 +127,7 @@ const AdminStudentProfilePage: React.FC = () => {
                   <img src={avatarFor(u.name, u.avatar)} alt={u.name} className="w-20 h-20 rounded-full object-cover flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h1 className="font-heading font-bold text-2xl text-text-primary break-words">{u.name}</h1>
+                      <h1 className="page-title break-words">{u.name}</h1>
                       {u.currentStandard != null && <Badge>{standardShortLabel(u.currentStandard)}</Badge>}
                       <Badge tone={u.isActive ? 'green' : 'pink'}>{u.isActive ? 'Active' : 'Deactivated'}</Badge>
                     </div>
@@ -143,11 +141,11 @@ const AdminStudentProfilePage: React.FC = () => {
                 {/* Account actions */}
                 <div className="flex flex-wrap gap-2 mt-5 pt-5 border-t border-border-subtle">
                   {u.isActive ? (
-                    <button onClick={() => setPending('deactivate')} className="px-3 py-2 rounded-lg text-xs font-medium border bg-[#FFE4EC] text-[#E1447A] border-[#FFE4EC] inline-flex items-center gap-1.5">
+                    <button onClick={() => setPending('deactivate')} className="px-3 py-2 rounded-lg text-xs font-medium border bg-danger-soft text-danger border-danger/30 inline-flex items-center gap-1.5">
                       <UserX className="w-3.5 h-3.5" /> Deactivate
                     </button>
                   ) : (
-                    <button onClick={() => void setActive(true)} disabled={busy} className="px-3 py-2 rounded-lg text-xs font-medium border bg-[#DCFCE7] text-[#16A34A] border-[#DCFCE7] inline-flex items-center gap-1.5 disabled:opacity-60">
+                    <button onClick={() => void setActive(true)} disabled={busy} className="px-3 py-2 rounded-lg text-xs font-medium border bg-success-soft text-success border-success/30 inline-flex items-center gap-1.5 disabled:opacity-60">
                       <UserCheck className="w-3.5 h-3.5" /> Activate
                     </button>
                   )}
@@ -171,7 +169,7 @@ const AdminStudentProfilePage: React.FC = () => {
                   <button onClick={() => setTab('olympiad')} className="px-3 py-2 rounded-lg text-xs font-medium border border-border-subtle bg-surface text-text-primary hover:bg-surface-alt inline-flex items-center gap-1.5">
                     <Trophy className="w-3.5 h-3.5" /> View Olympiad history
                   </button>
-                  <button onClick={() => setPending('delete')} className="px-3 py-2 rounded-lg text-xs font-medium border bg-surface text-[#E1447A] border-[#F9C6D7] hover:bg-[#FFE4EC] inline-flex items-center gap-1.5 sm:ml-auto">
+                  <button onClick={() => setPending('delete')} className="px-3 py-2 rounded-lg text-xs font-medium border bg-surface text-danger border-danger/30 hover:bg-danger-soft inline-flex items-center gap-1.5 sm:ml-auto">
                     <Trash2 className="w-3.5 h-3.5" /> Delete student
                   </button>
                 </div>
@@ -191,14 +189,14 @@ const AdminStudentProfilePage: React.FC = () => {
               {tab === 'overview' && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Stat label="Points" value={a.points} icon={<Award className="w-4 h-4" />} tone="amber" />
-                    <Stat label="Day streak" value={a.streak} icon={<Flame className="w-4 h-4" />} tone="pink" />
-                    {COURSES_ENABLED && <Stat label="Courses enrolled" value={a.coursesEnrolled} icon={<BookOpen className="w-4 h-4" />} tone="violet" />}
-                    {COURSES_ENABLED && <Stat label="Courses completed" value={a.coursesCompleted} icon={<CheckCircle2 className="w-4 h-4" />} tone="green" />}
-                    <Stat label="Olympiad registrations" value={a.olympiadRegistrations} icon={<Users className="w-4 h-4" />} tone="violet" />
-                    <Stat label="Olympiad attempts" value={a.olympiadAttempts} icon={<Trophy className="w-4 h-4" />} tone="amber" />
-                    <Stat label="Best Olympiad score" value={a.olympiadBestPercentage == null ? '—' : `${a.olympiadBestPercentage}%`} icon={<Trophy className="w-4 h-4" />} tone="green" />
-                    <Stat label="Total paid" value={formatRupees(profile.payments.summary.totalPaid)} icon={<IndianRupee className="w-4 h-4" />} tone="green" />
+                    <Stat label="Points" value={a.points} />
+                    <Stat label="Day streak" value={a.streak} />
+                    {COURSES_ENABLED && <Stat label="Courses enrolled" value={a.coursesEnrolled} />}
+                    {COURSES_ENABLED && <Stat label="Courses completed" value={a.coursesCompleted} />}
+                    <Stat label="Olympiad registrations" value={a.olympiadRegistrations} />
+                    <Stat label="Olympiad attempts" value={a.olympiadAttempts} />
+                    <Stat label="Best Olympiad score" value={a.olympiadBestPercentage == null ? '—' : `${a.olympiadBestPercentage}%`} />
+                    <Stat label="Total paid" value={formatRupees(profile.payments.summary.totalPaid)} />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <Section title="Personal information">
@@ -273,7 +271,7 @@ const AdminStudentProfilePage: React.FC = () => {
                   </Section>
                   <Section title="Attempts & results">
                     {profile.olympiad.attempts.length === 0 ? <EmptyState icon={<Trophy className="w-10 h-10" />} text="No Olympiad attempt yet." /> : (
-                      <div className="overflow-x-auto">
+                      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                         <table className="w-full text-sm">
                           <thead>
                             <tr className="text-left text-xs text-text-muted border-b border-border-subtle">
@@ -294,7 +292,7 @@ const AdminStudentProfilePage: React.FC = () => {
                                 <td className="py-3 pr-4 text-text-secondary">{at.status === 'COMPLETED' ? formatDuration(at.timeTakenSeconds) : '—'}</td>
                                 <td className="py-3 text-xs">
                                   {at.certificate
-                                    ? <span className="font-mono text-text-primary">{at.certificate.number}{at.certificate.status === 'REVOKED' && <span className="ml-1 text-[#E1447A]">(revoked)</span>}</span>
+                                    ? <span className="font-mono text-text-primary">{at.certificate.number}{at.certificate.status === 'REVOKED' && <span className="ml-1 text-danger">(revoked)</span>}</span>
                                     : <span className="text-text-muted">{at.result === 'FAIL' ? 'Not available' : '—'}</span>}
                                 </td>
                               </tr>
@@ -310,14 +308,14 @@ const AdminStudentProfilePage: React.FC = () => {
               {tab === 'payments' && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Stat label="Total amount paid" value={formatRupees(profile.payments.summary.totalPaid)} icon={<IndianRupee className="w-4 h-4" />} tone="green" />
-                    <Stat label="Successful payments" value={profile.payments.summary.successful} icon={<CheckCircle2 className="w-4 h-4" />} tone="green" />
-                    <Stat label="Pending payments" value={profile.payments.summary.pending} icon={<Power className="w-4 h-4" />} tone="amber" />
-                    <Stat label="Failed payments" value={profile.payments.summary.failed} icon={<UserX className="w-4 h-4" />} tone="pink" />
+                    <Stat label="Total amount paid" value={formatRupees(profile.payments.summary.totalPaid)} />
+                    <Stat label="Successful payments" value={profile.payments.summary.successful} />
+                    <Stat label="Pending payments" value={profile.payments.summary.pending} />
+                    <Stat label="Failed payments" value={profile.payments.summary.failed} />
                   </div>
                   <Section title="Payment history">
                     {profile.payments.items.length === 0 ? <EmptyState icon={<CreditCard className="w-10 h-10" />} text="No payments yet." /> : (
-                      <div className="overflow-x-auto">
+                      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                         <table className="w-full text-sm">
                           <thead>
                             <tr className="text-left text-xs text-text-muted border-b border-border-subtle">
@@ -373,7 +371,7 @@ const AdminStudentProfilePage: React.FC = () => {
             <label className="mt-2 flex items-center gap-2 text-xs text-text-secondary">
               <input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} /> Show password
             </label>
-            <p className="mt-1 text-[11px] text-text-muted">{tempPw && passwordProblem(tempPw) ? passwordProblem(tempPw) : PASSWORD_HELP}</p>
+            <p className="mt-1 text-xs text-text-muted">{tempPw && passwordProblem(tempPw) ? passwordProblem(tempPw) : PASSWORD_HELP}</p>
           </div>
         }
         confirmDisabled={passwordProblem(tempPw) !== ''}

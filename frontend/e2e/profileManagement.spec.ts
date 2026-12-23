@@ -231,7 +231,7 @@ test('profile and settings are role-protected and linked from the sidebar', asyn
   await mockApi(page, 'teacher');
   await page.goto('/student/profile');
   await expect(page).toHaveURL(/\/teacher$/); // a teacher is sent to their own area
-  await expect(page.getByRole('link', { name: 'My Profile' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Profile', exact: true }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Settings' }).first()).toBeVisible();
 });
 

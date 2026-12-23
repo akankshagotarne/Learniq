@@ -16,7 +16,7 @@ const Body: React.FC<Props> = ({ id, toastId, component, title, amount, currency
   return (
     <div role="status" data-testid="payment-success" className="w-[min(92vw,22rem)] rounded-2xl bg-surface text-text-primary shadow-xl border border-border p-4">
       <div className="flex items-start gap-3">
-        <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />
+        <CheckCircle2 className="w-6 h-6 text-success shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">Payment Successful!</p>
           <p className="text-sm text-text-secondary">{label} — {title}</p>

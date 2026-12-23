@@ -62,11 +62,6 @@ const ResetPasswordPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-page flex items-center justify-center p-4 relative overflow-hidden transition-colors">
-      {/* Background Soft Blobs */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-20 left-10 w-96 h-96 bg-[#6C63F2]/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#FF8FA3]/10 rounded-full blur-3xl" />
-      </div>
 
       <div className="relative z-10 w-full max-w-md">
         {/* Logo */}
@@ -75,11 +70,11 @@ const ResetPasswordPage: React.FC = () => {
           <p className="text-text-secondary text-sm">Choose a new password</p>
         </div>
 
-        <div className="card-soft p-8 rounded-card border border-border-subtle shadow-soft">
+        <div className="card-soft p-8 rounded-card border border-border-subtle">
           {success ? (
             <div className="text-center py-2">
-              <div className="w-14 h-14 rounded-full bg-[#DCFCE7] dark:bg-[#153428] border border-[#86EFAC] flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-7 h-7 text-[#16A34A]" />
+              <div className="w-14 h-14 rounded-full bg-success-soft border border-success/30 flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-7 h-7 text-success" />
               </div>
               <h2 className="font-heading text-xl font-bold text-text-primary mb-2">Password reset!</h2>
               <p className="text-text-secondary text-sm">Taking you to your dashboard...</p>
@@ -92,9 +87,9 @@ const ResetPasswordPage: React.FC = () => {
               </p>
 
               {error && (
-                <div className="flex items-center gap-2 p-3 bg-[#FFE4EC] dark:bg-[#3D1825] border border-[#FF8FA3]/50 rounded-xl mb-4 animate-slide-down">
-                  <AlertCircle className="w-4 h-4 text-[#E1447A] flex-shrink-0" />
-                  <p className="text-[#E1447A] text-xs font-medium" role="alert">
+                <div className="flex items-center gap-2 p-3 bg-danger-soft border border-danger/50 rounded-xl mb-4 animate-slide-down">
+                  <AlertCircle className="w-4 h-4 text-danger flex-shrink-0" />
+                  <p className="text-danger text-xs font-medium" role="alert">
                     {error}{' '}
                     {/invalid|expired/i.test(error) && <Link to="/forgot-password" className="underline font-semibold">Request a new link</Link>}
                   </p>
@@ -117,7 +112,9 @@ const ResetPasswordPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowPass(!showPass)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition-colors"
+                      aria-label={showPass ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPass}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-text-muted hover:text-text-primary"
                     >
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -139,7 +136,7 @@ const ResetPasswordPage: React.FC = () => {
                   </div>
                 </div>
 
-                <button type="submit" disabled={loading} className="btn-primary w-full py-3 text-base mt-2 shadow-soft">
+                <button type="submit" disabled={loading} className="btn-primary w-full py-3 text-base mt-2">
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

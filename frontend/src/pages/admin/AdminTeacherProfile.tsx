@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  Pencil, BookOpen, ClipboardList, FileText, GraduationCap, KeyRound, Mail, Phone, Radio, ShieldOff, Trophy, UserCheck, UserX, Users, Video,
-} from 'lucide-react';
+import { Pencil, BookOpen, FileText, GraduationCap, KeyRound, Mail, Phone, Radio, ShieldOff, UserCheck, UserX } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import EditProfileDialog from '../../components/admin/EditProfileDialog';
 import { COURSES_ENABLED } from '../../constants/features';
@@ -80,8 +78,8 @@ const AdminTeacherProfilePage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-6xl mx-auto">
           <BackButton label="Back to teachers" onClick={back} />
 
           {loading ? <ProfileSkeleton /> : error || !profile || !u || !t ? (
@@ -93,7 +91,7 @@ const AdminTeacherProfilePage: React.FC = () => {
                   <img src={avatarFor(u.name, u.avatar)} alt={u.name} className="w-20 h-20 rounded-full object-cover flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h1 className="font-heading font-bold text-2xl text-text-primary break-words">{u.name}</h1>
+                      <h1 className="page-title break-words">{u.name}</h1>
                       <Badge tone={u.isApproved ? 'green' : 'amber'}>{u.isApproved ? 'Approved' : 'Pending approval'}</Badge>
                       <Badge tone={u.isActive ? 'green' : 'pink'}>{u.isActive ? 'Active' : 'Deactivated'}</Badge>
                     </div>
@@ -111,20 +109,20 @@ const AdminTeacherProfilePage: React.FC = () => {
                     <Pencil className="w-3.5 h-3.5" aria-hidden="true" /> Edit Profile
                   </button>
                   {!u.isApproved ? (
-                    <button onClick={() => void patch({ isApproved: true }, 'Teacher approved!')} disabled={busy} className="px-3 py-2 rounded-lg text-xs font-medium border bg-[#DCFCE7] text-[#16A34A] border-[#DCFCE7] inline-flex items-center gap-1.5 disabled:opacity-60">
+                    <button onClick={() => void patch({ isApproved: true }, 'Teacher approved!')} disabled={busy} className="px-3 py-2 rounded-lg text-xs font-medium border bg-success-soft text-success border-success/30 inline-flex items-center gap-1.5 disabled:opacity-60">
                       <UserCheck className="w-3.5 h-3.5" /> Approve teacher
                     </button>
                   ) : (
-                    <button onClick={() => setPending('unapprove')} className="px-3 py-2 rounded-lg text-xs font-medium border bg-[#FEF3C7] text-[#D97706] border-[#FEF3C7] inline-flex items-center gap-1.5">
+                    <button onClick={() => setPending('unapprove')} className="px-3 py-2 rounded-lg text-xs font-medium border bg-warning-soft text-warning border-warning/30 inline-flex items-center gap-1.5">
                       <ShieldOff className="w-3.5 h-3.5" /> Revoke approval
                     </button>
                   )}
                   {u.isActive ? (
-                    <button onClick={() => setPending('deactivate')} className="px-3 py-2 rounded-lg text-xs font-medium border bg-[#FFE4EC] text-[#E1447A] border-[#FFE4EC] inline-flex items-center gap-1.5">
+                    <button onClick={() => setPending('deactivate')} className="px-3 py-2 rounded-lg text-xs font-medium border bg-danger-soft text-danger border-danger/30 inline-flex items-center gap-1.5">
                       <UserX className="w-3.5 h-3.5" /> Deactivate
                     </button>
                   ) : (
-                    <button onClick={() => void patch({ isActive: true }, 'Teacher activated.')} disabled={busy} className="px-3 py-2 rounded-lg text-xs font-medium border bg-[#DCFCE7] text-[#16A34A] border-[#DCFCE7] inline-flex items-center gap-1.5 disabled:opacity-60">
+                    <button onClick={() => void patch({ isActive: true }, 'Teacher activated.')} disabled={busy} className="px-3 py-2 rounded-lg text-xs font-medium border bg-success-soft text-success border-success/30 inline-flex items-center gap-1.5 disabled:opacity-60">
                       <UserCheck className="w-3.5 h-3.5" /> Activate
                     </button>
                   )}
@@ -144,14 +142,14 @@ const AdminTeacherProfilePage: React.FC = () => {
               {tab === 'overview' && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {COURSES_ENABLED && <Stat label="Courses created" value={t.courses.total} icon={<BookOpen className="w-4 h-4" />} tone="violet" />}
-                    {COURSES_ENABLED && <Stat label="Active courses" value={t.courses.active} icon={<UserCheck className="w-4 h-4" />} tone="green" />}
-                    {COURSES_ENABLED && <Stat label="Archived courses" value={t.courses.archived} icon={<ShieldOff className="w-4 h-4" />} tone="amber" />}
-                    <Stat label="Students" value={t.students} icon={<Users className="w-4 h-4" />} tone="violet" />
-                    {COURSES_ENABLED && <Stat label="Lectures uploaded" value={t.lectures} icon={<Video className="w-4 h-4" />} tone="pink" />}
-                    <Stat label="Live sessions" value={t.liveSessions} icon={<Radio className="w-4 h-4" />} tone="green" />
-                    <Stat label="Exams (published / draft)" value={`${t.exams.published} / ${t.exams.drafts}`} icon={<Trophy className="w-4 h-4" />} tone="amber" />
-                    <Stat label="Quizzes / Assignments" value={`${t.quizzes} / ${t.assignments}`} icon={<ClipboardList className="w-4 h-4" />} tone="violet" />
+                    {COURSES_ENABLED && <Stat label="Courses created" value={t.courses.total} />}
+                    {COURSES_ENABLED && <Stat label="Active courses" value={t.courses.active} />}
+                    {COURSES_ENABLED && <Stat label="Archived courses" value={t.courses.archived} />}
+                    <Stat label="Students" value={t.students} />
+                    {COURSES_ENABLED && <Stat label="Lectures uploaded" value={t.lectures} />}
+                    <Stat label="Live sessions" value={t.liveSessions} />
+                    <Stat label="Exams (published / draft)" value={`${t.exams.published} / ${t.exams.drafts}`} />
+                    <Stat label="Quizzes / Assignments" value={`${t.quizzes} / ${t.assignments}`} />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <Section title="Personal information">
@@ -181,7 +179,7 @@ const AdminTeacherProfilePage: React.FC = () => {
               {COURSES_ENABLED && tab === 'courses' && (
                 <Section title="Courses created">
                   {profile.courseList.length === 0 ? <EmptyState icon={<BookOpen className="w-10 h-10" />} text="This teacher has not created any course yet." /> : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="text-left text-xs text-text-muted border-b border-border-subtle">

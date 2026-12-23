@@ -1,9 +1,7 @@
 import ExportToolbar from '../../components/admin/ExportToolbar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import {
-  GraduationCap, Users, CheckCircle2, XCircle, Clock, Download, RefreshCw, Search, ShieldAlert, Settings, BarChart2, ListChecks, Loader2, AlertTriangle,
-} from 'lucide-react';
+import { GraduationCap, Users, Download, RefreshCw, Search, ShieldAlert, Settings, BarChart2, ListChecks, Loader2, AlertTriangle } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import { Modal, Pager, Spinner, Stat, fmtDuration, fromISTInput, toISTInput } from '../../components/engineering/ui';
 import {
@@ -23,11 +21,11 @@ const TABS: { id: Tab; label: string; icon: React.FC<any> }[] = [
 ];
 
 const statusChip: Record<string, string> = {
-  PENDING: 'bg-[#FEF3C7] text-[#D97706]', APPROVED: 'bg-[#DCFCE7] text-[#16A34A]', REJECTED: 'bg-[#FFE4EC] text-[#E1447A]',
-  COMPLETED: 'bg-[#DCFCE7] text-[#16A34A]', AUTO_SUBMITTED: 'bg-[#FEF3C7] text-[#D97706]', IN_PROGRESS: 'bg-[#E0E7FF] text-[#4F46E5]', NOT_ATTEMPTED: 'bg-surface-alt text-text-secondary',
+  PENDING: 'bg-warning-soft text-warning', APPROVED: 'bg-success-soft text-success', REJECTED: 'bg-danger-soft text-danger',
+  COMPLETED: 'bg-success-soft text-success', AUTO_SUBMITTED: 'bg-warning-soft text-warning', IN_PROGRESS: 'bg-brand-soft text-brand-primary', NOT_ATTEMPTED: 'bg-surface-alt text-text-secondary',
 };
 const statusText: Record<string, string> = { COMPLETED: 'Submitted', AUTO_SUBMITTED: 'Auto-submitted', IN_PROGRESS: 'In progress', NOT_ATTEMPTED: 'Not attempted', PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected' };
-const Chip: React.FC<{ s: string }> = ({ s }) => <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusChip[s] || 'bg-surface-alt text-text-secondary'}`}>{statusText[s] || s}</span>;
+const Chip: React.FC<{ s: string }> = ({ s }) => <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusChip[s] || 'bg-surface-alt text-text-secondary'}`}>{statusText[s] || s}</span>;
 
 const eventLabel: Record<string, string> = {
   FACE_MISSING: 'Face not visible', MULTIPLE_FACES: 'Multiple faces', MOBILE_PHONE_DETECTED: 'Suspected phone', FULLSCREEN_EXIT: 'Full-screen exit', TAB_SWITCH: 'Tab switch',
@@ -51,7 +49,7 @@ const Overview: React.FC<{ goto: (t: Tab) => void; reloadKey: number }> = ({ got
     engineeringApi.overview().then(d => live && setData(d)).catch(e => live && setErr(engineeringErrorMessage(e, 'Unable to load the overview.')));
     return () => { live = false; };
   }, [reloadKey]);
-  if (err) return <p className="text-sm text-[#E1447A]" role="alert">{err}</p>;
+  if (err) return <p className="text-sm text-danger" role="alert">{err}</p>;
   if (!data) return <Spinner />;
   const { summary: s, exam } = data;
   return (
@@ -61,17 +59,17 @@ const Overview: React.FC<{ goto: (t: Tab) => void; reloadKey: number }> = ({ got
           <p className="font-heading font-bold text-text-primary break-words">{exam.title}</p>
           <p className="text-xs text-text-secondary mt-0.5">Closes <b>{exam.endDateIST}</b> · {exam.durationMinutes} min · {exam.isPublished ? 'Published' : 'Not published'} · {exam.accessEnabled ? 'Access open' : 'Access paused'}</p>
         </div>
-        <button type="button" onClick={() => goto('settings')} className="text-xs font-semibold text-brand-primary hover:underline">Change deadline</button>
+        <button type="button" onClick={() => goto('settings')} className="link-btn">Change deadline</button>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat label="Requests" value={s.totalRequests} sub={`${s.pending} pending`} />
-        <Stat label="Approved" value={s.approved} sub={`${s.rejected} rejected`} tone="text-[#16A34A]" />
+        <Stat label="Approved" value={s.approved} sub={`${s.rejected} rejected`} tone="text-success" />
         <Stat label="Started" value={s.started} sub={`${s.inProgress} in progress`} />
         <Stat label="Completed" value={s.completed} sub={`${s.autoSubmitted} auto-submitted`} />
         <Stat label="Not attempted" value={s.notAttempted} sub="approved, never started" />
         <Stat label="Average score" value={s.averageScore == null ? '—' : `${s.averageScore}/40`} />
         <Stat label="Median time" value={fmtDuration(s.medianTimeSeconds)} />
-        <Stat label="Flagged attempts" value={s.flaggedAttempts} tone={s.flaggedAttempts ? 'text-[#E1447A]' : undefined} />
+        <Stat label="Flagged attempts" value={s.flaggedAttempts} tone={s.flaggedAttempts ? 'text-danger' : undefined} />
       </div>
       <div className="card-soft p-4 rounded-2xl">
         <h3 className="font-heading font-bold text-sm text-text-primary mb-3">Recent activity</h3>
@@ -174,13 +172,13 @@ const Requests: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onCh
         <button type="button" disabled={busy || !data?.counts.PENDING} onClick={() => setConfirmAll(true)} data-testid="approve-all"
           className="btn-primary text-xs py-2 px-4 rounded-xl min-h-[40px] disabled:opacity-50">Approve all pending{data ? ` (${data.counts.PENDING})` : ''}</button>
         <button type="button" disabled={busy || selected.size === 0} onClick={approveSelected}
-          className="text-xs font-semibold py-2 px-4 rounded-xl min-h-[40px] border border-[#16A34A]/40 text-[#16A34A] disabled:opacity-40">Approve selected ({selected.size})</button>
+          className="text-xs font-semibold py-2 px-4 rounded-xl min-h-[40px] border border-success/40 text-success disabled:opacity-40">Approve selected ({selected.size})</button>
         <button type="button" disabled={busy || selected.size === 0} onClick={() => setRejecting([...selected])}
-          className="text-xs font-semibold py-2 px-4 rounded-xl min-h-[40px] border border-[#E1447A]/40 text-[#E1447A] disabled:opacity-40">Reject selected ({selected.size})</button>
+          className="text-xs font-semibold py-2 px-4 rounded-xl min-h-[40px] border border-danger/40 text-danger disabled:opacity-40">Reject selected ({selected.size})</button>
         <ExportToolbar section="engineering-requests" params={{ status: status === 'ALL' ? undefined : status, search: search.trim() }} disabled={!data} scopeLabel="requests matching the current status and search" className="lg:ml-auto" />
       </div>
 
-      {err ? <p className="text-sm text-[#E1447A]" role="alert">{err}</p> : !data ? <Spinner /> : rows.length === 0 ? (
+      {err ? <p className="text-sm text-danger" role="alert">{err}</p> : !data ? <Spinner /> : rows.length === 0 ? (
         <div className="card-soft p-8 text-center text-sm text-text-secondary">No requests match.</div>
       ) : (
         <div className="card-soft rounded-2xl overflow-x-auto">
@@ -205,10 +203,10 @@ const Requests: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onCh
                   <td className="p-3 text-text-secondary break-words max-w-[8rem]">{r.branch}</td>
                   <td className="p-3 text-text-secondary whitespace-nowrap">{r.degree} · {r.year}</td>
                   <td className="p-3 text-text-secondary whitespace-nowrap">{formatISTDateTime(r.requestedAt)}</td>
-                  <td className="p-3"><Chip s={r.status} />{r.status === 'REJECTED' && r.rejectionReason && <p className="text-[10px] text-text-muted mt-1 max-w-[9rem] break-words">{r.rejectionReason}</p>}</td>
+                  <td className="p-3"><Chip s={r.status} />{r.status === 'REJECTED' && r.rejectionReason && <p className="text-xs text-text-muted mt-1 max-w-[9rem] break-words">{r.rejectionReason}</p>}</td>
                   <td className="p-3 text-right whitespace-nowrap">
-                    {r.status !== 'APPROVED' && <button type="button" disabled={busy} onClick={() => approveOne(r._id)} className="px-2.5 py-1.5 rounded-lg text-[#16A34A] border border-[#16A34A]/40 font-semibold mr-1 min-h-[34px]">Approve</button>}
-                    {r.status === 'PENDING' && <button type="button" disabled={busy} onClick={() => setRejecting([r._id])} className="px-2.5 py-1.5 rounded-lg text-[#E1447A] border border-[#E1447A]/40 font-semibold min-h-[34px]">Reject</button>}
+                    {r.status !== 'APPROVED' && <button type="button" disabled={busy} onClick={() => approveOne(r._id)} className="px-2.5 py-1.5 rounded-lg text-success border border-success/40 font-semibold mr-1 min-h-[34px]">Approve</button>}
+                    {r.status === 'PENDING' && <button type="button" disabled={busy} onClick={() => setRejecting([r._id])} className="px-2.5 py-1.5 rounded-lg text-danger border border-danger/40 font-semibold min-h-[34px]">Reject</button>}
                     {r.status === 'REJECTED' && !r.canResubmit && <button type="button" disabled={busy} onClick={() => run(() => engineeringApi.allowResubmit(r._id), 'The student can send a new request.')} className="px-2.5 py-1.5 rounded-lg border border-border-subtle text-text-secondary font-semibold min-h-[34px]">Allow resubmit</button>}
                   </td>
                 </tr>
@@ -234,7 +232,7 @@ const Requests: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onCh
           <textarea id="reject-reason" value={reason} onChange={e => setReason(e.target.value)} maxLength={300} rows={3} className="input-field w-full" placeholder="Optional" />
           <div className="flex justify-end gap-2 mt-5">
             <button type="button" onClick={() => setRejecting(null)} className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold min-h-[40px]">Cancel</button>
-            <button type="button" onClick={doReject} className="px-4 py-2 rounded-xl bg-[#E1447A] text-white text-xs font-bold min-h-[40px]">Reject</button>
+            <button type="button" onClick={doReject} className="px-4 py-2 rounded-xl bg-danger-fill text-white text-xs font-bold min-h-[40px]">Reject</button>
           </div>
         </Modal>
       )}
@@ -249,7 +247,7 @@ const RequestDetail: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
   useEffect(() => { engineeringApi.requestDetail(id).then(setD).catch(e => setErr(engineeringErrorMessage(e))); }, [id]);
   return (
     <Modal title="Request details" onClose={onClose}>
-      {err ? <p className="text-sm text-[#E1447A]">{err}</p> : !d ? <Spinner /> : (
+      {err ? <p className="text-sm text-danger">{err}</p> : !d ? <Spinner /> : (
         <div className="space-y-4 text-xs">
           <dl className="grid grid-cols-[7rem_1fr] gap-y-1.5">
             {([['Name', d.request.fullName], ['Email', d.request.email], ['Phone', d.student?.phone || '—'], ['College', d.request.college], ['Branch', d.request.branch], ['Degree', d.request.degree], ['Year', d.request.year], ['Roll number', d.request.rollNumber || '—'], ['Status', statusText[d.request.status]], ['Test attempt', d.attempt ? statusText[d.attempt.status] || d.attempt.status : 'Not started']] as [string, string][]).map(([k, v]) => (
@@ -332,7 +330,7 @@ const Results: React.FC<{ reloadKey: number }> = ({ reloadKey }) => {
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name, email, college, branch…" aria-label="Search results" className="input-field w-full pl-9" />
       </div>
 
-      {err ? <p className="text-sm text-[#E1447A]" role="alert">{err}</p> : !data ? <Spinner /> : data.rows.length === 0 ? (
+      {err ? <p className="text-sm text-danger" role="alert">{err}</p> : !data ? <Spinner /> : data.rows.length === 0 ? (
         <div className="card-soft p-8 text-center text-sm text-text-secondary">No students match.</div>
       ) : (
         <div className="card-soft rounded-2xl overflow-x-auto">
@@ -357,8 +355,8 @@ const Results: React.FC<{ reloadKey: number }> = ({ reloadKey }) => {
                   <td className="p-3 whitespace-nowrap text-text-secondary">{r.percentage == null ? '—' : `${r.percentage}%`}</td>
                   <td className="p-3 whitespace-nowrap text-text-secondary">{r.percentile == null ? '—' : r.percentile}</td>
                   <td className="p-3 whitespace-nowrap text-text-secondary">{fmtDuration(r.timeTakenSeconds)}</td>
-                  <td className="p-3"><Chip s={r.status} />{r.terminated && <p className="text-[10px] text-[#E1447A] mt-1">Terminated by proctoring</p>}</td>
-                  <td className={`p-3 whitespace-nowrap ${r.flagCount ? 'text-[#E1447A] font-semibold' : 'text-text-muted'}`}>{r.attemptId ? r.flagCount : '—'}</td>
+                  <td className="p-3"><Chip s={r.status} />{r.terminated && <p className="text-xs text-danger mt-1">Terminated by proctoring</p>}</td>
+                  <td className={`p-3 whitespace-nowrap ${r.flagCount ? 'text-danger font-semibold' : 'text-text-muted'}`}>{r.attemptId ? r.flagCount : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -384,7 +382,7 @@ const AttemptModal: React.FC<{ attemptId: string; onClose: () => void }> = ({ at
   }, [d]);
   return (
     <Modal title={d ? `${d.student.name || 'Student'} — result` : 'Result'} onClose={onClose} wide>
-      {err ? <p className="text-sm text-[#E1447A]">{err}</p> : !d ? <Spinner /> : (
+      {err ? <p className="text-sm text-danger">{err}</p> : !d ? <Spinner /> : (
         <div className="space-y-5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -410,12 +408,12 @@ const AttemptModal: React.FC<{ attemptId: string; onClose: () => void }> = ({ at
           )}
 
           <div>
-            <h3 className="font-semibold text-text-primary mb-2 flex items-center gap-1.5"><ShieldAlert className="w-4 h-4 text-[#E1447A]" /> Proctoring</h3>
+            <h3 className="font-semibold text-text-primary mb-2 flex items-center gap-1.5"><ShieldAlert className="w-4 h-4 text-danger" /> Proctoring</h3>
             {!d.proctoring ? <p className="text-text-muted">No proctoring session was recorded.</p> : (
               <>
                 <p className="text-text-secondary mb-2">{d.proctoring.flagCount} flag{d.proctoring.flagCount === 1 ? '' : 's'}{d.proctoring.terminationReason ? ` · ended by proctoring: ${d.proctoring.terminationReason.replace(/_/g, ' ').toLowerCase()}` : ''}</p>
                 {d.proctoring.events.length === 0 ? <p className="text-text-muted">No events were recorded.</p> : (
-                  <div className="overflow-x-auto"><table className="w-full min-w-[28rem]"><thead><tr className="text-left text-text-muted border-b border-border-subtle"><th className="py-1.5 pr-3">Time (IST)</th><th className="py-1.5 pr-3">Event</th><th className="py-1.5 pr-3">Counted</th><th className="py-1.5">Confidence</th></tr></thead>
+                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more"><table className="w-full min-w-[28rem]"><thead><tr className="text-left text-text-muted border-b border-border-subtle"><th className="py-1.5 pr-3">Time (IST)</th><th className="py-1.5 pr-3">Event</th><th className="py-1.5 pr-3">Counted</th><th className="py-1.5">Confidence</th></tr></thead>
                     <tbody>{d.proctoring.events.map((e, i) => <tr key={i} className="border-b border-border-subtle last:border-0"><td className="py-1.5 pr-3 whitespace-nowrap">{formatISTDateTime(e.occurredAt)}</td><td className="py-1.5 pr-3">{evLabel(e.type)}</td><td className="py-1.5 pr-3">{e.counted ? (e.warningNumber ? `Warning ${e.warningNumber}` : 'Yes') : 'No'}</td><td className="py-1.5">{e.confidence == null ? '—' : `${Math.round(e.confidence * 100)}%`}</td></tr>)}</tbody></table></div>
                 )}
               </>
@@ -430,7 +428,7 @@ const AttemptModal: React.FC<{ attemptId: string; onClose: () => void }> = ({ at
                   <tr key={q.questionNumber} className="border-b border-border-subtle last:border-0">
                     <td className="p-2">{q.questionNumber}</td><td className="p-2 text-text-secondary">{q.subject}</td>
                     <td className="p-2">{q.selectedOption == null ? '—' : 'ABCD'[q.selectedOption]}</td><td className="p-2">{q.correctOption == null ? '—' : 'ABCD'[q.correctOption]}</td>
-                    <td className={`p-2 font-semibold ${q.status === 'CORRECT' ? 'text-[#16A34A]' : q.status === 'INCORRECT' ? 'text-[#E1447A]' : 'text-text-muted'}`}>{q.status === 'UNANSWERED' ? 'Unanswered' : q.status === 'ANSWERED' ? 'Answered' : q.status === 'CORRECT' ? 'Correct' : 'Incorrect'}</td>
+                    <td className={`p-2 font-semibold ${q.status === 'CORRECT' ? 'text-success' : q.status === 'INCORRECT' ? 'text-danger' : 'text-text-muted'}`}>{q.status === 'UNANSWERED' ? 'Unanswered' : q.status === 'ANSWERED' ? 'Answered' : q.status === 'CORRECT' ? 'Correct' : 'Incorrect'}</td>
                     <td className="p-2">{q.marksAwarded == null ? '—' : q.marksAwarded}</td>
                   </tr>))}</tbody></table>
             </div>
@@ -486,7 +484,7 @@ const Settings_: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onC
     } finally { setBusy(false); setConfirmPast(false); }
   };
 
-  if (err) return <p className="text-sm text-[#E1447A]" role="alert">{err}</p>;
+  if (err) return <p className="text-sm text-danger" role="alert">{err}</p>;
   if (!exam) return <Spinner />;
   const deadlineIso = deadline ? fromISTInput(deadline) : '';
   const isPast = !!deadlineIso && new Date(deadlineIso).getTime() < Date.now();
@@ -516,8 +514,8 @@ const Settings_: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onC
   return (
     <div className="space-y-5 max-w-3xl">
       {!exam.ready && (
-        <div className="card-soft p-4 rounded-2xl border border-[#E1447A]/40 bg-[#E1447A]/5 text-xs" role="alert">
-          <p className="font-semibold text-[#E1447A] flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" /> The exam is not ready to publish</p>
+        <div className="card-soft p-4 rounded-2xl border border-danger/40 bg-danger-soft text-xs" role="alert">
+          <p className="font-semibold text-danger flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" /> The exam is not ready to publish</p>
           <ul className="list-disc pl-5 mt-1 text-text-secondary">{exam.problems.map(p => <li key={p}>{p}</li>)}</ul>
         </div>
       )}
@@ -539,7 +537,7 @@ const Settings_: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onC
           <button type="button" disabled={busy || !detailsChanged} onClick={saveDetails} data-testid="save-details"
             className="btn-primary text-xs py-2 px-4 rounded-xl min-h-[40px] disabled:opacity-50">Save details</button>
         </div>
-        <p className="text-[11px] text-text-muted">The paper is fixed at <b>{exam.questionCount} questions · {exam.totalMarks} marks</b> (1 mark each, no negative marking); these follow the questions in the paper and are not edited here. Closing time is set below.</p>
+        <p className="text-xs text-text-muted">The paper is fixed at <b>{exam.questionCount} questions · {exam.totalMarks} marks</b> (1 mark each, no negative marking); these follow the questions in the paper and are not edited here. Closing time is set below.</p>
       </div>
 
       <div className="card-soft p-5 rounded-2xl space-y-4">
@@ -553,7 +551,7 @@ const Settings_: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onC
           <button type="button" disabled={busy || !deadline || !changedDeadline} onClick={() => (isPast ? setConfirmPast(true) : save({ endDate: deadlineIso }, 'Deadline updated.'))} data-testid="save-deadline"
             className="btn-primary text-xs py-2 px-4 rounded-xl min-h-[40px] disabled:opacity-50">Save deadline</button>
         </div>
-        {isPast && changedDeadline && <p className="text-xs text-[#D97706]">That time has already passed — saving closes the exam immediately.</p>}
+        {isPast && changedDeadline && <p className="text-xs text-warning">That time has already passed — saving closes the exam immediately.</p>}
       </div>
 
       <div className="card-soft p-5 rounded-2xl space-y-3">
@@ -566,7 +564,7 @@ const Settings_: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onC
           <button type="button" disabled={busy || Number(duration) === exam.durationMinutes} onClick={() => save({ durationMinutes: Number(duration) }, 'Duration updated.')}
             className="btn-primary text-xs py-2 px-4 rounded-xl min-h-[40px] disabled:opacity-50">Save duration</button>
         </div>
-        <p className="text-[11px] text-text-muted">Applies to attempts that start after the change. {exam.totalQuestions} questions · {exam.totalMarks} marks · {exam.marksPerCorrect} mark per correct answer · no negative marking · free.</p>
+        <p className="text-xs text-text-muted">Applies to attempts that start after the change. {exam.totalQuestions} questions · {exam.totalMarks} marks · {exam.marksPerCorrect} mark per correct answer · no negative marking · free.</p>
       </div>
 
       <div className="card-soft p-5 rounded-2xl space-y-3">
@@ -577,7 +575,7 @@ const Settings_: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onC
           <button type="button" disabled={busy} onClick={() => save({ accessEnabled: !exam.accessEnabled }, exam.accessEnabled ? 'New requests and starts are paused.' : 'Access re-opened.')}
             className="text-xs font-semibold py-2 px-4 rounded-xl min-h-[40px] border border-border-subtle bg-surface-alt">{exam.accessEnabled ? 'Pause access' : 'Re-open access'}</button>
         </div>
-        <p className="text-[11px] text-text-muted">Pausing stops new requests and new starts; students who are already writing finish normally. Questions in the paper: {exam.questionCount}.</p>
+        <p className="text-xs text-text-muted">Pausing stops new requests and new starts; students who are already writing finish normally. Questions in the paper: {exam.questionCount}.</p>
       </div>
 
       <div className="card-soft p-5 rounded-2xl space-y-3" data-testid="engineering-proctoring">
@@ -592,7 +590,7 @@ const Settings_: React.FC<{ onChanged: () => void; reloadKey: number }> = ({ onC
           <p className="text-sm text-text-secondary">The deadline you chose is in the past. Every running attempt will be submitted automatically and nobody else can start.</p>
           <div className="flex justify-end gap-2 mt-5">
             <button type="button" onClick={() => setConfirmPast(false)} className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold min-h-[40px]">Cancel</button>
-            <button type="button" onClick={() => save({ endDate: deadlineIso, confirmPast: true }, 'Exam closed.')} className="px-4 py-2 rounded-xl bg-[#E1447A] text-white text-xs font-bold min-h-[40px]">Close exam</button>
+            <button type="button" onClick={() => save({ endDate: deadlineIso, confirmPast: true }, 'Exam closed.')} className="px-4 py-2 rounded-xl bg-danger-fill text-white text-xs font-bold min-h-[40px]">Close exam</button>
           </div>
         </Modal>
       )}
@@ -608,12 +606,12 @@ const AdminEngineering: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
           <div className="flex items-center gap-3 mb-5">
-            <span className="p-2.5 rounded-xl bg-[#6C63F2]/10 text-[#6C63F2]"><GraduationCap className="w-6 h-6" /></span>
+            <span className="p-2.5 rounded-xl bg-brand-soft text-brand-primary"><GraduationCap className="w-6 h-6" /></span>
             <div className="min-w-0">
-              <h1 className="font-heading font-bold text-xl sm:text-2xl text-text-primary">Engineering</h1>
+              <h1 className="page-title">Engineering</h1>
               <p className="text-xs text-text-secondary">BE Engineering mock test — access requests, exam settings and results</p>
             </div>
           </div>

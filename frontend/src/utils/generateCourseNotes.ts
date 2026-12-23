@@ -21,7 +21,7 @@ export const generateCourseNotes = (data: CourseNotesData): void => {
     format: 'a4',
   });
 
-  const primaryColor = [108, 99, 242]; // #6C63F2 (Learniq Brand)
+  const primaryColor = [46, 58, 140]; // #2E3A8C (LearnIQ brand)
   const darkTextColor = [34, 36, 58];  // #22243A
   const mutedTextColor = [107, 110, 140]; // #6B6E8C
   const lightBgColor = [248, 248, 252]; // #F8F8FC

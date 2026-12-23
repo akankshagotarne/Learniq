@@ -62,7 +62,7 @@ const ExamPaymentDialog: React.FC<Props> = ({ exam, component, price, credit, bu
             <span className="min-w-0"><span className="block text-sm font-bold text-text-primary">Unlock {what === 'interview' ? 'Interview' : 'Exam'} — {formatRupees(price)}</span><span className="block text-xs text-text-secondary">Secure payment through Razorpay. Your credits stay unused. Only this {what} is paid for.</span></span>
           </button>
         </div>
-        <p className="text-[11px] text-text-muted mt-3">{interviewIncluded ? 'One credit unlocks one part only (the exam or the interview), never both.' : 'One credit unlocks this examination.'} <Link to="/student/refer" className="underline font-semibold text-brand-primary">Earn more credits</Link></p>
+        <p className="text-xs text-text-muted mt-3">{interviewIncluded ? 'One credit unlocks one part only (the exam or the interview), never both.' : 'One credit unlocks this examination.'} <Link to="/student/refer" className="underline font-semibold text-brand-primary">Earn more credits</Link></p>
       </div>
     </div>
   );

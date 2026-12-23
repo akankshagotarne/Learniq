@@ -1,29 +1,30 @@
-/** Student sidebar order: Dashboard, My Profile, My Standard, ... (teacher / admin sidebars unchanged). */
-import { test, expect } from '@playwright/test';
+/** Sidebar order of the approved Clean & Minimal navigation, for each role. Nothing that used to be reachable may disappear. */
+import { test, expect, type Page } from '@playwright/test';
 import { mockApi } from './mockApi';
 
-const labels = async (page: import('@playwright/test').Page) => {
+const labels = async (page: Page) => {
   await page.locator('aside nav a').first().waitFor();
   return (await page.locator('aside nav a').allInnerTexts()).map(t => t.trim()).filter(Boolean);
 };
+const EXPECTED = {
+  student: ['Home', 'My exams', 'Interviews', 'Live classes', 'My results', 'Downloads', 'Subscription', 'Payments', 'Credits, Refer & Earn', 'Profile', 'Settings', 'Help & support'],
+  teacher: ['Dashboard', 'Live classes', 'Interviews', 'Students', 'Exams', 'Student questions', 'Mentor referrals', 'Profile', 'Settings', 'Help & support'],
+  admin: ['Dashboard', 'Student analytics', 'Events and exams', 'Olympiad records', 'Results and ranks', 'Engineering test', 'Students', 'Teachers', 'Support requests', 'Live classes', 'Interviews', 'Interview schedule', 'Payments', 'Subscriptions', 'Credits and referrals', 'Send notification', 'About page'],
+} as const;
 
-test('student sidebar: My Profile is second, directly under Dashboard and above My Standard', async ({ page }) => {
-  await mockApi(page, 'student');
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/student');
-  const order = await labels(page);
-  const want = ['Dashboard', 'My Profile', 'My Standard', 'Live Classes', 'Exams', 'Results & Certificates', 'Refer & Earn', 'Interview Results', 'Progress', 'Settings', 'Help & Support'];
-  const present = order.filter(l => want.includes(l));
-  expect(present.slice(0, want.length)).toEqual(want);
-  await page.getByRole('link', { name: 'My Profile' }).first().click();
-  await expect(page).toHaveURL(/\/student\/profile$/);
-  await expect(page.getByRole('heading', { name: 'My Profile' })).toBeVisible();
-});
-
-test('teacher sidebar keeps its order (My Profile after Progress-style items, not moved)', async ({ page }) => {
-  await mockApi(page, 'teacher');
-  await page.goto('/teacher');
-  const order = await labels(page);
-  expect(order.indexOf('Dashboard')).toBeLessThan(order.indexOf('My Profile'));
-  expect(order[order.indexOf('Dashboard') + 1]).not.toBe('My Profile');
-});
+for (const role of ['student', 'teacher', 'admin'] as const) {
+  test(`${role} sidebar: order, and every entry opens a page that marks itself as current`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await mockApi(page, role);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/${role}`);
+    expect(await labels(page)).toEqual([...EXPECTED[role]]);
+    for (const label of EXPECTED[role]) {
+      if (label === 'About page') continue; // the public page, outside the app
+      const link = page.locator('aside nav').getByRole('link', { name: label, exact: true });
+      await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(page.locator('main h1').first()).toBeVisible();
+    }
+  });
+}

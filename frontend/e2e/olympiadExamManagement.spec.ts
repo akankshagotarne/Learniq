@@ -2,7 +2,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mockApi } from './mockApi';
 
-const NOW = Date.now();
+const NOW = new Date('2026-10-18T06:00:00.000Z').getTime(); // fixed: the exam below closes on 20 October 2026
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date(NOW)); });
 const END = '2026-10-20T12:30:00.000Z'; // 6:00 PM IST
 const mkExam = (over: any = {}) => ({
   _id: 'ex8', title: 'Olympiad Std 8', standard: 8, status: 'live', isPublished: true, accessEnabled: true,
@@ -32,7 +33,7 @@ test('dashboard lists the exam, sidebar entry exists, extend shows the exact dif
   const saves = await setup(page);
   await page.goto('/admin/olympiad/exam-management');
   await expect(page.getByTestId('page-title')).toContainText('Olympiad Exam Management');
-  await expect(page.getByRole('link', { name: 'Olympiad Exam Management' }).first()).toBeVisible();
+  await expect(page.locator('aside').getByRole('link', { name: 'Events and exams' })).toBeVisible();
   await expect(page.getByTestId('exam-row')).toContainText('20 Oct 2026, 6:00 PM IST');
   await page.getByTestId('edit-ex8').click();
   await expect(page.getByTestId('f-end')).toHaveValue('2026-10-20T18:00'); // shown in IST, not the browser zone

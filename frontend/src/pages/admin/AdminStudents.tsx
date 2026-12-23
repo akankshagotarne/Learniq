@@ -1,6 +1,6 @@
 import { avatarSrc } from '../../utils/avatar';
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, Users, GraduationCap, Award, Flame, Trash2 } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
@@ -19,7 +19,10 @@ const AdminStudents: React.FC = () => {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [students, setStudents] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [urlParams] = useSearchParams();
+  const urlSearch = urlParams.get('search') || '';
+  const [search, setSearch] = useState(urlSearch);
+  useEffect(() => { if (urlSearch) setSearch(urlSearch); }, [urlSearch]); // opened from the header search
   const [standardFilter, setStandardFilter] = useState(''); // '' = all, '1'..'10', 'others', 'none'
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -78,31 +81,22 @@ const AdminStudents: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-8">
-            <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin</p>
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Manage Students</h1>
-            <p className="text-text-secondary text-sm mt-1">All students registered on the platform</p>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title">Manage Students</h1>
+            <p className="text-text-secondary text-sm mt-0.5">All students registered on the platform</p>
           </div>
 
           {/* Stat cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             {[
-              { label: 'Total Students', value: total, icon: Users, iconBg: 'bg-[#EDE9FE] text-[#6C63F2]' },
-              { label: 'This Page', value: students.length, icon: GraduationCap, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
-              { label: 'Avg Points', value: students.length ? Math.round(students.reduce((s, u) => s + (u.points || 0), 0) / students.length) : 0, icon: Award, iconBg: 'bg-[#FEF3C7] text-[#D97706]' },
-              { label: 'On a Streak', value: students.filter(s => (s.streak || 0) > 0).length, icon: Flame, iconBg: 'bg-[#FFE4EC] text-[#E1447A]' },
+              { label: 'Total Students', value: total, icon: Users, iconBg: 'bg-brand-soft text-brand-primary' },
+              { label: 'This Page', value: students.length, icon: GraduationCap, iconBg: 'bg-success-soft text-success' },
+              { label: 'Avg Points', value: students.length ? Math.round(students.reduce((s, u) => s + (u.points || 0), 0) / students.length) : 0, icon: Award, iconBg: 'bg-warning-soft text-warning' },
+              { label: 'On a Streak', value: students.filter(s => (s.streak || 0) > 0).length, icon: Flame, iconBg: 'bg-danger-soft text-danger' },
             ].map(({ label, value, icon: Icon, iconBg }) => (
-              <div key={label} className="card-soft p-4 flex flex-col justify-between">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${iconBg}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xl md:text-2xl font-bold font-heading text-text-primary">{loading ? '...' : value}</p>
-                  <p className="text-text-secondary text-xs mt-1 font-medium">{label}</p>
-                </div>
-              </div>
+              <div key={label} className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary">{loading ? '...' : value}</p></div>
             ))}
           </div>
 
@@ -163,10 +157,10 @@ const AdminStudents: React.FC = () => {
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-text-primary font-semibold text-sm font-heading">{student.name}</p>
                         {student.currentStandard != null && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EDE9FE] text-[#6C63F2]" data-testid="student-standard">{standardShortLabel(student.currentStandard)}</span>
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-soft text-brand-primary" data-testid="student-standard">{standardShortLabel(student.currentStandard)}</span>
                         )}
                         {!student.isActive && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FFE4EC] text-[#E1447A]">Inactive</span>
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-soft text-danger">Inactive</span>
                         )}
                       </div>
                       <p className="text-text-secondary text-xs truncate">{student.email}{student.phone ? ` • ${student.phone}` : ''}</p>
@@ -179,8 +173,8 @@ const AdminStudents: React.FC = () => {
                         onClick={e => { e.stopPropagation(); if (student.isActive) setConfirming(student); else void toggleActive(student); }}
                         className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                           student.isActive
-                            ? 'bg-[#FFE4EC] text-[#E1447A] border-[#FFE4EC] hover:bg-[#FFE4EC]/80'
-                            : 'bg-[#DCFCE7] text-[#16A34A] border-[#DCFCE7] hover:bg-[#DCFCE7]/80'
+                            ? 'bg-danger-soft text-danger border-danger/30 hover:bg-danger-soft'
+                            : 'bg-success-soft text-success border-success/30 hover:bg-success-soft'
                         }`}
                       >
                         {student.isActive ? 'Deactivate' : 'Activate'}
@@ -189,7 +183,7 @@ const AdminStudents: React.FC = () => {
                         onClick={e => { e.stopPropagation(); setDeleting(student); }}
                         onKeyDown={e => e.stopPropagation()}
                         aria-label={`Delete ${student.name}`}
-                        className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all inline-flex items-center gap-1 bg-surface text-[#E1447A] border-[#F9C6D7] hover:bg-[#FFE4EC]"
+                        className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all inline-flex items-center gap-1 bg-surface text-danger border-danger/30 hover:bg-danger-soft"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete
                       </button>

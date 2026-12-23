@@ -23,16 +23,16 @@ const CertificateBanner: React.FC<Props> = ({ examId, result, certificate, parti
   return (
     <div className="mb-6" data-testid={passed ? 'certificate-pass' : 'certificate-below-pass'}>
       <div className="card-soft rounded-2xl p-4 sm:p-5 mb-4 flex items-start gap-3">
-        <span className={`p-2 rounded-xl flex-shrink-0 ${passed ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-surface-alt text-text-secondary'}`}>{passed ? <CheckCircle2 className="w-5 h-5" /> : <Info className="w-5 h-5" />}</span>
+        <span className={`p-2 rounded-xl flex-shrink-0 ${passed ? 'bg-success-soft text-success' : 'bg-surface-alt text-text-secondary'}`}>{passed ? <CheckCircle2 className="w-5 h-5" /> : <Info className="w-5 h-5" />}</span>
         <div className="min-w-0">
-          <h2 className="font-heading font-bold text-lg text-text-primary">{passed ? 'Congratulations! 🎉' : 'Thank you for taking part!'}</h2>
+          <h2 className="font-heading font-bold text-lg text-text-primary">{passed ? 'Congratulations!' : 'Thank you for taking part!'}</h2>
           <p className="text-sm text-text-secondary mt-1">
             {passed ? 'You have successfully passed the LearnIQ All India Olympiad Test 2026.' : `Your score is below the ${result.passPercentage ?? PASS_MARK}% pass mark, but your effort counts. Both your certificates are ready below.`}
           </p>
           <dl className="grid grid-cols-3 gap-3 mt-3 text-xs">
-            <div className="p-3 rounded-xl bg-surface-alt border border-border-subtle"><dt className="text-text-muted">Percentage</dt><dd className="font-bold text-text-primary text-base">{result.percentage}%</dd></div>
-            <div className="p-3 rounded-xl bg-surface-alt border border-border-subtle"><dt className="text-text-muted">Grade</dt><dd className="font-bold text-text-primary text-base" data-testid="certificate-grade">{certificate?.grade ?? result.grade ?? '—'}</dd></div>
-            <div className="p-3 rounded-xl bg-surface-alt border border-border-subtle"><dt className="text-text-muted">Result</dt><dd className={`font-bold text-base ${passed ? 'text-[#16A34A]' : 'text-[#E1447A]'}`}>{passed ? 'PASS' : 'Below pass mark'}</dd></div>
+            <div className="min-w-0"><dt className="text-text-muted">Score</dt><dd className="font-semibold text-text-primary text-base">{result.percentage}%</dd></div>
+            <div className="min-w-0"><dt className="text-text-muted">Grade</dt><dd className="font-bold text-text-primary text-base" data-testid="certificate-grade">{certificate?.grade ?? result.grade ?? '—'}</dd></div>
+            <div className="min-w-0"><dt className="text-text-muted">Result</dt><dd className={`font-bold text-base ${passed ? 'text-success' : 'text-danger'}`}>{passed ? 'PASS' : 'Below pass mark'}</dd></div>
           </dl>
         </div>
       </div>

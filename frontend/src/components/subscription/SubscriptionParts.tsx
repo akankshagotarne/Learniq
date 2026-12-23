@@ -27,7 +27,7 @@ export const Sheet: React.FC<{ title: string; onClose: () => void; locked?: bool
 };
 
 export const Tick: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <li className="flex items-start gap-2 text-sm text-text-secondary"><Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" aria-hidden /><span>{children}</span></li>
+  <li className="flex items-start gap-2 text-sm text-text-secondary"><Check className="w-4 h-4 mt-0.5 shrink-0 text-success" aria-hidden /><span>{children}</span></li>
 );
 
 export const PriceLine: React.FC<{ plan: PlanInfo }> = ({ plan }) => (
@@ -35,7 +35,7 @@ export const PriceLine: React.FC<{ plan: PlanInfo }> = ({ plan }) => (
     <span className="text-text-muted line-through text-base">{rupees(plan.mrp)}</span>
     <span className="font-heading font-extrabold text-3xl text-text-primary">{rupees(plan.price)}</span>
     <span className="text-xs text-text-muted">/ {plan.validityDays} days</span>
-    <span className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold px-2 py-0.5">{plan.discountPercent}% OFF</span>
+    <span className="rounded-full bg-emerald-500/15 text-success dark:text-success text-xs font-bold px-2 py-0.5">{plan.discountPercent}% OFF</span>
   </div>
 );
 
@@ -49,7 +49,7 @@ export const ChooseStandardSheet: React.FC<{ initial: number | null; subs: Subsc
       <div className="grid grid-cols-5 gap-2 mt-4" role="radiogroup" aria-label="Standard">
         {NUMBERED_STANDARDS.map((n) => (
           <button key={n} type="button" role="radio" aria-checked={std === n} onClick={() => setStd(n)} data-testid={`sub-std-${n}`}
-            style={std === n ? { backgroundColor: '#6C63F2', color: '#fff', borderColor: '#6C63F2' } : undefined}
+            style={std === n ? { backgroundColor: 'rgb(var(--c-brand-fill))', color: '#fff', borderColor: 'rgb(var(--c-brand-fill))' } : undefined}
             className={`relative h-11 rounded-xl text-sm font-semibold border transition ${std === n ? 'shadow-md' : 'bg-surface-alt text-text-primary border-border-subtle hover:border-primary/50'}`}>
             {n}
             {activeSet.has(n) && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-surface" aria-label="active" />}
@@ -90,7 +90,7 @@ export const ReviewPaySheet: React.FC<{
         <div className="mt-3 rounded-2xl border border-border-subtle bg-surface-alt p-4 space-y-2 text-sm">
           <div className="flex justify-between"><span className="text-text-secondary">{plan.name}</span><span className="font-semibold text-text-primary">Std {standard}</span></div>
           <div className="flex justify-between"><span className="text-text-secondary">Plan Price</span><span>{rupees(plan.mrp)}</span></div>
-          <div className="flex justify-between"><span className="text-text-secondary">Discount ({plan.discountPercent}%)</span><span className="text-emerald-600">−{rupees(plan.discount)}</span></div>
+          <div className="flex justify-between"><span className="text-text-secondary">Discount ({plan.discountPercent}%)</span><span className="text-success">−{rupees(plan.discount)}</span></div>
           <div className="flex justify-between border-t border-border-subtle pt-2 font-bold text-text-primary"><span>Payable</span><span data-testid="sub-payable">{rupees(plan.price)}</span></div>
         </div>
         <p className="mt-2 text-xs text-text-muted">{renewing ? `Adds ${plan.validityDays} days after your current expiry.` : `Valid for ${plan.validityDays} days from today.`}</p>
@@ -137,7 +137,7 @@ export const MySubscriptionCard: React.FC<{
   const pct = expired ? 0 : Math.max(0, Math.min(100, Math.round((sub.daysRemaining / sub.totalDays) * 100)));
   const warn = sub.phase === 'expiring' || sub.phase === 'expires_today';
   return (
-    <div className={`rounded-2xl border p-4 ${expired ? 'border-border-subtle bg-surface-alt' : 'border-primary/30 bg-surface shadow-sm'}`} data-testid={`my-sub-${sub.standard}`}>
+    <div className={`rounded-2xl border p-4 ${expired ? 'border-border-subtle bg-surface-alt' : 'border-primary/30 bg-surface'}`} data-testid={`my-sub-${sub.standard}`}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0"><Crown className="w-5 h-5 text-primary shrink-0" aria-hidden /><h3 className="font-heading font-bold text-text-primary truncate">{plan.name} · Std {sub.standard}</h3></div>
         <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`} data-testid="sub-badge">{badge.text}</span>
@@ -150,12 +150,12 @@ export const MySubscriptionCard: React.FC<{
         <dt>Auto-renew</dt><dd className="text-right font-semibold text-text-primary">{sub.autoRenew ? (sub.renewalState === 'pending' ? 'ON · payment pending' : 'ON') : 'OFF'}</dd>
         {sub.nextChargeAt && <><dt>Next payment</dt><dd className="text-right font-semibold text-text-primary" data-testid="sub-next-charge">{istDate(sub.nextChargeAt)}</dd></>}
       </dl>
-      <p className={`text-xs mt-2 ${sub.renewalState === 'pending' || sub.renewalState === 'halted' ? 'text-red-600 font-semibold' : 'text-text-secondary'}`} data-testid="sub-autorenew-status">{renewalMessage(sub)}</p>
+      <p className={`text-xs mt-2 ${sub.renewalState === 'pending' || sub.renewalState === 'halted' ? 'text-danger font-semibold' : 'text-text-secondary'}`} data-testid="sub-autorenew-status">{renewalMessage(sub)}</p>
       {!expired && (
         <div className="mt-2">
-          <p className={`text-sm font-semibold ${warn ? 'text-orange-600' : 'text-text-primary'}`}>{daysLabel(sub.daysRemaining)}</p>
+          <p className={`text-sm font-semibold ${warn ? 'text-warning' : 'text-text-primary'}`}>{daysLabel(sub.daysRemaining)}</p>
           <div className="h-2 rounded-full bg-surface-alt mt-1.5 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={sub.totalDays} aria-valuenow={sub.daysRemaining}>
-            <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: warn ? '#f97316' : '#6C63F2' }} />
+            <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: warn ? 'rgb(var(--c-warning))' : 'rgb(var(--c-brand-fill))' }} />
           </div>
         </div>
       )}
@@ -167,7 +167,7 @@ export const MySubscriptionCard: React.FC<{
             <span className="text-sm font-semibold text-text-primary">Auto-renew</span>
             <input type="checkbox" role="switch" checked={sub.autoRenew} disabled={busy} data-testid={`sub-toggle-${sub.standard}`} onChange={(e) => onToggle(sub, e.target.checked)} className="w-5 h-5 accent-primary" />
           </label>
-          {sub.autoRenew && sub.nextChargeAt && <p className="text-[11px] text-text-muted mt-1">Your plan covers every day up to {istDate(sub.validTill)}. The next payment is collected separately on the date above, so access continues without a break.</p>}
+          {sub.autoRenew && sub.nextChargeAt && <p className="text-xs text-text-muted mt-1">Your plan covers every day up to {istDate(sub.validTill)}. The next payment is collected separately on the date above, so access continues without a break.</p>}
         </div>
       )}
 

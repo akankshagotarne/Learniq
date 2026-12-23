@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Download, Eye, FileText, Loader2, Receipt, Search, Wallet, X } from 'lucide-react';
+import { AlertCircle, Download, Eye, FileText, Loader2, Receipt, Search, Wallet, X, SlidersHorizontal } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Sidebar from '../../components/layout/Sidebar';
 import {
@@ -13,11 +13,11 @@ const inr = (n: number | null | undefined) => `₹${Number(n || 0).toLocaleStrin
 const when = (iso?: string | null) => (iso ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso)) + ' IST' : '—');
 const credit = (n: number) => `${n > 0 ? '+' : ''}${n} Credit${Math.abs(n) === 1 ? '' : 's'}`;
 const amountOf = (r: TxRow) => (r.kind === 'CREDIT' ? credit(r.creditChange || 0) : inr(r.amount));
-const amountClass = (r: TxRow) => (r.kind === 'CREDIT' ? ((r.creditChange || 0) > 0 ? 'text-emerald-600' : 'text-red-500') : 'text-text-primary');
+const amountClass = (r: TxRow) => (r.kind === 'CREDIT' ? ((r.creditChange || 0) > 0 ? 'text-success' : 'text-danger') : 'text-text-primary');
 
 const STATUS_STYLE: Record<string, string> = {
-  SUCCESS: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', PENDING: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  FAILED: 'bg-red-500/15 text-red-700 dark:text-red-300', REFUNDED: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  SUCCESS: 'bg-success-soft text-success dark:text-success', PENDING: 'bg-warning-soft text-warning dark:text-warning',
+  FAILED: 'bg-danger-soft text-danger dark:text-danger', REFUNDED: 'bg-brand-soft text-brand-primary dark:text-brand-primary',
 };
 const StatusPill: React.FC<{ r: Pick<TxRow, 'status' | 'statusLabel'> }> = ({ r }) => (
   <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[r.status] || ''}`}>{r.statusLabel}</span>
@@ -36,17 +36,17 @@ const COMPONENT_OPTIONS: Record<string, [string, string][]> = {
 const METHOD_OPTIONS: [string, string][] = [['upi', 'UPI'], ['card', 'Card'], ['netbanking', 'Net Banking'], ['wallet', 'Wallet'], ['other', 'Other / Razorpay']];
 
 const Card: React.FC<{ label: string; value: React.ReactNode; hint?: string; testid: string }> = ({ label, value, hint, testid }) => (
-  <div className="card-soft p-4 min-w-0">
-    <p className="text-[11px] uppercase tracking-wide text-text-muted font-semibold">{label}</p>
-    <p data-testid={testid} className="mt-1 text-xl sm:text-2xl font-heading font-bold text-text-primary truncate">{value}</p>
+  <div className="min-w-0 px-3.5 py-3">
+    <p className="text-sm text-text-secondary leading-tight">{label}</p>
+    <p data-testid={testid} className="font-heading text-[1.25rem] leading-snug font-semibold text-text-primary truncate">{value}</p>
     {hint && <p className="text-xs text-text-secondary mt-0.5">{hint}</p>}
   </div>
 );
 
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <label className="block min-w-0"><span className="block text-[11px] font-semibold text-text-muted mb-1">{label}</span>{children}</label>
+  <label className="block min-w-0"><span className="block text-xs font-semibold text-text-muted mb-1">{label}</span>{children}</label>
 );
-const selectCls = 'w-full rounded-xl border border-border bg-surface text-text-primary text-sm px-3 py-2';
+const selectCls = 'input-field';
 
 const DetailRow: React.FC<{ k: string; v?: React.ReactNode }> = ({ k, v }) => (v === undefined || v === null || v === '' ? null : (
   <div className="flex flex-col sm:flex-row sm:gap-4 py-1.5 border-b border-border/50 last:border-0">
@@ -68,7 +68,7 @@ const DetailModal: React.FC<{ id: string; onClose: () => void; onReceipt: (r: Tx
           <h2 id="tx-title" className="font-heading font-bold text-lg text-text-primary">Transaction Details</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-surface-alt"><X className="w-5 h-5" /></button>
         </div>
-        {err ? <p role="alert" className="text-sm text-red-600 py-6 text-center">{err}</p> : !d ? <p className="py-8 text-center text-sm text-text-secondary"><Loader2 className="inline w-4 h-4 animate-spin mr-2" />Loading…</p> : (
+        {err ? <p role="alert" className="text-sm text-danger py-6 text-center">{err}</p> : !d ? <p className="py-8 text-center text-sm text-text-secondary"><Loader2 className="inline w-4 h-4 animate-spin mr-2" />Loading…</p> : (
           <>
             <div className="text-center mb-4">
               <StatusPill r={d} />
@@ -159,37 +159,38 @@ const StudentPaymentsPage: React.FC = () => {
   const eligible = items.filter((r) => r.receiptAvailable);
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const allOnPage = eligible.length > 0 && eligible.every((r) => selected.has(r.id));
-  const tabCls = (t: string) => `px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap ${q.tab === t ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-alt'}`;
+  const tabCls = (t: string) => `flex-shrink-0 min-h-[44px] px-3 text-sm font-semibold whitespace-nowrap border-b-[3px] focus-visible:outline-offset-[-3px] ${q.tab === t ? 'border-brand-primary text-brand-primary' : 'border-transparent text-text-secondary hover:text-text-primary'}`;
   const showSelect = q.tab === 'payments';
+  const [showFilters, setShowFilters] = useState(false);
   const filtered = !!(q.type || q.status || q.component || q.method || q.search || q.range);
 
   const actions = (r: TxRow) => (
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={() => setOpenId(r.id)} data-testid="tx-view" className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-alt"><Eye className="w-3.5 h-3.5" />View</button>
-      {r.receiptAvailable && <button type="button" disabled={busy === r.id} onClick={() => download(r)} data-testid="tx-receipt" className="inline-flex items-center gap-1 rounded-lg bg-primary/10 text-primary px-2.5 py-1.5 text-xs font-semibold hover:bg-primary/20 disabled:opacity-60"><Download className="w-3.5 h-3.5" />Receipt</button>}
-      {r.kind === 'CREDIT' && <button type="button" disabled={busy === r.id} onClick={() => download(r)} data-testid="tx-statement" className="inline-flex items-center gap-1 rounded-lg bg-primary/10 text-primary px-2.5 py-1.5 text-xs font-semibold hover:bg-primary/20 disabled:opacity-60"><FileText className="w-3.5 h-3.5" />Statement</button>}
+      <button type="button" onClick={() => setOpenId(r.id)} data-testid="tx-view" className="btn-secondary !min-h-[40px] !px-3"><Eye className="w-3.5 h-3.5" />View</button>
+      {r.receiptAvailable && <button type="button" disabled={busy === r.id} onClick={() => download(r)} data-testid="tx-receipt" className="btn-secondary !min-h-[40px] !px-3"><Download className="w-3.5 h-3.5" />Receipt</button>}
+      {r.kind === 'CREDIT' && <button type="button" disabled={busy === r.id} onClick={() => download(r)} data-testid="tx-statement" className="btn-secondary !min-h-[40px] !px-3"><FileText className="w-3.5 h-3.5" />Statement</button>}
     </div>
   );
 
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto" data-testid="payments-page">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-6xl mx-auto" data-testid="payments-page">
           <header className="mb-6">
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Payments &amp; Transactions</h1>
-            <p className="text-text-secondary text-sm mt-1">View your payments, track exam credits, and download your receipts.</p>
+            <h1 className="page-title">Payments &amp; Transactions</h1>
+            <p className="text-text-secondary text-sm mt-0.5">View your payments, track exam credits, and download your receipts.</p>
           </header>
 
           {data && (
             <>
-              <section aria-label="Payment summary" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-3">
+              <section aria-label="Payment summary" className="card-soft grid grid-cols-2 lg:grid-cols-4 mb-2.5">
                 <Card testid="sum-total" label="Total Payments" value={inr(data.summary.money.totalPaid)} hint="Verified money paid" />
                 <Card testid="sum-success" label="Successful Payments" value={data.summary.money.successfulCount} />
                 <Card testid="sum-pending" label="Pending Payments" value={data.summary.money.pendingCount} />
                 <Card testid="sum-failed" label="Failed Payments" value={data.summary.money.failedCount} />
               </section>
-              <section aria-label="Credit summary" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+              <section aria-label="Credit summary" className="card-soft grid grid-cols-2 lg:grid-cols-4 mb-4">
                 <Card testid="cr-earned" label="Credits Earned" value={data.summary.credits.earned} hint="From referrals" />
                 <Card testid="cr-admin" label="Granted by Admin" value={data.summary.credits.grantedByAdmin} />
                 <Card testid="cr-used" label="Credits Used" value={data.summary.credits.used} />
@@ -198,20 +199,21 @@ const StudentPaymentsPage: React.FC = () => {
             </>
           )}
 
-          <div role="tablist" aria-label="Transaction views" className="flex gap-1 overflow-x-auto mb-4 p-1 rounded-2xl bg-surface border border-border w-full sm:w-fit">
+          <div role="tablist" aria-label="Transaction views" className="scroll-row border-b border-border-subtle mb-4">
             {([['all', 'All Transactions'], ['payments', 'Payments'], ['credits', 'Credit Usage']] as const).map(([t, l]) => (
               <button key={t} role="tab" aria-selected={q.tab === t} data-testid={`tab-${t}`} type="button" onClick={() => changeTab(t)} className={tabCls(t)}>{l}</button>
             ))}
           </div>
 
-          <section className="card-soft p-4 mb-4" aria-label="Filters">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div className="col-span-2 md:col-span-3 lg:col-span-2 relative">
-                <Field label="Search">
-                  <span className="relative block"><Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-                    <input type="search" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Transaction, order or payment ID" data-testid="tx-search" className={`${selectCls} pl-9`} /></span>
-                </Field>
+          <section className="mb-4" aria-label="Filters">
+            <div className="flex gap-2 items-end">
+              <div className="flex-1 min-w-0 lg:max-w-md relative">
+                <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <input type="search" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Transaction, order or payment ID" aria-label="Search" data-testid="tx-search" className={`${selectCls} !pl-9`} />
               </div>
+              <button type="button" className="btn-secondary lg:hidden" aria-expanded={showFilters} onClick={() => setShowFilters(v => !v)} data-testid="toggle-filters"><SlidersHorizontal className="w-4 h-4" aria-hidden /> Filters</button>
+            </div>
+            <div className={`${showFilters ? 'grid' : 'hidden'} lg:grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-3`}>
               <Field label="Transaction Type"><select value={q.type} onChange={(e) => patch({ type: e.target.value })} className={selectCls} data-testid="f-type"><option value="">All</option>{TYPE_OPTIONS[q.tab].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
               <Field label="Status"><select value={q.status} onChange={(e) => patch({ status: e.target.value })} className={selectCls} data-testid="f-status"><option value="">All</option><option value="SUCCESS">Successful</option><option value="PENDING">Pending</option><option value="FAILED">Failed</option><option value="REFUNDED">Refunded</option></select></Field>
               <Field label="Component"><select value={q.component} onChange={(e) => patch({ component: e.target.value })} className={selectCls} data-testid="f-component"><option value="">All</option>{COMPONENT_OPTIONS[q.tab].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
@@ -222,7 +224,7 @@ const StudentPaymentsPage: React.FC = () => {
                 <Field label="To"><input type="date" value={q.to} min={q.from || undefined} onChange={(e) => patch({ to: e.target.value })} className={selectCls} data-testid="f-to" /></Field>
               </>)}
             </div>
-            {filtered && <button type="button" onClick={resetFilters} className="mt-3 text-xs font-semibold text-primary" data-testid="f-reset">Clear filters</button>}
+            {filtered && <button type="button" onClick={resetFilters} className="link-btn mt-1" data-testid="f-reset">Clear filters</button>}
           </section>
 
           {showSelect && (
@@ -235,7 +237,7 @@ const StudentPaymentsPage: React.FC = () => {
 
           {error ? (
             <div role="alert" data-testid="tx-error" className="card-soft p-8 text-center">
-              <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2" /><p className="text-sm text-text-primary mb-3">{error}</p>
+              <AlertCircle className="w-10 h-10 text-danger mx-auto mb-2" /><p className="text-sm text-text-primary mb-3">{error}</p>
               <button type="button" onClick={load} data-testid="tx-retry" className="btn-primary px-4 py-2 rounded-xl text-sm">Retry</button>
             </div>
           ) : loading && !data ? (
@@ -244,13 +246,13 @@ const StudentPaymentsPage: React.FC = () => {
             <div data-testid="tx-empty" className="card-soft p-10 text-center">
               <Wallet className="w-12 h-12 text-text-muted mx-auto mb-3" />
               <p className="text-text-primary font-medium">{filtered ? 'No transactions match your filters.' : 'No transactions yet.'}</p>
-              <p className="text-text-secondary text-sm mt-1">{filtered ? 'Try changing or clearing the filters.' : 'Your exam, interview, and payment transactions will appear here.'}</p>
+              <p className="text-text-secondary text-sm mt-0.5">{filtered ? 'Try changing or clearing the filters.' : 'Your exam, interview, and payment transactions will appear here.'}</p>
             </div>
           ) : (
             <div className={loading ? 'opacity-60 transition-opacity' : ''} aria-busy={loading}>
               <div className="hidden md:block card-soft overflow-x-auto">
                 <table className="w-full text-sm" data-testid="tx-table">
-                  <thead><tr className="text-left text-xs uppercase tracking-wide text-text-muted border-b border-border">
+                  <thead><tr className="text-left text-xs text-text-muted border-b border-border">
                     {showSelect && <th scope="col" className="p-3 w-10"><input type="checkbox" aria-label="Select all receipts on this page" checked={allOnPage} disabled={!eligible.length} onChange={() => setSelected((s) => { const n = new Set(s); eligible.forEach((r) => (allOnPage ? n.delete(r.id) : n.add(r.id))); return n; })} /></th>}
                     <th scope="col" className="p-3">Date &amp; Time</th><th scope="col" className="p-3">Description</th><th scope="col" className="p-3">Component</th>
                     <th scope="col" className="p-3">{q.tab === 'credits' ? 'Credit Change' : 'Amount / Credits'}</th><th scope="col" className="p-3">Method</th>
@@ -279,7 +281,7 @@ const StudentPaymentsPage: React.FC = () => {
                       {r.detail && <p className="text-xs text-text-muted">{r.detail}</p>}
                       <p className={`mt-1 text-lg font-bold ${amountClass(r)}`}>{amountOf(r)}</p>
                       <p className="text-xs text-text-secondary">{when(r.date)} · {r.methodLabel}</p>
-                      <p className="text-[11px] font-mono text-text-muted break-all mt-1">{r.transactionId}</p>
+                      <p className="text-xs font-mono text-text-muted break-all mt-1">{r.transactionId}</p>
                       <div className="mt-3">{actions(r)}</div>
                     </div>
                   </div>
