@@ -16,6 +16,13 @@ const PLAN = Object.freeze({
   ]),
 });
 
+/**
+ * Is the plan on SALE? Closed since 23 Dec 2026 (LearnIQ stopped selling the Rs 99 plan): no new purchase, no manual renewal and no new
+ * auto-renew mandate. Plans already bought keep working until they end, an auto-renew that is already on keeps working and can still be
+ * turned off, and payments started before the switch are still verified. SUBSCRIPTION_SALES_OPEN=true reopens sales.
+ */
+const salesOpen = (env = process.env) => String(env.SUBSCRIPTION_SALES_OPEN || '').trim().toLowerCase() === 'true';
+
 const discountPaise = () => PLAN.mrpPaise - PLAN.amountPaise;
 const discountPercent = () => Math.floor((discountPaise() / PLAN.mrpPaise) * 100); // 17 (17.5 is shown as the advertised 17% OFF)
 
@@ -25,6 +32,7 @@ const publicPlan = () => ({
   mrpPaise: PLAN.mrpPaise, pricePaise: PLAN.amountPaise, discountPaise: discountPaise(), discountPercent: discountPercent(),
   mrp: PLAN.mrpPaise / 100, price: PLAN.amountPaise / 100, discount: discountPaise() / 100,
   features: [...PLAN.features],
+  salesOpen: salesOpen(),
 });
 
-module.exports = { PLAN, discountPaise, discountPercent, publicPlan };
+module.exports = { PLAN, discountPaise, discountPercent, publicPlan, salesOpen };

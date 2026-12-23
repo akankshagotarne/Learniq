@@ -161,7 +161,7 @@ export const MySubscriptionCard: React.FC<{
       )}
       {!expired && <ul className="mt-3 space-y-1">{plan.features.map((f) => <Tick key={f}>{f}</Tick>)}</ul>}
 
-      {sub.canToggleAutoRenew && autopayAvailable && (
+      {sub.canToggleAutoRenew && (autopayAvailable || sub.autoRenew) && (
         <div className="mt-3 rounded-xl bg-surface-alt p-3">
           <label className="flex items-center justify-between gap-3 cursor-pointer">
             <span className="text-sm font-semibold text-text-primary">Auto-renew</span>
@@ -174,10 +174,10 @@ export const MySubscriptionCard: React.FC<{
       <div className="flex flex-wrap gap-2 mt-3">
         {sub.latestPayment && <button type="button" onClick={() => onDetails(sub)} className="px-3 py-2 rounded-xl text-sm font-semibold border border-border-subtle text-text-primary hover:bg-surface-alt">View Payment Details</button>}
         {expired
-          ? <button type="button" onClick={() => onRenew(sub.standard)} className="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Buy again</button>
+          ? (plan.salesOpen !== false && <button type="button" onClick={() => onRenew(sub.standard)} className="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Buy again</button>)
           : sub.autoRenew
             ? <span className="px-3 py-2 text-sm font-semibold text-primary" data-testid="sub-auto-renews-on">{sub.nextChargeAt ? `Auto-renews on ${istDate(sub.nextChargeAt, false)}` : 'Auto-renew is on'}</span>
-            : <button type="button" onClick={() => onRenew(sub.standard)} data-testid={`sub-renew-${sub.standard}`} className="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Renew Now</button>}
+            : sub.canRenew && plan.salesOpen !== false && <button type="button" onClick={() => onRenew(sub.standard)} data-testid={`sub-renew-${sub.standard}`} className="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Renew Now</button>}
       </div>
     </div>
   );

@@ -25,13 +25,17 @@ const SubscriptionPage: React.FC = () => {
   const [offBusy, setOffBusy] = useState(false);
 
   const current = isNumberedStandard(user?.currentStandard) ? (user!.currentStandard as number) : null;
-  const subs = data?.subscriptions || [];
   const plan = data?.plan;
+  // the Rs 99 plan is no longer sold: only plans already bought (and still running) are shown, with no Buy / Renew
+  const onSale = plan?.salesOpen !== false;
+  const subs = (data?.subscriptions || []).filter((s) => onSale || s.status === 'active');
+  useEffect(() => { document.title = 'Courses & Plans · LearnIQ'; }, []);
 
   const openBuy = useCallback((std?: number) => {
+    if (!onSale) return;
     if (std) setStep({ kind: 'review', standard: std, renewing: subs.some((s) => s.standard === std && s.status === 'active') });
     else setStep({ kind: 'choose' });
-  }, [subs]);
+  }, [subs, onSale]);
 
   const onToggle = async (sub: SubscriptionView, on: boolean) => {
     if (!on) { setOffFor(sub); return; }
@@ -56,7 +60,7 @@ const SubscriptionPage: React.FC = () => {
   const hasActive = subs.some((s) => s.status === 'active');
   const retry = (location.state as { retry?: number } | null)?.retry;
   useEffect(() => {
-    if (typeof retry === 'number' && data) { setStep({ kind: 'review', standard: retry, renewing: data.subscriptions.some((s) => s.standard === retry && s.status === 'active') }); window.history.replaceState({}, ''); }
+    if (typeof retry === 'number' && data && data.plan.salesOpen !== false) { setStep({ kind: 'review', standard: retry, renewing: data.subscriptions.some((s) => s.standard === retry && s.status === 'active') }); window.history.replaceState({}, ''); }
   }, [retry, data]);
 
   return (
@@ -65,12 +69,15 @@ const SubscriptionPage: React.FC = () => {
       <main className="app-main">
         <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-6" data-testid="subscription-page">
           <header>
-            <h1 className="page-title">Subscription</h1>
-            <p className="text-sm text-text-secondary mt-1">Unlimited exams and interviews for one standard, one simple price.</p>
+            <h1 className="page-title">Courses &amp; Plans</h1>
+            <p className="text-sm text-text-secondary mt-1">{onSale ? 'Unlimited exams and interviews for one standard, one simple price.' : 'Two-week live courses for Std 1 to 9, with a one-time payment.'}</p>
           </header>
 
+          {/* January 2027 2-Week Courses (one-time purchases): first when the monthly plan is no longer sold */}
+          {!onSale && <SpecialCourseMiniCards note="One-time payment · no auto-renew. 6 live lectures, 2 tests and 1 one-to-one interview, live at 7:30 PM IST." />}
+
           {status === 'loading' && !data && <div className="flex justify-center py-16" role="status" aria-label="Loading"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>}
-          {status === 'error' && !data && (
+          {status === 'error' && !data && onSale && (
             <div className="rounded-2xl border border-danger/40 bg-red-500/5 p-4 text-sm flex items-start gap-2" role="alert">
               <AlertCircle className="w-4 h-4 mt-0.5 text-danger" aria-hidden /><div><p className="text-text-primary">{error || 'Could not load your subscription.'}</p><button type="button" onClick={() => void refresh()} className="mt-1 font-semibold text-primary hover:underline">Try again</button></div>
             </div>
@@ -81,11 +88,12 @@ const SubscriptionPage: React.FC = () => {
               {subs.length > 0 && (
                 <section aria-label="My Subscription" className="space-y-3" data-testid="my-subscriptions">
                   <h2 className="font-heading font-bold text-text-primary">My Subscription</h2>
+                  {!onSale && <p className="text-sm text-text-secondary" data-testid="sub-no-longer-sold">The Monthly Subscription is no longer sold. Your plan stays active until the date below{subs.some((s) => s.autoRenew) ? '; you can still turn auto-renew off' : ''}.</p>}
                   {subs.map((s) => <MySubscriptionCard key={s.id} sub={s} plan={plan} autopayAvailable={data.autopayAvailable} busy={busy || offBusy} onRenew={(std) => openBuy(std)} onToggle={onToggle} onDetails={details} />)}
                 </section>
               )}
 
-              <section aria-label="Plans" className="grid gap-4 sm:grid-cols-2">
+              {onSale && <section aria-label="Plans" className="grid gap-4 sm:grid-cols-2">
                 <div className="relative rounded-2xl border-2 border-primary bg-surface p-5" data-testid="plan-monthly">
                   <span className="bg-brand-primary text-white absolute -top-3 left-4 inline-flex items-center whitespace-nowrap rounded-full text-xs font-bold px-3 py-1">Most Popular</span>
                   <h3 className="font-heading font-bold text-lg text-text-primary mt-1">{plan.name}</h3>
@@ -102,19 +110,19 @@ const SubscriptionPage: React.FC = () => {
                     <Tick>Practice and results as usual</Tick>
                   </ul>
                 </div>
-              </section>
+              </section>}
             </>
           )}
 
-          {/* January 2027 2-Week Courses: one-time purchases shown here too (they never change the Monthly Subscription) */}
-          <SpecialCourseMiniCards />
+          {/* January 2027 2-Week Courses: one-time purchases (below the plans while the monthly plan is still on sale) */}
+          {onSale && <SpecialCourseMiniCards />}
         </div>
       </main>
 
-      {data && plan && step.kind === 'choose' && (
+      {data && plan && onSale && step.kind === 'choose' && (
         <ChooseStandardSheet initial={current} subs={subs} onClose={() => setStep({ kind: 'none' })} onContinue={(std) => setStep({ kind: 'review', standard: std, renewing: subs.some((s) => s.standard === std && s.status === 'active') })} />
       )}
-      {data && plan && step.kind === 'review' && (
+      {data && plan && onSale && step.kind === 'review' && (
         <ReviewPaySheet plan={plan} standard={step.standard} renewing={step.renewing} autopayAvailable={data.autopayAvailable} busy={busy}
           onBack={() => setStep({ kind: 'choose' })} onClose={() => setStep({ kind: 'none' })}
           onPay={(auto) => { void start(step.standard, auto); }} />

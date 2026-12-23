@@ -2,6 +2,8 @@ import api from './api';
 
 export interface PlanInfo {
   code: string; name: string; mrp: number; price: number; discount: number; discountPercent: number; currency: string; validityDays: number; features: string[];
+  /** false = the plan is no longer sold (plans already bought keep working until they end) */
+  salesOpen?: boolean;
   [k: string]: unknown;
 }
 export type SubPhase = 'active' | 'expiring' | 'expires_today' | 'renewing' | 'expired';

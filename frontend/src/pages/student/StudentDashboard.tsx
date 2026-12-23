@@ -128,8 +128,8 @@ const StudentDashboard: React.FC = () => {
             <Fact to="/student/standard" testid="fact-standard" label="My standard" value={standardShortLabel(user?.currentStandard, 'Not set')} action="Change" />
             <Fact to="/student/refer" label="Exam credits" value={<span data-testid="header-exam-credits-count">{shown}</span>} action="Refer & Earn" testid="header-exam-credits"
               aria={balance === null ? (status === 'error' ? 'Exam credits: balance unavailable. Open Refer & Earn' : 'Exam credits: loading. Open Refer & Earn') : `Available exam credits: ${balance}. Open Refer & Earn`} />
-            <Fact to="/student/subscription" label="Subscription" value={plan ? `Std ${plan.standard} plan` : 'Free plan'}
-              action={plan ? `Till ${istDate(plan.validTill)}` : subData ? `${rupees(subData.plan.price)} plan` : 'See plan'} />
+            <Fact to="/student/subscription" label={plan ? 'Subscription' : 'Courses & Plans'} value={plan ? `Std ${plan.standard} plan` : (subData && subData.plan.salesOpen === false ? '2-Week Courses' : 'Free plan')}
+              action={plan ? `Till ${istDate(plan.validTill)}` : subData ? (subData.plan.salesOpen === false ? 'See courses' : `${rupees(subData.plan.price)} plan`) : 'See plan'} />
           </div>
           {plan && <p className="text-sm text-text-secondary mt-1.5" data-testid="dashboard-plan-note">Unlimited eligible exams and interviews for Std {plan.standard}. Auto-renew is {plan.autoRenew ? 'on' : 'off'}. Credits are not used.</p>}
 

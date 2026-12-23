@@ -701,13 +701,16 @@ test('T1: a purchase appears as "Special Course Purchase" with a receipt; failed
   assert.equal((await call('GET', `/api/student-transactions/${ok.id}`, { token: other.token })).status, 404);
 });
 
-test('T2: the Monthly Subscription is unchanged (₹99 plan, its own order route)', async () => {
+test('T2: the Monthly Subscription is separate (₹99 config, its own route) and no longer on sale', async () => {
   const { PLAN } = require('../config/subscriptionPlan');
   assert.equal(PLAN.amountPaise, 9900);
   const stu = await mkUser(10);
   const r = await call('POST', '/api/subscriptions/order', { token: stu.token, body: { standard: 10 } });
-  assert.equal(r.status, 200, r.text); assert.equal(r.body.amount, 9900);
+  assert.equal(r.status, 410, r.text); assert.equal(r.body.code, 'SUBSCRIPTION_CLOSED');
   assert.equal(fake.SpecialCoursePayment.docs.filter((p) => String(p.student) === stu.id).length, 0);
+  // special courses are unaffected
+  const k = await mkUser(5);
+  assert.equal((await order(k, { courseId: SPACE })).status, 200);
 });
 
 // ── reminders ───────────────────────────────────────────────────────────────────────────────────────────

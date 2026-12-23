@@ -14,6 +14,7 @@ const express = require('express');
 Object.assign(process.env, {
   JWT_SECRET: 'test-jwt-secret-value-for-refer-and-earn-0123456789', NODE_ENV: 'test', CLIENT_URL: 'https://learniq.example.com',
   RAZORPAY_KEY_ID: 'rzp_test_abc123', RAZORPAY_KEY_SECRET: 'test_key_secret', RAZORPAY_WEBHOOK_SECRET: 'test_webhook_secret', RAZORPAY_MONTHLY_PLAN_ID: 'plan_test_30d',
+  SUBSCRIPTION_SALES_OPEN: 'true', // these tests exercise the plan while it is on sale; the "sales closed" behaviour is tested at the end (C1-C4)
 });
 
 const SRC = path.join(__dirname, '..');
@@ -811,4 +812,69 @@ test('N2: a student cannot verify another student\'s order, change their auto-re
   assert.equal((await call('GET', `/api/subscriptions/${paid._id}/invoice`, { token: b.token })).status, 404);
   assert.equal((await call('GET', `/api/subscriptions/${paid._id}/invoice`)).status, 401, 'unauthenticated');
   assert.equal((await call('GET', `/api/subscriptions/${paid._id}/invoice`, { token: a.token })).status, 200);
+});
+
+// ── sales closed (23 Dec 2026: LearnIQ stopped selling the Rs 99 plan) ─────────────────────────────────────
+const closedSales = async (fn) => { process.env.SUBSCRIPTION_SALES_OPEN = 'false'; try { await fn(); } finally { process.env.SUBSCRIPTION_SALES_OPEN = 'true'; } };
+
+test('C1: with sales closed nobody can buy the plan (one-time or auto-renew) and /plans + /me say so', async () => {
+  const stu = await mkUser(7);
+  await closedSales(async () => {
+    for (const body of [{ standard: 7 }, { standard: 7, autoRenew: true }]) {
+      const r = await order(stu, body);
+      assert.equal(r.status, 410, r.text); assert.equal(r.body.code, 'SUBSCRIPTION_CLOSED');
+    }
+    assert.equal(rowsOf(stu).length, 0, 'no payment row, no Razorpay order');
+    const plans = await call('GET', '/api/subscriptions/plans', { token: stu.token });
+    assert.equal(plans.body.plan.salesOpen, false);
+    assert.equal((await me(stu)).plan.salesOpen, false);
+  });
+  assert.equal((await call('GET', '/api/subscriptions/plans', { token: stu.token })).body.plan.salesOpen, true);
+});
+
+test('C2: a plan bought before the switch keeps its access; no Renew, no new auto-renew; an order paid during the switch is still honoured', async () => {
+  const stu = await mkUser(6);
+  await buy(stu, 6);
+  const pending = await order(stu, { standard: 6 });                       // checkout opened while the plan was still on sale
+  await closedSales(async () => {
+    const mine = (await me(stu)).subscriptions.find((s) => s.standard === 6);
+    assert.equal(mine.status, 'active');
+    assert.equal(mine.canRenew, false);
+    assert.equal(mine.canToggleAutoRenew, false, 'auto-renew cannot be switched ON');
+    const on = await call('PATCH', `/api/subscriptions/${mine.id}/auto-renew`, { token: stu.token, body: { enabled: true } });
+    assert.equal(on.status, 410); assert.equal(on.body.code, 'SUBSCRIPTION_CLOSED');
+    const v = await verifyOrder(stu, pending.body.orderId);                 // the money was taken: it is still applied
+    assert.equal(v.status, 200, v.text);
+    assert.equal(chargesOf(stu).length, 2);
+  });
+});
+
+test('C3: with sales closed an auto-renew that is ON stays on and can still be turned OFF', async () => {
+  const stu = await mkUser(5);
+  const o = await order(stu, { standard: 5, autoRenew: true });
+  assert.equal(o.status, 200, o.text);
+  const pid = gatewayPayment({});
+  const v = await call('POST', '/api/subscriptions/verify', { token: stu.token, body: { razorpay_subscription_id: o.body.subscriptionId, razorpay_payment_id: pid, razorpay_signature: hmac('test_key_secret', `${pid}|${o.body.subscriptionId}`) } });
+  assert.equal(v.status, 200, v.text);
+  await closedSales(async () => {
+    const mine = (await me(stu)).subscriptions.find((s) => s.standard === 5);
+    assert.equal(mine.autoRenew, true);
+    assert.equal(mine.canToggleAutoRenew, true, 'it can still be turned off');
+    const off = await call('PATCH', `/api/subscriptions/${mine.id}/auto-renew`, { token: stu.token, body: { enabled: false } });
+    assert.equal(off.status, 200, off.text);
+    assert.equal(off.body.subscription.autoRenew, false);
+  });
+});
+
+test('C4: with sales closed the expiry reminders no longer say "Renew"', async () => {
+  const stu = await mkUser(4);
+  await buy(stu, 4);
+  await closedSales(async () => {
+    setEnds(stu, 4, new Date(Date.now() + 2.5 * 86400e3));
+    await me(stu);
+    const msgs = fake.Notification.docs.filter((n) => String(n.recipient) === stu.id).map((n) => n.message);
+    const expiring = msgs.find((m) => /expires in/.test(m));
+    assert.ok(expiring, msgs.join(' | '));
+    assert.ok(!/Renew/i.test(expiring), expiring);
+  });
 });

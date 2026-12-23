@@ -9,7 +9,7 @@ import { OfferBadge, PriceBlock } from './SpecialCourseParts';
  * They are ONE-TIME purchases, separate from the Monthly Subscription: "Enrol now" opens the course's own Review & Pay
  * on the 2-Week Courses page. Prices, eligibility and deadlines come from the server. Absent while loading or on error.
  */
-const SpecialCourseMiniCards: React.FC<{ title?: string }> = ({ title = '2-Week Courses · January 2027' }) => {
+const SpecialCourseMiniCards: React.FC<{ title?: string; note?: string }> = ({ title = '2-Week Courses · January 2027', note = 'One-time payment for Std 1 to 9 — not part of the Monthly Subscription. 6 live lectures, 2 tests and 1 one-to-one interview.' }) => {
   const [courses, setCourses] = useState<SpecialCourse[] | null>(null);
   const navigate = useNavigate();
   useEffect(() => { let on = true; specialCoursesApi.list().then((r) => { if (on) setCourses(r.courses); }).catch(() => {}); return () => { on = false; }; }, []);
@@ -19,7 +19,7 @@ const SpecialCourseMiniCards: React.FC<{ title?: string }> = ({ title = '2-Week 
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="font-heading font-bold text-text-primary">{title}</h2>
-          <p className="text-sm text-text-secondary">One-time payment for Std 1 to 9 — not part of the Monthly Subscription. 6 live lectures, 2 tests and 1 one-to-one interview.</p>
+          <p className="text-sm text-text-secondary">{note}</p>
         </div>
         <Link to="/student/special-courses" className="text-sm font-semibold text-brand-primary hover:underline min-h-[44px] inline-flex items-center">View timetable & details</Link>
       </div>

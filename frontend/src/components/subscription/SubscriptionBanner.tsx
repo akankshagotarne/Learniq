@@ -21,6 +21,8 @@ const SubscriptionBanner: React.FC<{ standard?: number | null; /** only problems
       </Link>
     );
   }
+  // the plan is no longer sold: no "Renew now" nudge and no promo (an auto-renew problem above is still shown)
+  if (data.plan.salesOpen === false) return null;
   const expiring = data.subscriptions.find((s) => s.status === 'active' && (s.phase === 'expiring' || s.phase === 'expires_today') && !s.autoRenew);
   if (expiring) {
     return (

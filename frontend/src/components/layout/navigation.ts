@@ -42,7 +42,7 @@ const student: NavGroup[] = [
     { label: 'Downloads', href: '/student/downloads', icon: Download },
   ] },
   { title: 'Plan and payments', items: [
-    { label: 'Subscription', href: '/student/subscription', icon: Crown },
+    { label: 'Courses & Plans', href: '/student/subscription', icon: Crown },
     { label: 'Payments', href: '/student/payments', icon: Receipt },
     { label: 'Credits, Refer & Earn', href: '/student/refer', icon: Gift },
   ] },

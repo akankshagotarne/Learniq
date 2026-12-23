@@ -1,5 +1,11 @@
 # Monthly Subscription — behaviour, dates and Razorpay setup
 
+> **No longer sold (since 23 Dec 2026).** New purchases, manual renewals and new auto-renew mandates are refused on the server
+> (`410 SUBSCRIPTION_CLOSED`) and the plan cards are gone from the student page, now called **Courses & Plans** (it shows the
+> 2-Week Courses). Plans already bought keep full access until they end; an auto-renew that is already on keeps working and can still
+> be turned off; a payment started before the switch is still verified and applied. Renewal reminders no longer say "Renew".
+> To sell the plan again, set `SUBSCRIPTION_SALES_OPEN=true` on the backend (Render) — no code change is needed.
+
 ## Product rules
 - Plan: ₹99 (MRP ₹120, 17% off), 30 days, **one standard** (Std 1–10). Unlimited exams and interviews of that standard, no credits deducted.
 - Other standards follow the normal rules. A plan never moves when the student changes standard.

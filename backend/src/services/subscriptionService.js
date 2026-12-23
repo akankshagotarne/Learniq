@@ -17,12 +17,13 @@ const { Counter } = require('../models/Certificate');
 const User = require('../models/User');
 const { Notification } = require('../models/index');
 const razorpayClient = require('./razorpayClient');
-const { PLAN, discountPaise, publicPlan } = require('../config/subscriptionPlan');
+const { PLAN, discountPaise, publicPlan, salesOpen } = require('../config/subscriptionPlan');
 const dates = require('./subscriptionDates');
 
 class SubscriptionError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
 }
+const CLOSED = () => new SubscriptionError(410, 'SUBSCRIPTION_CLOSED', 'The Monthly Subscription is no longer available. Plans already bought stay active until they end.');
 
 const isDup = (e) => e && (e.code === 11000 || e.code === 11001);
 const idStr = (v) => String(v && v._id ? v._id : v);
@@ -70,7 +71,8 @@ const subView = (sub, now = new Date(), latestPaid = null) => {
     autoRenew, autoRenewStatus: sub.autoRenewStatus || null, cancelAtCycleEnd: sub.cancelAtCycleEnd === true, renewalState: renewalStateOf(sub, active),
     nextChargeAt: nextCharge, nextChargeOn: nextCharge ? dates.formatIst(nextCharge) : null, nextChargeAmount: PLAN.amountPaise / 100,
     // the manual Renew button is hidden while auto-renew is on (prevents a double payment)
-    canRenew: !autoRenew, canToggleAutoRenew: active,
+    // sales closed: no manual renewal and no NEW auto-renew; an auto-renew that is on can still be turned off
+    canRenew: salesOpen() && !autoRenew, canToggleAutoRenew: active && (salesOpen() || autoRenew),
     latestPayment: latestPaid ? { id: `sub_${idStr(latestPaid)}`, paymentId: latestPaid.razorpayPaymentId || null, paidAt: latestPaid.paidAt || null } : null,
   };
 };
@@ -85,7 +87,7 @@ const maybeRemind = async (sub, now) => {
     // the paid period is over: tell the student once (not while an authorised renewal is still being collected)
     if (sub.endsAt && !dates.hasAccessNow(sub, now) && !(sub.expiryNotifiedFor && new Date(sub.expiryNotifiedFor).getTime() === new Date(sub.endsAt).getTime())) {
       const won = await Subscription.findOneAndUpdate({ _id: sub._id, expiryNotifiedFor: { $ne: sub.endsAt } }, { $set: { expiryNotifiedFor: sub.endsAt } }, { new: true });
-      if (won) await notify(sub.student, 'Subscription expired', `Your Std ${sub.standard} plan ended on ${dates.validTill(sub.endsAt)}. Renew to keep unlimited exams and interviews.`, 'warning');
+      if (won) await notify(sub.student, 'Subscription expired', salesOpen() ? `Your Std ${sub.standard} plan ended on ${dates.validTill(sub.endsAt)}. Renew to keep unlimited exams and interviews.` : `Your Std ${sub.standard} plan ended on ${dates.validTill(sub.endsAt)}.`, 'warning');
     }
     return;
   }
@@ -96,7 +98,7 @@ const maybeRemind = async (sub, now) => {
       const on = sub.autoRenew === true;
       const when = dates.formatIst(on ? (sub.nextChargeAt || sub.endsAt) : sub.endsAt);
       await notify(sub.student, on ? 'Plan will auto-renew' : 'Plan expiring soon',
-        on ? `${rupees(PLAN.amountPaise)} will auto-renew your Std ${sub.standard} plan on ${when}.` : `Your Std ${sub.standard} plan expires in ${left} day${left === 1 ? '' : 's'} — Renew now.`, 'warning');
+        on ? `${rupees(PLAN.amountPaise)} will auto-renew your Std ${sub.standard} plan on ${when}.` : `Your Std ${sub.standard} plan expires in ${left} day${left === 1 ? '' : 's'}${salesOpen() ? ' — Renew now.' : ` (valid till ${dates.validTill(sub.endsAt)}).`}`, 'warning');
     }
   }
   // pre-debit notice (RBI recurring-payment rules): Razorpay notifies too (customer_notify), this is the in-app copy 24 h before the charge
@@ -215,6 +217,7 @@ const gatewayFail = (what, err) => {
 
 /** POST /order  { standard, autoRenew } */
 const createOrder = async (user, { standard, autoRenew } = {}) => {
+  if (!salesOpen()) throw CLOSED();
   const std = validStandard(standard);
   if (std === null) throw new SubscriptionError(400, 'INVALID_STANDARD', 'Please choose a standard from 1 to 10.');
   if (autoRenew !== undefined && typeof autoRenew !== 'boolean') throw new SubscriptionError(400, 'INVALID_REQUEST', 'autoRenew must be true or false.');
@@ -372,6 +375,7 @@ const setAutoRenew = async (user, id, enabled) => {
 
   if (!dates.isActive(sub.endsAt, now)) throw new SubscriptionError(409, 'PLAN_EXPIRED', 'This plan has expired. Please buy it again.');
   if (sub.autoRenew) return { changed: false, subscription: subView(sub, now) };
+  if (!salesOpen()) throw CLOSED(); // a NEW auto-renew mandate is a new sale
   const planId = process.env.RAZORPAY_MONTHLY_PLAN_ID;
   if (!planId) throw new SubscriptionError(503, 'AUTOPAY_NOT_CONFIGURED', 'Auto-renew is not available right now.');
   if (new Date(sub.endsAt).getTime() - now.getTime() < 10 * 60 * 1000) throw new SubscriptionError(409, 'TOO_LATE_FOR_AUTOPAY', 'Your plan ends in a few minutes. Please renew it once instead.');
