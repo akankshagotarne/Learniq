@@ -275,7 +275,35 @@ const payments = async (query) => {
   };
 };
 
+// ── Special Courses (Admin › Special Courses: enrolments / payments, same filters as the screen) ─────────
+const specialCourseSection = (view) => async (query) => {
+  const { rows, filters } = await require('../specialCourseService').adminRows({ ...query, view });
+  const cfg = require('../../config/specialCourses');
+  const word = { created: 'Pending', paid: 'Paid', failed: 'Failed', refund_due: 'Refund due', refunded: 'Refunded', active: 'Active', cancelled: 'Cancelled' };
+  const base = [
+    { label: 'Section', value: `Admin › Special Courses › ${view === 'payments' ? 'Payments' : 'Enrolments'}` },
+    { label: 'Course', value: filters.course ? cfg.courseById(filters.course).shortTitle : 'All' },
+    { label: 'Standard', value: filters.standard ? standardLabel(filters.standard) : 'All' },
+    { label: 'Group', value: filters.group ? `Group ${filters.group}` : 'All' },
+    { label: 'Status', value: filters.status ? word[filters.status] || filters.status : 'All' },
+    { label: 'Search', value: filters.search || '' },
+  ];
+  const common = [col('name', 'Student', 20), col('email', 'Email', 26), col('phone', 'Phone', 14), col('course', 'Course', 18), col('standard', 'Standard', 10), col('group', 'Group', 7), col('amount', 'Amount (₹)', 10, 'number', { align: 'right' })];
+  return view === 'payments'
+    ? {
+      title: 'LearnIQ — Special Course Payments', sheetName: 'Payments', fileBase: 'learniq-special-course-payments', filters: base,
+      columns: [...common, col('status', 'Status', 11), col('paymentId', 'Razorpay payment ID', 22), col('receipt', 'Receipt', 18), col('date', 'Date', 17, 'datetime')],
+      rows: rows.slice(0, MAX_ROWS + 1).map((r) => ({ name: r.name, email: r.email, phone: r.phone, course: r.courseTitle, standard: standardLabel(r.standard), group: r.group, amount: r.amount, status: word[r.status] || r.status, paymentId: r.razorpayPaymentId || '', receipt: r.receiptNumber || '', date: r.date })),
+    }
+    : {
+      title: 'LearnIQ — Special Course Enrolments', sheetName: 'Enrolments', fileBase: 'learniq-special-course-enrolments', filters: base,
+      columns: [...common, col('status', 'Status', 10), col('paymentId', 'Razorpay payment ID', 22), col('link', 'Group link shown', 12), col('date', 'Enrolled on', 17, 'datetime')],
+      rows: rows.slice(0, MAX_ROWS + 1).map((r) => ({ name: r.name, email: r.email, phone: r.phone, course: r.courseTitle, standard: standardLabel(r.standard), group: r.group, amount: r.amount, status: word[r.status] || r.status, paymentId: r.razorpayPaymentId || '', link: r.groupLinkOpenedAt ? 'Yes' : 'No', date: r.date })),
+    };
+};
+
 const SECTIONS = {
+  'special-course-enrollments': specialCourseSection('enrollments'), 'special-course-payments': specialCourseSection('payments'),
   students, payments, 'olympiad-students': olympiadStudents, 'olympiad-results': olympiadResults, 'olympiad-rankings': olympiadRankings, 'olympiad-payments': olympiadPayments,
   interviews, referrals, 'referral-students': referralStudents, 'engineering-requests': engineeringRequests, 'engineering-results': engineeringResults, certificates,
 };

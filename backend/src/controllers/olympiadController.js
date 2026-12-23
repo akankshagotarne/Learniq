@@ -883,6 +883,13 @@ const razorpayWebhook = handler(async (req, res) => {
     console.error('[subscription] webhook processing failed:', err && err.message);
     return res.status(500).json({ success: false, message: 'Temporary error.' }); // Razorpay retries; processing is idempotent
   }
+  // January 2027 Special Courses (one-time orders): idempotent, judged by when the payment was made (late-payment rule)
+  try {
+    if (await require('../services/specialCourseService').handleWebhook(event, req.body && req.body.payload)) return res.json({ success: true });
+  } catch (err) {
+    console.error('[special-courses] webhook processing failed:', err && err.message);
+    return res.status(500).json({ success: false, message: 'Temporary error.' }); // Razorpay retries; processing is idempotent
+  }
   const entity = req.body && req.body.payload && req.body.payload.payment && req.body.payload.payment.entity;
   if (!entity || !entity.order_id) return res.json({ success: true, ignored: true });
 

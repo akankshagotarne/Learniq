@@ -53,6 +53,10 @@ const StudentCertificatesPage = lazy(() => import('./pages/student/StudentCertif
 const ReferAndEarnPage = lazy(() => import('./pages/student/ReferAndEarnPage'));
 const SubscriptionPage = lazy(() => import('./pages/student/SubscriptionPage'));
 const SubscriptionSuccessPage = lazy(() => import('./pages/student/SubscriptionResultPage').then(m => ({ default: m.SubscriptionSuccessPage })));
+const SpecialCoursesPage = lazy(() => import('./pages/student/SpecialCoursesPage'));
+const SpecialCourseOrderPage = lazy(() => import('./pages/student/SpecialCourseOrderPage'));
+const SpecialCourseEnrollmentPage = lazy(() => import('./pages/student/SpecialCourseEnrollmentPage'));
+const AdminSpecialCourses = lazy(() => import('./pages/admin/AdminSpecialCourses'));
 const SubscriptionFailedPage = lazy(() => import('./pages/student/SubscriptionResultPage').then(m => ({ default: m.SubscriptionFailedPage })));
 
 // Teacher pages
@@ -149,6 +153,8 @@ const AppRoutes: React.FC = () => (
       <Route path="/courses" element={COURSES_ENABLED ? <CoursesPage /> : <Navigate to="/" replace />} />
       <Route path="/courses/:id" element={COURSES_ENABLED ? <CourseDetailPage /> : <Navigate to="/" replace />} />
       <Route path="/live-sessions" element={<LiveSessionsListPage />} />
+      {/* January 2027 2-Week Courses: public listing (no WhatsApp links); a signed-in student gets the full page */}
+      <Route path="/special-courses" element={<SpecialCoursesPage />} />
       {LiveStageHarness && <Route path="/__e2e/live-stage" element={<LiveStageHarness />} />}
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
@@ -316,6 +322,21 @@ const AppRoutes: React.FC = () => (
           <SubscriptionFailedPage />
         </ProtectedRoute>
       } />
+      <Route path="/student/special-courses" element={
+        <ProtectedRoute roles={['student']}>
+          <SpecialCoursesPage />
+        </ProtectedRoute>
+      } />
+      <Route path="/student/special-courses/order/:orderId" element={
+        <ProtectedRoute roles={['student']}>
+          <SpecialCourseOrderPage />
+        </ProtectedRoute>
+      } />
+      <Route path="/student/special-courses/enrollments/:id" element={
+        <ProtectedRoute roles={['student']}>
+          <SpecialCourseEnrollmentPage />
+        </ProtectedRoute>
+      } />
       <Route path="/student/quizzes" element={<Navigate to="/student/exams" replace />} />
 
       {/* Help & Support (student + teacher) */}
@@ -468,6 +489,11 @@ const AppRoutes: React.FC = () => (
       <Route path="/admin/payments" element={
         <ProtectedRoute roles={['admin']}>
           <AdminPayments />
+        </ProtectedRoute>
+      } />
+      <Route path="/admin/special-courses" element={
+        <ProtectedRoute roles={['admin']}>
+          <AdminSpecialCourses />
         </ProtectedRoute>
       } />
       <Route path="/admin/olympiad" element={

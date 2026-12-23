@@ -4,6 +4,7 @@ const { Counter } = require('../models/Certificate');
 const User = require('../models/User');
 const { CreditTransaction } = require('../models/Referral');
 const { SubscriptionPayment } = require('../models/Subscription');
+const { SpecialCoursePayment } = require('../models/SpecialCourse');
 const credits = require('./credits');
 const { KNOWN, methodLabel, methodShort, captureMethod } = require('./paymentMethod');
 
@@ -84,6 +85,27 @@ const subscriptionRow = (p) => {
   };
 };
 
+// January 2027 Special Courses (models/SpecialCourse.js SpecialCoursePayment): one-time course purchases, money in paise.
+// refund_due = money received after registration closed / for a course already owned: shown as a pending refund, never as a purchase.
+const SPC_STATUS = { paid: 'SUCCESS', failed: 'FAILED', refund_due: 'PENDING', refunded: 'REFUNDED' };
+const SPC_VISIBLE = ['paid', 'failed', 'refund_due', 'refunded'];
+const spcTitle = (id) => { const c = require('../config/specialCourses').courseById(id); return c ? c.title : 'Special Course'; };
+const spcEnrolment = (p) => (p.status === 'paid' ? 'Enrolled' : p.status === 'failed' ? 'Not enrolled' : p.refundReason === 'ALREADY_ENROLLED' ? 'Already enrolled — extra payment refunded' : 'Not enrolled — registration had closed');
+const specialRow = (p) => {
+  const status = SPC_STATUS[p.status] || 'PENDING';
+  const when = p.paidAt || p.createdAt;
+  return {
+    id: `spc_${p._id}`, kind: 'PAYMENT', type: 'SPECIAL_COURSE_PAYMENT', description: 'Special Course Purchase', detail: spcTitle(p.course),
+    component: 'SPECIAL_COURSE', componentLabel: 'Special Course',
+    amount: p.amountPaise / 100, currency: p.currency || 'INR', creditChange: null,
+    method: p.method || null, methodLabel: p.method ? methodShort(p.method) : 'Razorpay',
+    status, statusLabel: p.status === 'refund_due' ? 'Refund pending' : (STATUS_LABEL[status] || status),
+    date: when, transactionId: `TXN${ymd(when)}${tail(p._id)}`, receiptNumber: p.receiptNumber || null,
+    receiptAvailable: p.status === 'paid' && !!p.receiptNumber, enrollmentStatus: spcEnrolment(p), standard: p.standard,
+    _sort: new Date(when).getTime(), _src: { razorpayOrderId: p.razorpayOrderId, razorpayPaymentId: p.razorpayPaymentId },
+  };
+};
+
 const paymentRow = (p, titles) => {
   const component = paymentComponent(p);
   const title = titles.get(String(p.exam)) || 'LearnIQ Test';
@@ -117,17 +139,18 @@ const publicRow = ({ _sort, _src, ...r }) => r;
 
 // ── loading (always scoped to the signed-in student) ────────────────────────────────────────────────
 const loadAll = async (studentId) => {
-  const [payments, ledger, subs] = await Promise.all([
+  const [payments, ledger, subs, specials] = await Promise.all([
     OlympiadPayment.find({ student: studentId, ...PAYMENT_VISIBLE }).sort({ createdAt: -1 }).limit(HISTORY_CAP),
     CreditTransaction.find({ student: studentId }).sort({ createdAt: -1 }).limit(HISTORY_CAP),
     SubscriptionPayment.find({ student: studentId, kind: { $ne: 'AUTOPAY_SETUP' }, status: { $in: ['paid', 'failed'] } }).sort({ createdAt: -1 }).limit(HISTORY_CAP),
+    SpecialCoursePayment.find({ student: studentId, status: { $in: SPC_VISIBLE } }).sort({ createdAt: -1 }).limit(HISTORY_CAP),
   ]);
   const hidden = (p) => p.archivedAt && p.status !== 'SUCCESS'; // archived non-success records stay out of the student's view
   const visible = payments.filter((p) => !hidden(p));
   const examIds = [...new Set(visible.map((p) => String(p.exam)))];
   const exams = examIds.length ? await OlympiadExam.find({ _id: { $in: examIds } }) : [];
   const titles = new Map(exams.map((e) => [String(e._id), e.title]));
-  return { rows: [...visible.map((p) => paymentRow(p, titles)), ...subs.map(subscriptionRow), ...ledger.map(creditRow)], payments: visible, subs, ledger, titles, exams };
+  return { rows: [...visible.map((p) => paymentRow(p, titles)), ...subs.map(subscriptionRow), ...specials.map(specialRow), ...ledger.map(creditRow)], payments: visible, subs, specials, ledger, titles, exams };
 };
 
 // ── query parsing ────────────────────────────────────────────────────────────────────────────────
@@ -148,9 +171,9 @@ const monthRange = (offset, now = new Date()) => {
 const parseQuery = (q = {}, now = new Date()) => {
   const f = {
     tab: oneOf(q.tab, TABS, 'all'),
-    type: oneOf(q.type, ['EXAM_PAYMENT', 'INTERVIEW_PAYMENT', 'PACKAGE_PAYMENT', 'SUBSCRIPTION_PAYMENT', 'REFERRAL_CREDIT', 'EXAM_CREDIT_USED', 'INTERVIEW_CREDIT_USED', 'ADMIN_CREDIT_GRANT', 'CREDIT_ADJUSTMENT', 'CREDIT_REVERSAL'], ''),
+    type: oneOf(q.type, ['EXAM_PAYMENT', 'INTERVIEW_PAYMENT', 'PACKAGE_PAYMENT', 'SUBSCRIPTION_PAYMENT', 'SPECIAL_COURSE_PAYMENT', 'REFERRAL_CREDIT', 'EXAM_CREDIT_USED', 'INTERVIEW_CREDIT_USED', 'ADMIN_CREDIT_GRANT', 'CREDIT_ADJUSTMENT', 'CREDIT_REVERSAL'], ''),
     status: oneOf(q.status, ['SUCCESS', 'PENDING', 'FAILED', 'REFUNDED'], ''),
-    component: oneOf(q.component, ['EXAM', 'INTERVIEW', 'PACKAGE', 'SUBSCRIPTION', 'CREDIT', 'REFERRAL'], ''),
+    component: oneOf(q.component, ['EXAM', 'INTERVIEW', 'PACKAGE', 'SUBSCRIPTION', 'SPECIAL_COURSE', 'CREDIT', 'REFERRAL'], ''),
     method: oneOf(q.method, [...Object.keys(KNOWN), 'other'], ''),
     search: typeof q.search === 'string' ? q.search.trim().slice(0, 80).toLowerCase() : '',
     limit: PAGE_SIZES.includes(Number(q.limit)) ? Number(q.limit) : 10,
@@ -188,10 +211,10 @@ const matches = (r, f) => {
 };
 
 // ── summary (money and credits are kept apart) ──────────────────────────────────────────────────────
-const summarize = async (studentId, { payments: examPayments, subs = [], ledger }) => {
+const summarize = async (studentId, { payments: examPayments, subs = [], specials = [], ledger }) => {
   const sum = (list) => list.reduce((s, p) => s + (Number(p.amount) || 0), 0);
   // subscription payments are money too: normalise them to the same shape (rupees + the SUCCESS / FAILED vocabulary)
-  const payments = [...examPayments, ...subs.map((p) => ({ amount: p.amountPaise / 100, status: SUB_STATUS[p.status] || 'PENDING' }))];
+  const payments = [...examPayments, ...subs.map((p) => ({ amount: p.amountPaise / 100, status: SUB_STATUS[p.status] || 'PENDING' })), ...specials.map((p) => ({ amount: p.amountPaise / 100, status: SPC_STATUS[p.status] || 'PENDING' }))];
   const ok = payments.filter((p) => p.status === 'SUCCESS');
   const earned = ledger.filter((t) => t.type === 'REFERRAL_REWARD').reduce((s, t) => s + t.delta, 0);
   const granted = ledger.filter((t) => t.type === 'ADMIN_GRANT' || (t.type === 'ADMIN_ADJUSTMENT' && t.delta > 0)).reduce((s, t) => s + t.delta, 0);
@@ -223,7 +246,7 @@ const list = async (user, query) => {
 
 // ── detail ──────────────────────────────────────────────────────────────────────────────────────────
 const parseId = (raw) => {
-  const m = /^(pay|crd|sub)_([a-f0-9]{24})$/i.exec(typeof raw === 'string' ? raw : '');
+  const m = /^(pay|crd|sub|spc)_([a-f0-9]{24})$/i.exec(typeof raw === 'string' ? raw : '');
   if (!m) throw new TxError(400, 'That transaction id is not valid.', 'INVALID_TRANSACTION');
   return { kind: m[1].toLowerCase(), oid: m[2] };
 };
@@ -237,6 +260,11 @@ const loadPaymentFor = async (user, oid) => {
 };
 const loadSubscriptionFor = async (user, oid) => {
   const p = await SubscriptionPayment.findOne({ _id: oid, student: user._id, kind: { $ne: 'AUTOPAY_SETUP' }, status: { $in: ['paid', 'failed'] } });
+  if (!p) throw NOT_FOUND();
+  return p;
+};
+const loadSpecialFor = async (user, oid) => {
+  const p = await SpecialCoursePayment.findOne({ _id: oid, student: user._id, status: { $in: SPC_VISIBLE } });
   if (!p) throw NOT_FOUND();
   return p;
 };
@@ -278,6 +306,25 @@ const detail = async (user, rawId) => {
         razorpayOrderId: p.razorpayOrderId || p.razorpaySubscriptionId || null, razorpayPaymentId: p.status === 'paid' ? p.razorpayPaymentId || null : null,
         verifiedAt: p.paidAt || null, paymentMethod: row.method ? methodLabel(row.method) : 'Razorpay',
         failureNote: p.status === 'failed' ? 'The payment was not completed.' : null,
+      },
+    };
+  }
+  if (kind === 'spc') {
+    const p = await loadSpecialFor(user, oid);
+    const row = specialRow(p);
+    const cfg = require('../config/specialCourses');
+    const svc = require('./specialCourseService');
+    const c = await svc.effectiveCourse(p.course);
+    return {
+      ...publicRow(row), purpose: `Special Course Purchase — ${c ? c.title : spcTitle(p.course)} (one-time payment)`,
+      specialCourse: {
+        courseId: p.course, title: c ? c.title : spcTitle(p.course), dates: c ? svc.rangeText(c.startDate, c.endDate) : '', standard: p.standard, group: cfg.groupLabel(p.group),
+        enrollmentStatus: spcEnrolment(p), enrollmentId: p.status === 'paid' && p.enrollment ? String(p.enrollment) : null, mrp: p.mrpPaise / 100, discount: (p.mrpPaise - p.amountPaise) / 100,
+      },
+      payment: {
+        razorpayOrderId: p.razorpayOrderId || null, razorpayPaymentId: ['paid', 'refund_due', 'refunded'].includes(p.status) ? p.razorpayPaymentId || null : null,
+        verifiedAt: p.paidAt || null, paymentMethod: row.method ? methodLabel(row.method) : 'Razorpay',
+        failureNote: p.status === 'failed' ? 'The payment was not completed.' : p.status === 'refund_due' ? 'This payment will be refunded.' : null,
       },
     };
   }
@@ -355,6 +402,12 @@ const receiptFile = async (user, rawId) => {
     const p = await loadSubscriptionFor(user, oid);
     const data = await require('./subscriptionService').invoiceData(user, String(p._id));
     return { data, filename: `LearnIQ_Invoice_${data.invoiceNumber}.pdf`, invoice: true };
+  }
+  if (kind === 'spc') { // a special course purchase has its own receipt (own numbering, owner only, verified payments only)
+    const p = await loadSpecialFor(user, oid);
+    if (p.status !== 'paid' || !p.receiptNumber) throw new TxError(409, 'A receipt is only available for a verified successful payment.', 'RECEIPT_NOT_AVAILABLE');
+    const data = await require('./specialCourseService').receiptData(user, String(p._id));
+    return { data, filename: `LearnIQ_Receipt_${data.receiptNumber}.pdf`, courseReceipt: true };
   }
   if (kind !== 'pay') throw new TxError(400, 'A credit transaction has no payment receipt. Download its credit statement instead.', 'NOT_A_PAYMENT');
   const p = await loadPaymentFor(user, oid);

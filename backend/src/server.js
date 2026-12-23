@@ -112,6 +112,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/exams', examRoutes);
 app.use('/api/olympiad', olympiadRoutes);
 app.use('/api/subscriptions', require('./routes/subscriptions')); // Monthly Subscription (+ auto-renew)
+app.use('/api/special-courses', require('./routes/specialCourses')); // January 2027 Special Courses (one-time purchases)
 // Razorpay webhook: the same handler as /api/olympiad/payments/webhook (one signed endpoint for exams, interviews and subscriptions).
 // The raw body is captured by express.json(verify) above, which is what the signature is computed over.
 app.post('/api/payments/razorpay/webhook', require('./controllers/olympiadController').razorpayWebhook);
@@ -232,6 +233,9 @@ const startServer = async () => {
     // Payments never stay PENDING: ~5 minutes after checkout the server asks Razorpay and finalises the record
     const reconciler = startPaymentReconciler();
     console.log(reconciler.started ? '🔁 Payment reconciler: running (every 60 s, first check ~5 min after checkout)' : `⚠️  Payment reconciler NOT running: ${reconciler.reason}`);
+    // Special Courses: in-app class / test reminders (the Google Meet link itself is posted in WhatsApp by the teacher)
+    const scr = require('./services/specialCourseService').startReminderWorker();
+    console.log(scr.started ? '🚀 Special course reminders: running (every 5 min)' : '⚠️  Special course reminders NOT running');
     // Interview reminders: only ever sent through a configured provider (Twilio env vars); otherwise nothing is sent or marked sent
     const rem = require('./services/interviewSchedule').startReminderWorker();
     const remProv = require('./services/reminderProvider').status();

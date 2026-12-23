@@ -1,7 +1,7 @@
 import type React from 'react';
 import {
   Award, BarChart2, Bell, BookOpen, CalendarClock, ClipboardList, CreditCard, Crown, Download, Gift, GraduationCap, HelpCircle, Home,
-  Info, Layers, LifeBuoy, ListOrdered, MessageCircle, Radio, Receipt, Settings, Share2, Trophy, User, UserCheck, Users, Video,
+  Info, Layers, LifeBuoy, ListOrdered, MessageCircle, Radio, Receipt, Rocket, Settings, Share2, Trophy, User, UserCheck, Users, Video,
 } from 'lucide-react';
 import { COURSES_ENABLED } from '../../constants/features';
 
@@ -29,6 +29,7 @@ export interface NavGroup { title: string; items: NavItem[] }
 const student: NavGroup[] = [
   { title: 'Learning', items: [
     { label: 'Home', href: '/student', icon: Home, exact: true },
+    { label: '2-Week Courses', href: '/student/special-courses', icon: Rocket },
     { label: 'My courses', href: '/student/my-courses', icon: GraduationCap, courses: true },
     { label: 'Courses', href: '/courses', icon: BookOpen, courses: true },
     { label: 'My exams', href: '/student/exams', icon: ClipboardList, also: ['/student/olympiad'] },
@@ -82,6 +83,7 @@ const admin: NavGroup[] = [
     { label: 'Olympiad records', href: '/admin/olympiad', icon: Trophy, exact: true },
     { label: 'Results and ranks', href: '/admin/olympiad/results', icon: ListOrdered },
     { label: 'Engineering test', href: '/admin/engineering', icon: GraduationCap },
+    { label: 'Special courses', href: '/admin/special-courses', icon: Rocket },
   ] },
   { title: 'People', items: [
     { label: 'Students', href: '/admin/students', icon: Users },

@@ -24,13 +24,13 @@ const StatusPill: React.FC<{ r: Pick<TxRow, 'status' | 'statusLabel'> }> = ({ r 
 );
 
 const TYPE_OPTIONS: Record<string, [string, string][]> = {
-  all: [['EXAM_PAYMENT', 'Exam Payment'], ['INTERVIEW_PAYMENT', 'Interview Payment'], ['PACKAGE_PAYMENT', 'Package Payment'], ['SUBSCRIPTION_PAYMENT', 'Subscription'], ['REFERRAL_CREDIT', 'Referral Credit'], ['EXAM_CREDIT_USED', 'Exam Credit Used'], ['INTERVIEW_CREDIT_USED', 'Interview Credit Used'], ['ADMIN_CREDIT_GRANT', 'Admin Credit Grant'], ['CREDIT_ADJUSTMENT', 'Credit Adjustment'], ['CREDIT_REVERSAL', 'Credit Reversal']],
-  payments: [['EXAM_PAYMENT', 'Exam Payment'], ['INTERVIEW_PAYMENT', 'Interview Payment'], ['PACKAGE_PAYMENT', 'Package Payment'], ['SUBSCRIPTION_PAYMENT', 'Subscription']],
+  all: [['EXAM_PAYMENT', 'Exam Payment'], ['INTERVIEW_PAYMENT', 'Interview Payment'], ['PACKAGE_PAYMENT', 'Package Payment'], ['SUBSCRIPTION_PAYMENT', 'Subscription'], ['SPECIAL_COURSE_PAYMENT', 'Special Course Purchase'], ['REFERRAL_CREDIT', 'Referral Credit'], ['EXAM_CREDIT_USED', 'Exam Credit Used'], ['INTERVIEW_CREDIT_USED', 'Interview Credit Used'], ['ADMIN_CREDIT_GRANT', 'Admin Credit Grant'], ['CREDIT_ADJUSTMENT', 'Credit Adjustment'], ['CREDIT_REVERSAL', 'Credit Reversal']],
+  payments: [['EXAM_PAYMENT', 'Exam Payment'], ['INTERVIEW_PAYMENT', 'Interview Payment'], ['PACKAGE_PAYMENT', 'Package Payment'], ['SUBSCRIPTION_PAYMENT', 'Subscription'], ['SPECIAL_COURSE_PAYMENT', 'Special Course Purchase']],
   credits: [['REFERRAL_CREDIT', 'Referral Credit'], ['EXAM_CREDIT_USED', 'Exam Credit Used'], ['INTERVIEW_CREDIT_USED', 'Interview Credit Used'], ['ADMIN_CREDIT_GRANT', 'Admin Credit Grant'], ['CREDIT_ADJUSTMENT', 'Credit Adjustment'], ['CREDIT_REVERSAL', 'Credit Reversal']],
 };
 const COMPONENT_OPTIONS: Record<string, [string, string][]> = {
-  all: [['EXAM', 'Exam'], ['INTERVIEW', 'Interview'], ['PACKAGE', 'Package'], ['CREDIT', 'Credit Transaction'], ['REFERRAL', 'Referral']],
-  payments: [['EXAM', 'Exam'], ['INTERVIEW', 'Interview'], ['PACKAGE', 'Package']],
+  all: [['EXAM', 'Exam'], ['INTERVIEW', 'Interview'], ['PACKAGE', 'Package'], ['SPECIAL_COURSE', 'Special Course'], ['CREDIT', 'Credit Transaction'], ['REFERRAL', 'Referral']],
+  payments: [['EXAM', 'Exam'], ['INTERVIEW', 'Interview'], ['PACKAGE', 'Package'], ['SPECIAL_COURSE', 'Special Course']],
   credits: [['EXAM', 'Exam'], ['INTERVIEW', 'Interview'], ['CREDIT', 'Credit Transaction'], ['REFERRAL', 'Referral']],
 };
 const METHOD_OPTIONS: [string, string][] = [['upi', 'UPI'], ['card', 'Card'], ['netbanking', 'Net Banking'], ['wallet', 'Wallet'], ['other', 'Other / Razorpay']];
@@ -88,6 +88,7 @@ const DetailModal: React.FC<{ id: string; onClose: () => void; onReceipt: (r: Tx
                   <DetailRow k="Razorpay payment ID" v={d.payment?.razorpayPaymentId} />
                   <DetailRow k="Verified at" v={d.payment?.verifiedAt ? when(d.payment.verifiedAt) : undefined} />
                   <DetailRow k="Note" v={d.payment?.failureNote} />
+                  {d.specialCourse && <><DetailRow k="Course" v={d.specialCourse.title} /><DetailRow k="Course dates" v={d.specialCourse.dates} /><DetailRow k="Group" v={d.specialCourse.group} /><DetailRow k="Enrolment status" v={d.specialCourse.enrollmentStatus} /></>}
                   <DetailRow k="Student" v={d.student?.name} /><DetailRow k="Email" v={d.student?.email} /><DetailRow k="Phone" v={d.student?.phone} />
                   <DetailRow k="Standard" v={d.student?.standard} /><DetailRow k="Student ID" v={d.student?.studentId} />
                 </>

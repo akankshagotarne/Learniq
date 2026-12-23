@@ -7,6 +7,8 @@ export interface TxRow {
   component: string; componentLabel: string; amount: number | null; currency: string | null; creditChange: number | null;
   method: string | null; methodLabel: string; status: TxStatus; statusLabel: string; date: string; transactionId: string;
   receiptNumber: string | null; receiptAvailable: boolean; statementAvailable?: boolean;
+  /** Special Course Purchase rows only */
+  enrollmentStatus?: string;
 }
 export interface TxSummary {
   money: { totalPaid: number; successfulCount: number; pendingCount: number; failedCount: number; refundedAmount: number; currency: string };
@@ -18,6 +20,7 @@ export interface TxDetail extends TxRow {
   student?: { name: string; email: string; phone: string; standard: string; studentId: string; accountType: string };
   payment?: { razorpayOrderId: string | null; razorpayPaymentId: string | null; verifiedAt: string | null; paymentMethod: string; failureNote: string | null };
   credit?: { source: string; reason: string | null; relatedTitle: string | null; balanceAfter: number; moneyReceived: number };
+  specialCourse?: { courseId: string; title: string; dates: string; standard: number; group: string; enrollmentStatus: string; enrollmentId: string | null; mrp: number; discount: number };
 }
 export interface TxQuery {
   tab: 'all' | 'payments' | 'credits'; type: string; status: string; component: string; method: string; search: string;

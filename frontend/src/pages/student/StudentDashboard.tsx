@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Award, Bell, BookOpen, CalendarCheck, CheckCircle, Clock, Lock, Radio } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import SubscriptionBanner from '../../components/subscription/SubscriptionBanner';
+import SpecialCoursesBanner from '../../components/specialCourses/SpecialCoursesBanner';
 import { EmptyRow, RowLink, Section, SkeletonRows } from '../../components/ui/page';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -133,6 +134,7 @@ const StudentDashboard: React.FC = () => {
           {plan && <p className="text-sm text-text-secondary mt-1.5" data-testid="dashboard-plan-note">Unlimited eligible exams and interviews for Std {plan.standard}. Auto-renew is {plan.autoRenew ? 'on' : 'off'}. Credits are not used.</p>}
 
           <div className="mt-3 empty:hidden"><SubscriptionBanner standard={user?.currentStandard} nudgesOnly /></div>
+          <div className="mt-3 empty:hidden"><SpecialCoursesBanner /></div>
 
           <div className="lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-9">
             <div className="min-w-0">

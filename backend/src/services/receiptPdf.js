@@ -176,6 +176,25 @@ const renderInvoice = (doc, d) => {
   footer(doc, 'This invoice was generated from LearnIQ\'s verified payment records.');
 };
 
+const renderCourseReceipt = (doc, d) => {
+  const paise = (n) => inr((Number(n) || 0) / 100);
+  const methodText = { upi: 'UPI', card: 'Card', netbanking: 'Net Banking', wallet: 'Wallet', emi: 'EMI', paylater: 'Pay Later' }[d.method] || 'Razorpay';
+  header(doc, 'PAYMENT RECEIPT', 'LearnIQ | Special Course Purchase');
+  banner(doc, 126, { ok: true, label: 'PAYMENT SUCCESSFUL', sub: 'Verified one-time payment confirmed by LearnIQ', rightLabel: 'RECEIPT NO.', rightValue: d.receiptNumber });
+  let y = 186;
+  y = card(doc, y, 'BILLED TO', (yy) => grid2(doc, yy, [['Student Name', d.studentName], ['Email', d.studentEmail], ['Standard', `Standard ${d.standard}`]]));
+  y = card(doc, y + 6, 'COURSE DETAILS', (yy) => rows(doc, yy, [
+    ['Course', d.courseTitle], ['Course dates', d.courseDates], ['Group', d.group], ['Payment type', 'One-time payment (no auto-renew)'],
+    ['Receipt date', istDateTime(d.issuedAt)], ['Payment method', methodText], ['Razorpay payment ID', d.paymentId || '—'], ['Razorpay order ID', d.orderId || '—'],
+  ]));
+  y = card(doc, y + 6, 'AMOUNT', (yy) => rows(doc, yy, d.discountPaise > 0
+    ? [['Course fee (MRP)', paise(d.mrpPaise)], ['Discount', `− ${paise(d.discountPaise)}`, { color: C.green }], ['Amount paid', paise(d.amountPaise)]]
+    : [['Course fee', paise(d.amountPaise)], ['Amount paid', paise(d.amountPaise)]]));
+  y = totalBox(doc, y + 6, { label: 'TOTAL AMOUNT PAID', amountText: paise(d.amountPaise), right: { top: 'Currency: INR', bottom: 'Payment confirmed' } });
+  acknowledgement(doc, y + 2, { lines: ['Thank you for enrolling with LearnIQ. Please keep this receipt for your records.', 'Course fees are non-refundable once the course has started, except failed or duplicate transactions. Contact learniq.admin@gmail.com.'], signature: true });
+  footer(doc, 'This receipt was generated from LearnIQ\'s verified payment records.');
+};
+
 const build = (draw) => new Promise((resolve, reject) => {
   const doc = new PDFDocument({ size: 'A4', margin: 0, info: { Title: 'LearnIQ', Author: 'LearnIQ', Creator: 'LearnIQ' } });
   useFonts(doc);
@@ -192,4 +211,6 @@ const statementPdf = (d) => build((doc) => { doc.info.Title = `Credit Statement 
 
 const invoicePdf = (d) => build((doc) => { doc.info.Title = `Invoice ${d.invoiceNumber}`; renderInvoice(doc, d); });
 
-module.exports = { receiptsPdf, statementPdf, invoicePdf };
+const courseReceiptPdf = (d) => build((doc) => { doc.info.Title = `Receipt ${d.receiptNumber}`; renderCourseReceipt(doc, d); });
+
+module.exports = { receiptsPdf, statementPdf, invoicePdf, courseReceiptPdf };

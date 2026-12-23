@@ -48,6 +48,7 @@ const overrides = {
   },
   [path.join(SRC, 'models', 'Proctoring.js')]: fake.proctoringModels,
   [path.join(SRC, 'models', 'Subscription.js')]: fake.subscriptionModels,
+  [path.join(SRC, 'models', 'SpecialCourse.js')]: fake.specialCourseModels,
   [path.join(SRC, 'models', 'Olympiad.js')]: { OlympiadExam: fake.OlympiadExam, OlympiadQuestion: fake.OlympiadQuestion, OlympiadPayment: fake.OlympiadPayment, OlympiadAttempt: fake.OlympiadAttempt },
   [path.join(SRC, 'models', 'User.js')]: fake.User,
   [path.join(SRC, 'models', 'index.js')]: { Payment: fake.Payment, Notification: fake.Notification, Enrollment: fake.Enrollment, Progress: counter(), Company: counter(), Badge: counter() },
