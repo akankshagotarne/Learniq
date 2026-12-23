@@ -116,8 +116,9 @@ const SpecialCoursesPage: React.FC = () => {
   }, [student]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { document.title = '2-Week Courses · January 2027 · LearnIQ'; }, []);
-  // "Retry Payment" from the failure screen comes back here with the course to pay for
-  const retry = (location.state as { retry?: string } | null)?.retry;
+  // "Retry Payment" (failure screen) or "Enrol now" (Subscription page) come back here with the course to pay for
+  const navState = location.state as { retry?: string; enrol?: string } | null;
+  const retry = navState?.retry || navState?.enrol;
   useEffect(() => {
     if (retry && courses) { const c = courses.find((x) => x.id === retry); if (c && !c.enrollment && c.registration.open && c.eligibility?.eligible) setReview(c); window.history.replaceState({}, ''); }
   }, [retry, courses]);

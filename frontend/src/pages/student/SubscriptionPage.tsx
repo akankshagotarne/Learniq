@@ -11,6 +11,7 @@ import { transactionsApi } from '../../services/studentTransactions';
 import { istDate } from '../../utils/subscriptionFormat';
 import { useSubscriptionCheckout } from '../../components/subscription/useSubscriptionCheckout';
 import { ChooseStandardSheet, ReviewPaySheet, ConfirmOffDialog, MySubscriptionCard, PriceLine, Tick } from '../../components/subscription/SubscriptionParts';
+import SpecialCourseMiniCards from '../../components/specialCourses/SpecialCourseMiniCards';
 
 type Step = { kind: 'none' } | { kind: 'choose' } | { kind: 'review'; standard: number; renewing: boolean };
 
@@ -104,6 +105,9 @@ const SubscriptionPage: React.FC = () => {
               </section>
             </>
           )}
+
+          {/* January 2027 2-Week Courses: one-time purchases shown here too (they never change the Monthly Subscription) */}
+          <SpecialCourseMiniCards />
         </div>
       </main>
 
