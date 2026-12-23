@@ -101,8 +101,8 @@ const StudentExamsPage: React.FC = () => {
             </div>
           )}
 
-          {/* Status tabs */}
-          <div role="tablist" aria-label="Exam status" className="scroll-row border-b border-border-subtle mb-3">
+          {/* Status tabs: four equal boxes with a thin border; the count is a dash until the lists have loaded */}
+          <div role="tablist" aria-label="Exam status" className="grid grid-cols-4 gap-1.5 sm:gap-2 mb-3">
             {([
               ['available', 'Available', availableCount],
               ['upcoming', 'Upcoming', upcomingCount],
@@ -112,8 +112,8 @@ const StudentExamsPage: React.FC = () => {
               const active = activeTab === key;
               return (
                 <button key={key} type="button" role="tab" aria-selected={active} onClick={() => setActiveTab(key)}
-                  className={`flex-1 sm:flex-none min-w-0 min-h-[44px] px-1.5 sm:px-3 text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap border-b-[3px] focus-visible:outline-offset-[-3px] ${active ? 'border-brand-primary text-brand-primary' : 'border-transparent text-text-secondary hover:text-text-primary'}`}>
-                  <span>{label}</span> <span className="font-medium">({count})</span>
+                  className={`min-w-0 min-h-[52px] sm:min-h-[44px] px-0.5 rounded-xl border flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[0.6875rem] min-[350px]:text-[0.8125rem] sm:text-sm leading-tight font-semibold whitespace-nowrap ${active ? 'bg-brand-primary border-brand-primary text-white' : 'bg-surface border-black dark:border-border-strong text-text-primary hover:bg-surface-alt'}`}>
+                  <span>{label}</span> <span className="tabular-nums">{loading ? '–' : count}</span>
                 </button>
               );
             })}
