@@ -62,8 +62,9 @@ test('the browser never sends a percentage, grade, name or number — only the e
 });
 
 test('student area links to Results & Certificates', opts, () => {
-  assert.match(read('components/layout/Sidebar.tsx'), /Results & Certificates', href: '\/student\/certificates'/);
+  assert.match(read('components/layout/navigation.ts'), /label: 'My results', href: '\/student\/certificates'/); // the menu entries live in one list
   const page = read('pages/student/StudentCertificatesPage.tsx');
+  assert.match(page, /Results &(amp;)? Certificates/);
   assert.match(page, /olympiadApi\.completed\(\)/);
   assert.match(page, /<CertificatePair/);
   assert.ok(!/60% or more|a score of 60%/.test(page), 'no passing-mark restriction text');
