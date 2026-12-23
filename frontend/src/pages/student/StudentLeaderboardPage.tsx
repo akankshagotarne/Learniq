@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Crown, RefreshCw, Search, Trophy, AlertCircle, Loader2 } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
+import { ResultTabs } from '../../components/ui/page';
 import { avatarSrc } from '../../utils/avatar';
 import {
   studentLeaderboardApi, LeaderboardExam, LeaderboardPerson, LeaderboardResponse,
@@ -14,9 +15,9 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 const errMessage = (e: any, fallback: string) => e?.response?.data?.message || fallback;
 
 const MEDAL: Record<number, { label: string; ring: string; chip: string; height: string }> = {
-  1: { label: 'Gold', ring: 'ring-[#F5B301]', chip: 'bg-[#F5B301] text-[#4a3400]', height: 'h-36 sm:h-44' },
-  2: { label: 'Silver', ring: 'ring-[#B8BECC]', chip: 'bg-[#B8BECC] text-[#2b3040]', height: 'h-28 sm:h-32' },
-  3: { label: 'Bronze', ring: 'ring-[#CD7F32]', chip: 'bg-[#CD7F32] text-white', height: 'h-24 sm:h-28' },
+  1: { label: 'Gold', ring: 'ring-warning', chip: 'bg-accent-amber text-[#4a3400]', height: 'h-20 sm:h-24' },
+  2: { label: 'Silver', ring: 'ring-[#B8BECC]', chip: 'bg-[#B8BECC] text-[#2b3040]', height: 'h-14 sm:h-16' },
+  3: { label: 'Bronze', ring: 'ring-[#CD7F32]', chip: 'bg-[#8A4F1D] text-white', height: 'h-10 sm:h-12' },
 };
 const medalOf = (rank: number) => MEDAL[rank] || MEDAL[3];
 
@@ -38,7 +39,7 @@ const PodiumCard: React.FC<{ p: LeaderboardPerson; first?: boolean }> = ({ p, fi
   return (
     <li data-testid={`podium-${p.rank}`} className="flex flex-col items-center min-w-0 flex-1" aria-label={`Rank ${p.rank}, ${p.name}, ${pct(p.overallPct)} overall`}>
       <div className="relative mb-2">
-        {first && <Crown className="absolute -top-6 left-1/2 -translate-x-1/2 w-7 h-7 text-[#F5B301] fill-[#F5B301]" aria-hidden="true" data-testid="podium-crown" />}
+        {first && <Crown className="absolute -top-6 left-1/2 -translate-x-1/2 w-7 h-7 text-warning fill-[#F5B301]" aria-hidden="true" data-testid="podium-crown" />}
         <Avatar p={p} size={first ? 84 : 64} className={`ring-4 ${m.ring}`} />
         <span className={`absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold rounded-full px-2 py-0.5 ${m.chip}`}>{p.rank}</span>
       </div>
@@ -46,16 +47,16 @@ const PodiumCard: React.FC<{ p: LeaderboardPerson; first?: boolean }> = ({ p, fi
         {p.name}{p.isYou && <span className="ml-1 text-primary">(You)</span>}
       </p>
       <p className="text-xs text-text-secondary">{pct(p.overallPct)} overall</p>
-      <p className="text-[11px] text-text-muted">{marks(p.examMarks, p.examMax)}</p>
-      <div className={`mt-2 w-full rounded-t-2xl bg-gradient-to-b from-[#6C63F2] to-[#4B43C8] text-white flex items-start justify-center pt-2 text-2xl font-heading font-bold ${m.height}`} aria-hidden="true">{p.rank}</div>
+      <p className="text-xs text-text-muted">{marks(p.examMarks, p.examMax)}</p>
+      <div className={`mt-2 w-full rounded-t-xl bg-brand-soft text-brand-primary flex items-start justify-center pt-2 text-2xl font-heading font-bold ${m.height}`} aria-hidden="true">{p.rank}</div>
     </li>
   );
 };
 
 const Stat: React.FC<{ label: string; value: React.ReactNode; testid?: string }> = ({ label, value, testid }) => (
-  <div className="rounded-2xl bg-surface-alt p-3 sm:p-4 min-w-0">
-    <p className="text-[11px] uppercase tracking-wide text-text-muted font-semibold">{label}</p>
-    <p data-testid={testid} className="mt-1 text-lg sm:text-xl font-heading font-bold text-text-primary truncate">{value}</p>
+  <div className="rounded-xl bg-surface-alt px-3.5 py-3 min-w-0">
+    <p className="text-sm text-text-secondary leading-tight">{label}</p>
+    <p data-testid={testid} className="font-heading text-[1.25rem] leading-snug font-semibold text-text-primary truncate">{value}</p>
   </div>
 );
 
@@ -113,11 +114,12 @@ const StudentLeaderboardPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto" data-testid="leaderboard-page">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-5xl mx-auto" data-testid="leaderboard-page">
+          <ResultTabs current="/student/leaderboard" />
           <header className="mb-6">
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">🏆 LearnIQ Leaderboard</h1>
-            <p className="text-text-secondary text-sm mt-1">Celebrate the achievements of top-performing students in your standard.</p>
+            <h1 className="page-title">LearnIQ Leaderboard</h1>
+            <p className="text-text-secondary text-sm mt-0.5">Celebrate the achievements of top-performing students in your standard.</p>
             {standardLabel && <p data-testid="your-standard" className="mt-2 inline-block rounded-full bg-primary/10 text-primary text-xs font-semibold px-3 py-1">Your Standard: {standardLabel}</p>}
           </header>
 
@@ -125,7 +127,7 @@ const StudentLeaderboardPage: React.FC = () => {
             <div data-testid="leaderboard-loading" className="card-soft p-10 flex items-center justify-center text-text-secondary text-sm"><Loader2 className="w-5 h-5 animate-spin mr-2" />Loading leaderboard…</div>
           ) : listError ? (
             <div role="alert" data-testid="leaderboard-error" className="card-soft p-8 text-center">
-              <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2" />
+              <AlertCircle className="w-10 h-10 text-danger mx-auto mb-2" />
               <p className="text-text-primary text-sm font-medium mb-3">{listError}</p>
               <button type="button" onClick={loadExams} className="btn-primary px-4 py-2 rounded-xl text-sm" data-testid="leaderboard-retry">Retry</button>
             </div>
@@ -133,7 +135,7 @@ const StudentLeaderboardPage: React.FC = () => {
             <div data-testid="leaderboard-empty" className="card-soft p-10 text-center">
               <Trophy className="w-12 h-12 text-text-muted mx-auto mb-3" />
               <p className="text-text-primary font-medium">No leaderboard results are available for this examination yet.</p>
-              <p className="text-text-secondary text-sm mt-1">Rankings appear here once your standard's results are announced.</p>
+              <p className="text-text-secondary text-sm mt-0.5">Rankings appear here once your standard's results are announced.</p>
             </div>
           ) : (
             <>
@@ -153,7 +155,7 @@ const StudentLeaderboardPage: React.FC = () => {
 
               {boardError ? (
                 <div role="alert" data-testid={notAnnounced ? 'leaderboard-not-announced' : 'leaderboard-board-error'} className="card-soft p-8 text-center">
-                  {notAnnounced ? <Trophy className="w-10 h-10 text-text-muted mx-auto mb-2" /> : <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2" />}
+                  {notAnnounced ? <Trophy className="w-10 h-10 text-text-muted mx-auto mb-2" /> : <AlertCircle className="w-10 h-10 text-danger mx-auto mb-2" />}
                   <p className="text-text-primary text-sm font-medium mb-3">{boardError.message}</p>
                   {!notAnnounced && <button type="button" onClick={loadBoard} className="btn-primary px-4 py-2 rounded-xl text-sm" data-testid="leaderboard-retry">Retry</button>}
                 </div>
@@ -210,7 +212,7 @@ const StudentLeaderboardPage: React.FC = () => {
                         <div className="hidden md:block overflow-x-auto">
                           <table className="w-full text-sm" data-testid="leaderboard-table">
                             <thead>
-                              <tr className="text-left text-xs uppercase tracking-wide text-text-muted border-b border-border">
+                              <tr className="text-left text-xs text-text-muted border-b border-border">
                                 <th scope="col" className="py-2 pr-3">Rank</th><th scope="col" className="py-2 pr-3">Student</th>
                                 <th scope="col" className="py-2 pr-3">Exam Marks</th><th scope="col" className="py-2 pr-3">Exam %</th>
                                 {showInterview && <th scope="col" className="py-2 pr-3">Interview Marks</th>}
@@ -223,7 +225,7 @@ const StudentLeaderboardPage: React.FC = () => {
                                   className={`border-b border-border/60 ${r.isYou ? 'bg-primary/10' : ''}`}>
                                   <td className="py-3 pr-3 font-bold text-text-primary">#{r.rank}</td>
                                   <td className="py-3 pr-3"><span className="flex items-center gap-2 min-w-0"><Avatar p={r} size={32} /><span className="truncate text-text-primary">{r.name}</span>
-                                    {r.isYou && <span className="rounded-full bg-primary text-white text-[10px] font-bold px-2 py-0.5">You</span>}</span></td>
+                                    {r.isYou && <span className="rounded-full bg-primary text-white text-xs font-bold px-2 py-0.5">You</span>}</span></td>
                                   <td className="py-3 pr-3 text-text-primary">{marks(r.examMarks, r.examMax)}</td>
                                   <td className="py-3 pr-3 text-text-primary">{pct(r.examPct)}</td>
                                   {showInterview && <td className="py-3 pr-3 text-text-primary">{marks(r.interviewMarks, r.interviewMax)}</td>}
@@ -241,7 +243,7 @@ const StudentLeaderboardPage: React.FC = () => {
                                 <span className="text-lg font-bold text-text-primary w-10 shrink-0">#{r.rank}</span>
                                 <Avatar p={r} size={36} />
                                 <span className="font-medium text-text-primary truncate min-w-0 flex-1">{r.name}</span>
-                                {r.isYou && <span className="rounded-full bg-primary text-white text-[10px] font-bold px-2 py-0.5">You</span>}
+                                {r.isYou && <span className="rounded-full bg-primary text-white text-xs font-bold px-2 py-0.5">You</span>}
                               </div>
                               <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                                 <div><dt className="text-text-muted">Exam Marks</dt><dd className="text-text-primary font-medium">{marks(r.examMarks, r.examMax)}</dd></div>

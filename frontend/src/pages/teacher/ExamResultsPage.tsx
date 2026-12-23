@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ProctoringBadges, ProctoringReviewDialog } from '../../proctoring/ProctoringReview';
 import { useParams, Link } from 'react-router-dom';
-import {
-  BarChart2, Users, Award, Clock, ChevronLeft, Search,
-  CheckCircle, XCircle, AlertTriangle, ShieldAlert, Sparkles,
-  HelpCircle, TrendingUp, Check
-} from 'lucide-react';
+import { Clock, ChevronLeft, Search, CheckCircle, AlertTriangle, Check } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
 import { Exam, ExamAttempt } from '../../types';
@@ -92,11 +88,13 @@ const ExamResultsPage: React.FC = () => {
     return (
       <div className="flex min-h-screen bg-page">
         <Sidebar />
-        <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 p-8 text-center">
+        <main className="app-main text-center">
+         <div className="p-8">
           <p className="text-text-muted text-sm">Exam not found.</p>
           <Link to="/teacher/exams" className="btn-primary mt-4 inline-block text-xs">
             Back to Exams
           </Link>
+         </div>
         </main>
       </div>
     );
@@ -105,19 +103,19 @@ const ExamResultsPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
             <div>
               <Link
                 to="/teacher/exams"
-                className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text-primary mb-2 transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-muted hover:text-text-primary mb-1"
               >
                 <ChevronLeft className="w-4 h-4" /> Back to Exams
               </Link>
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="badge-primary text-[10px] py-0 px-2 font-bold">
+                <span className="badge-primary text-xs py-0 px-2 font-bold">
                   Std {exam.standard} • {exam.subject}
                 </span>
                 {exam.chapter && (
@@ -126,15 +124,15 @@ const ExamResultsPage: React.FC = () => {
                   </span>
                 )}
               </div>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">
-                {exam.title} — Analytics & Results
+              <h1 className="page-title">
+                {exam.title}
               </h1>
             </div>
 
             <div className="flex items-center gap-3">
               <Link
                 to={`/teacher/exams/${exam._id}/edit`}
-                className="btn-secondary text-xs py-2 px-4 rounded-xl font-bold"
+                className="btn-secondary"
               >
                 Edit Exam
               </Link>
@@ -143,67 +141,35 @@ const ExamResultsPage: React.FC = () => {
 
           {/* Overview Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="card-soft p-4 rounded-2xl border border-border-subtle bg-surface flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#6C63F2]/10 text-brand-primary flex items-center justify-center font-bold">
-                <Users className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Total Submissions</p>
-                <p className="text-xl font-heading font-bold text-text-primary">{totalSubmissions}</p>
-              </div>
-            </div>
+            <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">Total Submissions</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{totalSubmissions}</p></div>
 
-            <div className="card-soft p-4 rounded-2xl border border-border-subtle bg-surface flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#4ADE9A]/15 text-[#4ADE9A] flex items-center justify-center font-bold">
-                <TrendingUp className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Class Average</p>
-                <p className="text-xl font-heading font-bold text-text-primary">{avgPercentage}%</p>
-              </div>
-            </div>
+            <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">Class Average</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{avgPercentage}%</p></div>
 
-            <div className="card-soft p-4 rounded-2xl border border-border-subtle bg-surface flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FFC24B]/15 text-[#FFC24B] flex items-center justify-center font-bold">
-                <Award className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Highest Score</p>
-                <p className="text-xl font-heading font-bold text-text-primary">
+            <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">Highest Score</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">
                   {highestScore} <span className="text-xs text-text-muted">/ {exam.totalMarks}</span>
-                </p>
-              </div>
-            </div>
+                </p></div>
 
-            <div className="card-soft p-4 rounded-2xl border border-border-subtle bg-surface flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#5AC8FA]/15 text-[#5AC8FA] flex items-center justify-center font-bold">
-                <CheckCircle className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Passing Rate</p>
-                <p className="text-xl font-heading font-bold text-text-primary">{passRate}%</p>
-              </div>
-            </div>
+            <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">Passing Rate</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{passRate}%</p></div>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex bg-surface-alt p-1 rounded-xl border border-border-subtle self-start max-w-md">
+          <div className="scroll-row border-b border-border-subtle">
             <button
               onClick={() => setActiveTab('students')}
-              className={`flex-1 py-2 px-4 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex-shrink-0 min-h-[44px] px-3 text-sm font-semibold border-b-[3px] whitespace-nowrap ${
                 activeTab === 'students'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'text-text-secondary hover:text-text-primary'
+                  ? 'border-brand-primary text-brand-primary'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
               Student Submissions ({totalSubmissions})
             </button>
             <button
               onClick={() => setActiveTab('questions')}
-              className={`flex-1 py-2 px-4 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex-shrink-0 min-h-[44px] px-3 text-sm font-semibold border-b-[3px] whitespace-nowrap ${
                 activeTab === 'questions'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'text-text-secondary hover:text-text-primary'
+                  ? 'border-brand-primary text-brand-primary'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
               Question Analytics ({questionAnalytics.length})
@@ -212,7 +178,7 @@ const ExamResultsPage: React.FC = () => {
 
           {/* TAB 1: Student Submissions */}
           {activeTab === 'students' && (
-            <div className="card-soft rounded-2xl border border-border-subtle bg-surface overflow-hidden shadow-sm">
+            <div className="card-soft rounded-2xl border border-border-subtle bg-surface overflow-hidden">
               <div className="p-4 border-b border-border-subtle flex items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-sm">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
@@ -221,12 +187,12 @@ const ExamResultsPage: React.FC = () => {
                     placeholder="Search student by name or email..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 bg-surface-alt border border-border-subtle rounded-xl text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-brand-primary"
+                    className="input-field !pl-9"
                   />
                 </div>
                 {exam.proctoring?.enabled || flaggedCount > 0 ? (
                   <label className="flex items-center gap-2 text-xs text-text-secondary flex-shrink-0 cursor-pointer">
-                    <input type="checkbox" className="w-4 h-4 accent-[#6C63F2]" checked={flaggedOnly} onChange={e => setFlaggedOnly(e.target.checked)} data-testid="flagged-only" />
+                    <input type="checkbox" className="w-4 h-4 accent-brand-primary" checked={flaggedOnly} onChange={e => setFlaggedOnly(e.target.checked)} data-testid="flagged-only" />
                     Needs review ({flaggedCount})
                   </label>
                 ) : null}
@@ -237,9 +203,9 @@ const ExamResultsPage: React.FC = () => {
                   No student submissions found matching your search.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-surface-alt border-b border-border-subtle text-text-muted uppercase text-[10px] font-bold">
+                    <thead className="bg-surface-alt border-b border-border-subtle text-text-muted uppercase text-xs font-bold">
                       <tr>
                         <th className="py-3 px-4">Rank</th>
                         <th className="py-3 px-4">Student</th>
@@ -259,15 +225,15 @@ const ExamResultsPage: React.FC = () => {
                           <tr key={att._id} className="hover:bg-surface-alt/60 transition-colors">
                             <td className="py-3.5 px-4 font-bold text-text-primary">
                               {idx === 0 ? (
-                                <span className="w-6 h-6 rounded-full bg-[#FFC24B]/20 text-[#FFC24B] flex items-center justify-center font-black text-xs">
+                                <span className="w-6 h-6 rounded-full bg-warning-soft text-warning flex items-center justify-center font-black text-xs">
                                   1
                                 </span>
                               ) : idx === 1 ? (
-                                <span className="w-6 h-6 rounded-full bg-[#A0A3C0]/20 text-[#A0A3C0] flex items-center justify-center font-black text-xs">
+                                <span className="w-6 h-6 rounded-full bg-[#A0A3C0]/20 text-text-muted flex items-center justify-center font-black text-xs">
                                   2
                                 </span>
                               ) : idx === 2 ? (
-                                <span className="w-6 h-6 rounded-full bg-[#D97706]/20 text-[#D97706] flex items-center justify-center font-black text-xs">
+                                <span className="w-6 h-6 rounded-full bg-warning-soft text-warning flex items-center justify-center font-black text-xs">
                                   3
                                 </span>
                               ) : (
@@ -280,7 +246,7 @@ const ExamResultsPage: React.FC = () => {
                                 <img
                                   src={
                                     studentObj?.avatar ||
-                                    `https://ui-avatars.com/api/?name=${encodeURIComponent(studentObj?.name || 'Student')}&background=6C63F2&color=fff&size=32`
+                                    `https://ui-avatars.com/api/?name=${encodeURIComponent(studentObj?.name || 'Student')}&background=ECEEFA&color=2E3A8C&size=32`
                                   }
                                   alt={studentObj?.name || 'Student'}
                                   className="w-7 h-7 rounded-full object-cover"
@@ -289,7 +255,7 @@ const ExamResultsPage: React.FC = () => {
                                   <p className="font-semibold text-text-primary">
                                     {studentObj?.name || 'Unknown Student'}
                                   </p>
-                                  <p className="text-[10px] text-text-muted">{studentObj?.email}</p>
+                                  <p className="text-xs text-text-muted">{studentObj?.email}</p>
                                 </div>
                               </div>
                             </td>
@@ -302,10 +268,10 @@ const ExamResultsPage: React.FC = () => {
                               <span
                                 className={`font-bold px-2 py-0.5 rounded-md ${
                                   att.percentage >= 75
-                                    ? 'bg-[#4ADE9A]/15 text-[#16A34A] dark:text-[#4ADE9A]'
+                                    ? 'bg-success-soft text-success'
                                     : att.percentage >= 50
-                                    ? 'bg-[#FFC24B]/15 text-[#D97706]'
-                                    : 'bg-[#E1447A]/15 text-[#E1447A]'
+                                    ? 'bg-warning-soft text-warning'
+                                    : 'bg-danger-soft text-danger'
                                 }`}
                               >
                                 {att.percentage}%
@@ -324,24 +290,24 @@ const ExamResultsPage: React.FC = () => {
                                 <div className="space-y-1.5">
                                   <ProctoringBadges summary={att.proctoring} />
                                   {att.proctoring.terminationText && att.proctoring.proctoringStatus !== 'REVIEWED' && att.submissionReason === 'PROCTORING' && (
-                                    <p className="text-[10px] text-text-muted">{att.proctoring.terminationText}</p>
+                                    <p className="text-xs text-text-muted">{att.proctoring.terminationText}</p>
                                   )}
-                                  <button type="button" onClick={() => setReviewSession(att.proctoring!.sessionId)} className="text-[11px] font-semibold text-brand-primary hover:underline" data-testid="open-review">
+                                  <button type="button" onClick={() => setReviewSession(att.proctoring!.sessionId)} className="text-xs font-semibold text-brand-primary hover:underline" data-testid="open-review">
                                     {att.proctoring.reviewRequired ? 'Review events' : 'View events'}
                                   </button>
                                 </div>
                               ) : eventCount > 0 ? (
-                                <span className="badge-error text-[10px] py-0.5 px-2 flex items-center gap-1 font-semibold">
+                                <span className="badge-error text-xs py-0.5 px-2 flex items-center gap-1 font-semibold">
                                   <AlertTriangle className="w-3 h-3" /> {eventCount} incidents
                                 </span>
                               ) : (
-                                <span className="badge-success text-[10px] py-0.5 px-2 flex items-center gap-1 font-semibold">
+                                <span className="badge-success text-xs py-0.5 px-2 flex items-center gap-1 font-semibold">
                                   <CheckCircle className="w-3 h-3" /> Clean attempt
                                 </span>
                               )}
                             </td>
 
-                            <td className="py-3.5 px-4 text-text-muted text-[11px]">
+                            <td className="py-3.5 px-4 text-text-muted text-xs">
                               {att.submittedAt ? new Date(att.submittedAt).toLocaleString() : '—'}
                             </td>
                           </tr>
@@ -378,8 +344,8 @@ const ExamResultsPage: React.FC = () => {
                       <span
                         className={`text-xs font-bold px-2.5 py-1 rounded-full ${
                           isTricky
-                            ? 'bg-[#E1447A]/15 text-[#E1447A]'
-                            : 'bg-[#4ADE9A]/15 text-[#16A34A] dark:text-[#4ADE9A]'
+                            ? 'bg-danger-soft text-danger'
+                            : 'bg-success-soft text-success'
                         }`}
                       >
                         {qa.correctRate}% Correct ({qa.correctCount}/{qa.totalAnswered})
@@ -397,7 +363,7 @@ const ExamResultsPage: React.FC = () => {
                             key={optIdx}
                             className={`p-3 rounded-xl border flex flex-col justify-between transition-all ${
                               isCorrectOption
-                                ? 'border-[#4ADE9A] bg-[#4ADE9A]/10 text-text-primary'
+                                ? 'border-success bg-success-soft text-text-primary'
                                 : 'border-border-subtle bg-surface-alt text-text-secondary'
                             }`}
                           >
@@ -405,7 +371,7 @@ const ExamResultsPage: React.FC = () => {
                               <span className="font-bold flex items-center gap-1">
                                 Option {String.fromCharCode(65 + optIdx)}
                                 {isCorrectOption && (
-                                  <span className="text-[10px] text-[#16A34A] dark:text-[#4ADE9A] font-extrabold flex items-center">
+                                  <span className="text-xs text-success font-extrabold flex items-center">
                                     <Check className="w-3 h-3" />
                                   </span>
                                 )}
@@ -416,12 +382,12 @@ const ExamResultsPage: React.FC = () => {
                             {/* Bar Visualizer */}
                             <div className="h-1.5 w-full bg-border-subtle rounded-full overflow-hidden">
                               <div
-                                className={`h-full rounded-full ${isCorrectOption ? 'bg-[#4ADE9A]' : 'bg-brand-primary'}`}
+                                className={`h-full rounded-full ${isCorrectOption ? 'bg-accent-mint' : 'bg-brand-primary'}`}
                                 style={{ width: `${percentage}%` }}
                               />
                             </div>
 
-                            <span className="text-[10px] text-text-muted mt-2">
+                            <span className="text-xs text-text-muted mt-2">
                               {count} students chose this
                             </span>
                           </div>

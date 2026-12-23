@@ -7,7 +7,7 @@
  * added with a photo, their card picks it up automatically.
  */
 
-const uiAvatar = (label: string, background = '6C63F2') =>
+const uiAvatar = (label: string, background = '2E3A8C') =>
   `https://ui-avatars.com/api/?name=${encodeURIComponent(label || '?')}&background=${background}&color=fff&size=128`;
 
 /**

@@ -22,9 +22,9 @@ const CATEGORIES: { value: SupportTicket['category']; label: string }[] = [
 
 const StatusBadge: React.FC<{ status: SupportTicket['status'] }> = ({ status }) => {
   const map = {
-    open: { label: 'Open', cls: 'bg-[#EDE9FE] text-[#6C63F2]', Icon: CircleDot },
-    'in-progress': { label: 'In Progress', cls: 'bg-[#FEF3C7] text-[#D97706]', Icon: Clock },
-    resolved: { label: 'Resolved', cls: 'bg-[#DCFCE7] text-[#16A34A]', Icon: CheckCircle2 },
+    open: { label: 'Open', cls: 'bg-brand-soft text-brand-primary', Icon: CircleDot },
+    'in-progress': { label: 'In Progress', cls: 'bg-warning-soft text-warning', Icon: Clock },
+    resolved: { label: 'Resolved', cls: 'bg-success-soft text-success', Icon: CheckCircle2 },
   } as const;
   const { label, cls, Icon } = map[status];
   return (
@@ -166,17 +166,12 @@ const HelpSupportPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4 flex items-center justify-between flex-wrap gap-3">
             <div>
-              <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">
-                {user?.role === 'teacher' ? 'Teacher' : 'Student'}
-              </p>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary flex items-center gap-2">
-                <HelpCircle className="w-7 h-7 text-brand-primary" /> Help &amp; Support
-              </h1>
-              <p className="text-text-secondary text-sm mt-1">
+              <h1 className="page-title">Help &amp; Support</h1>
+              <p className="text-text-secondary text-sm mt-0.5">
                 Message the admin team about any issue, glitch, or bug — with a screenshot if it helps.
               </p>
             </div>
@@ -214,7 +209,7 @@ const HelpSupportPage: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-2 mt-1.5">
                         <StatusBadge status={t.status} />
-                        <span className="text-[11px] text-text-muted">{timeAgo(t.lastMessageAt)}</span>
+                        <span className="text-xs text-text-muted">{timeAgo(t.lastMessageAt)}</span>
                       </div>
                     </button>
                   ))}
@@ -313,12 +308,12 @@ const HelpSupportPage: React.FC = () => {
                       const isAdmin = m.senderRole === 'admin';
                       return (
                         <div key={m._id || i} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-                          <div className={`max-w-[85%] min-w-0 rounded-2xl px-3.5 py-2.5 ${isMine ? 'bg-brand-primary text-white' : isAdmin ? 'bg-[#EDE9FE] text-text-primary' : 'bg-surface-alt text-text-primary'}`}>
+                          <div className={`max-w-[85%] min-w-0 rounded-2xl px-3.5 py-2.5 ${isMine ? 'bg-brand-primary text-white' : isAdmin ? 'bg-brand-soft text-text-primary' : 'bg-surface-alt text-text-primary'}`}>
                             <div className="flex items-center gap-1.5 mb-1">
-                              <span className={`text-[11px] font-semibold ${isMine ? 'text-white/90' : 'text-text-secondary'}`}>
+                              <span className={`text-xs font-semibold ${isMine ? 'text-white/90' : 'text-text-secondary'}`}>
                                 {isMine ? 'You' : m.senderName}{isAdmin && !isMine ? ' · Admin' : ''}
                               </span>
-                              <span className={`text-[10px] ${isMine ? 'text-white/70' : 'text-text-muted'}`}>{timeAgo(m.createdAt)}</span>
+                              <span className={`text-xs ${isMine ? 'text-white/70' : 'text-text-muted'}`}>{timeAgo(m.createdAt)}</span>
                             </div>
                             {m.message && <p className="text-sm whitespace-pre-wrap break-words">{m.message}</p>}
                             {m.attachmentUrl && (
@@ -339,7 +334,7 @@ const HelpSupportPage: React.FC = () => {
                         <div className="flex items-center gap-2 mb-2 px-2.5 py-1.5 bg-surface-alt rounded-lg text-xs text-text-secondary w-fit">
                           <ImageIcon className="w-3.5 h-3.5" /> {replyFile.name}
                           <button onClick={() => { setReplyFile(null); if (replyFileInputRef.current) replyFileInputRef.current.value = ''; }}>
-                            <X className="w-3.5 h-3.5 text-text-muted hover:text-[#E1447A]" />
+                            <X className="w-3.5 h-3.5 text-text-muted hover:text-danger" />
                           </button>
                         </div>
                       )}
@@ -362,7 +357,7 @@ const HelpSupportPage: React.FC = () => {
                         <button
                           onClick={submitReply}
                           disabled={sending}
-                          className="p-2.5 bg-brand-primary hover:bg-brand-primary-hover text-white rounded-xl transition-all shadow-xs disabled:opacity-60 flex-shrink-0"
+                          aria-label="Send reply" className="w-11 h-11 inline-flex items-center justify-center bg-brand-primary hover:bg-brand-primary-hover text-white rounded-xl transition-all disabled:opacity-60 flex-shrink-0"
                         >
                           {sending ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                         </button>

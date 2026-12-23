@@ -226,22 +226,25 @@ test.describe('taking a regular exam on a phone', () => {
 });
 
 test.describe('navigation on a phone', () => {
-  test('dashboard drawer opens, is reachable, closes with Escape and on navigation', async ({ page }) => {
+  test('tab bar and More screen: open, reachable, Back and Close return, a link navigates', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await mockApi(page, 'student');
     await page.goto('/student');
-    const drawer = page.getByRole('complementary', { name: 'Main navigation' });
-    await expect(drawer).toBeHidden(); // closed drawer is invisible → not focusable
-    await page.getByRole('button', { name: 'Open menu' }).click();
-    await expect(drawer).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Close menu' })).toBeFocused();
+    const tabs = page.getByRole('navigation', { name: 'Quick navigation' });
+    await expect(tabs.getByRole('link')).toHaveCount(4);
+    await expect(tabs.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    const more = page.getByTestId('more-screen');
+    await expect(more).toHaveCount(0);
+    await tabs.getByRole('button', { name: 'More' }).click();
+    await expect(more).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(drawer).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();
-    await page.getByRole('button', { name: 'Open menu' }).click();
-    await drawer.getByRole('link', { name: 'Exams' }).click();
+    await expect(more).toHaveCount(0);
+    await tabs.getByRole('button', { name: 'More' }).click();
+    await more.getByRole('link', { name: 'Leaderboard' }).click();
+    await page.waitForURL('**/student/leaderboard');
+    await expect(more).toHaveCount(0);
+    await tabs.getByRole('link', { name: 'Exams' }).click();
     await page.waitForURL('**/student/exams');
-    await expect(drawer).toBeHidden();
   });
 
   test('public menu at 320px: fits, holds the theme switch, closes with Escape', async ({ page }) => {

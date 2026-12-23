@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, Filter, Star, BookOpen, Clock, Users, X } from 'lucide-react';
+import { Search, Filter, Star, BookOpen, Users, X } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import api from '../services/api';
@@ -24,7 +24,7 @@ const getSubjectBadge = (subject: string) => {
   if (lower.includes('math')) {
     return 'badge-subject-math';
   }
-  return 'bg-[#EDE9FE] text-[#6C63F2] dark:bg-[#2E2856] dark:text-[#B69CF2]';
+  return 'bg-brand-soft text-brand-primary dark:bg-[#2E2856]';
 };
 
 const CoursesPage: React.FC = () => {
@@ -70,7 +70,7 @@ const CoursesPage: React.FC = () => {
         <div className="bg-surface border-b border-border-subtle py-10 transition-colors">
           <div className="page-container">
             <h1 className="font-heading font-bold text-3xl md:text-4xl text-text-primary mb-2">
-              Browse <span className="text-gradient">Courses</span>
+              Browse Courses
             </h1>
             <p className="text-text-secondary text-base">Find the perfect course for your standard and subject</p>
           </div>
@@ -80,7 +80,7 @@ const CoursesPage: React.FC = () => {
           <div className="flex flex-col lg:flex-row gap-6">
             {/* Filters */}
             <div className="lg:w-64 flex-shrink-0">
-              <div className="bg-surface border border-border-subtle rounded-card p-5 shadow-soft sticky top-24 transition-colors">
+              <div className="bg-surface border border-border-subtle rounded-card p-5 sticky top-24 transition-colors">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-heading font-semibold text-text-primary flex items-center gap-2 text-base">
                     <Filter className="w-4 h-4 text-brand-primary" /> Filters
@@ -105,13 +105,13 @@ const CoursesPage: React.FC = () => {
 
                 {/* Standard */}
                 <div className="mb-5">
-                  <p className="text-text-secondary text-xs font-semibold uppercase tracking-wider mb-2">Standard</p>
+                  <p className="text-text-secondary text-xs font-semibold mb-2">Standard</p>
                   <div className="flex flex-wrap gap-1.5">
                     {STANDARDS.map(s => (
                       <button key={s} onClick={() => setFilter('standard', s)}
                         className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                           filters.standard === s
-                            ? 'bg-brand-primary text-white shadow-sm'
+                            ? 'bg-brand-primary text-white'
                             : 'bg-surface-alt border border-border-subtle text-text-secondary hover:bg-surface hover:text-text-primary'
                         }`}>
                         {s === 'All' ? 'All' : `Std ${s}`}
@@ -122,7 +122,7 @@ const CoursesPage: React.FC = () => {
 
                 {/* Subject */}
                 <div className="mb-5">
-                  <p className="text-text-secondary text-xs font-semibold uppercase tracking-wider mb-2">Subject</p>
+                  <p className="text-text-secondary text-xs font-semibold mb-2">Subject</p>
                   <div className="space-y-1">
                     {SUBJECTS.map(s => (
                       <button key={s} onClick={() => setFilter('subject', s)}
@@ -139,7 +139,7 @@ const CoursesPage: React.FC = () => {
 
                 {/* Price */}
                 <div>
-                  <p className="text-text-secondary text-xs font-semibold uppercase tracking-wider mb-2">Price</p>
+                  <p className="text-text-secondary text-xs font-semibold mb-2">Price</p>
                   <div className="space-y-1">
                     {[['All', 'All Courses'], ['free', 'Free Only'], ['paid', 'Paid Only']].map(([val, label]) => (
                       <button key={val} onClick={() => setFilter('free', val)}
@@ -183,7 +183,7 @@ const CoursesPage: React.FC = () => {
                   ))}
                 </div>
               ) : courses.length === 0 ? (
-                <div className="bg-surface border border-border-subtle rounded-card p-12 text-center shadow-soft">
+                <div className="bg-surface border border-border-subtle rounded-card p-12 text-center">
                   <div className="w-16 h-16 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center mx-auto mb-4">
                     <BookOpen className="w-8 h-8" />
                   </div>
@@ -204,11 +204,11 @@ const CoursesPage: React.FC = () => {
                         <img
                           src={getCourseThumbnail(course)}
                           alt={course.title}
-                          className="w-full aspect-[4/3] object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                          className="w-full aspect-[4/3] object-cover object-top group- transition-transform duration-500"
                           onError={e => { (e.target as HTMLImageElement).src = getCourseThumbnail(course); }}
                         />
                         <div className="absolute top-3 left-3 flex gap-2">
-                          <span className="badge bg-white/90 text-[#22243A] backdrop-blur-sm border border-white/40 shadow-xs font-semibold">
+                          <span className="badge bg-white/90 text-text-primary backdrop-blur-sm border border-white/40 font-semibold">
                             Std {course.standard}
                           </span>
                         </div>

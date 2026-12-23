@@ -40,7 +40,7 @@ const ExamAccessPanel: React.FC<{ studentId: string; onChanged?: () => void }> =
             </button>
           </div>
         )}
-        {error && <p className="text-sm text-[#E1447A] mb-3" role="alert">{error}</p>}
+        {error && <p className="text-sm text-danger mb-3" role="alert">{error}</p>}
         {!data && !error && <p className="text-sm text-text-muted">Loading…</p>}
         {data && data.exams.length === 0 && <EmptyState icon={<KeyRound className="w-10 h-10" />} text="No Standard 1–10 Olympiad examination is listed for this student's registered standard. Use the grant button above to choose another Standard." />}
         {data && data.exams.map((r) => (
@@ -193,7 +193,7 @@ const ActionDialog: React.FC<{ mode: NonNullable<Mode>; student: ExamAccessOverv
                 {o.title}{o.purchase === 'PAID' ? ' — already paid' : (o.purchase === 'EXCEPTIONAL_ACCESS' || o.purchase === 'CREDIT_USED') ? ' — access already granted' : o.windowClosed ? ' — window closed' : ''}
               </option>)}
             </select>
-            {standard !== '' && options.length === 0 && <p className="text-xs text-[#E1447A] mt-1" role="alert" data-testid="no-exam-msg">No examination is configured for Standard {standard}, so access cannot be granted.</p>}
+            {standard !== '' && options.length === 0 && <p className="text-xs text-danger mt-1" role="alert" data-testid="no-exam-msg">No examination is configured for Standard {standard}, so access cannot be granted.</p>}
             {chosen && chosen.purchase !== 'NOT_PURCHASED' && <p className="text-xs text-text-muted mt-1">{chosen.purchase === 'PAID' ? 'This student has already paid for this examination - no exception is needed.' : 'Exceptional access is already granted for this examination.'}</p>}
           </div>
         )}
@@ -211,7 +211,7 @@ const ActionDialog: React.FC<{ mode: NonNullable<Mode>; student: ExamAccessOverv
           </label>
         )}
         <p className="text-sm text-text-secondary bg-surface-alt rounded-xl p-3 mt-3" data-testid="dialog-summary">{summary}</p>
-        {err && <p className="text-sm text-[#E1447A] mt-3" role="alert" data-testid="action-error">{err}</p>}
+        {err && <p className="text-sm text-danger mt-3" role="alert" data-testid="action-error">{err}</p>}
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-4">
           <button ref={cancelRef} type="button" className="min-h-[44px] px-4 rounded-xl border border-border-subtle text-sm font-semibold" disabled={busy} onClick={onClose} data-testid="cancel-action">Cancel</button>
           <button type="button" className="btn-primary min-h-[44px] px-5 text-sm disabled:opacity-50" disabled={!valid || busy} onClick={confirm} data-testid="confirm-action">

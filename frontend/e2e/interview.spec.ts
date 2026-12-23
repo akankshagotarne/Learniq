@@ -323,7 +323,7 @@ test.describe('completion screens (no marks before publication)', () => {
   test('test completion screen: congratulations + selected + interview date; no score anywhere', async ({ page }) => {
     await mockApi(page, 'student', (method, path) => {
       if (method === 'GET' && /^\/olympiad\/exams\/[^/]+\/result$/.test(path)) {
-        return { body: { success: true, exam: { _id: 'oly-done', title: 'Olympiad', standard: 10, totalQuestions: 60, accessMode: 'payment' }, result: { released: false, status: 'SUBMITTED', submittedAt: new Date().toISOString() }, completion: { submitted: true, submittedAt: new Date().toISOString(), interviewDate: '18 October 2026', interviewOpensAt: '2026-10-18T03:30:00.000Z', interviewSelected: true, resultsReleased: false }, certificate: null } };
+        return { body: { success: true, exam: { _id: 'oly-done', title: 'Olympiad', standard: 10, totalQuestions: 60, accessMode: 'payment' }, result: { released: false, status: 'SUBMITTED', submittedAt: '2026-10-17T10:00:00.000Z' }, completion: { submitted: true, submittedAt: '2026-10-17T10:00:00.000Z', interviewDate: '18 October 2026', interviewOpensAt: '2026-10-18T03:30:00.000Z', interviewSelected: true, resultsReleased: false }, certificate: null } };
       }
       if (method === 'GET' && /\/review$/.test(path)) return { status: 403, body: { success: false, code: 'RESULT_NOT_PUBLISHED' } };
       return undefined;

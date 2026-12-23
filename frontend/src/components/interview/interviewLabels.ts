@@ -52,10 +52,10 @@ export const staffStatusLabel = (s: InterviewStatus | 'NONE' | undefined | null)
 
 export const statusTone = (s: InterviewStatus | 'NONE' | undefined | null): string => {
   switch (s) {
-    case 'IN_PROGRESS': case 'CONNECTING': case 'APPROVED': return 'bg-[#4ADE9A]/15 text-[#15803D] dark:text-[#4ADE9A]';
-    case 'REQUESTED': case 'ASSIGNED': case 'WAITING_FOR_APPROVAL': case 'EVALUATION_PENDING': return 'bg-[#FFC24B]/15 text-[#B7791F] dark:text-[#FFC24B]';
-    case 'COMPLETED': return 'bg-[#09ACEF]/15 text-[#0369A1] dark:text-[#5AC8FA]';
-    case 'CANCELLED': case 'FAILED': return 'bg-[#FFE4EC] text-[#E1447A]';
+    case 'IN_PROGRESS': case 'CONNECTING': case 'APPROVED': return 'bg-success-soft text-success';
+    case 'REQUESTED': case 'ASSIGNED': case 'WAITING_FOR_APPROVAL': case 'EVALUATION_PENDING': return 'bg-warning-soft text-warning';
+    case 'COMPLETED': return 'bg-brand-soft text-brand-primary';
+    case 'CANCELLED': case 'FAILED': return 'bg-danger-soft text-danger';
     default: return 'bg-surface-alt text-text-muted border border-border-subtle';
   }
 };

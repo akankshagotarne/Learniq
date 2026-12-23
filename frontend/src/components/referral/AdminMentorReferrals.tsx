@@ -12,7 +12,7 @@ const M: React.FC<{ icon: React.ElementType; label: string; value: number; id: s
     <Icon className="w-5 h-5 text-brand-primary" aria-hidden /><p className="mt-2 text-2xl font-heading font-bold text-text-primary" data-testid={`mmetric-${id}-value`}>{value}</p><p className="text-xs font-semibold text-text-secondary">{label}</p>
   </div>
 );
-const Pill: React.FC<{ v: string }> = ({ v }) => <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${v === 'SUCCESSFUL' ? 'bg-[#E6F8EE] text-[#117A43] border-[#9BE0BA]' : 'bg-[#FFF4DD] text-[#8A5A00] border-[#F5D58A]'}`}>{v.charAt(0) + v.slice(1).toLowerCase()}</span>;
+const Pill: React.FC<{ v: string }> = ({ v }) => <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${v === 'SUCCESSFUL' ? 'bg-success-soft text-success border-success/40' : 'bg-warning-soft text-warning border-warning/40'}`}>{v.charAt(0) + v.slice(1).toLowerCase()}</span>;
 
 const Detail: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }) => {
   const [d, setD] = useState<AdminMentorDetail | null>(null);
@@ -24,7 +24,7 @@ const Detail: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }) 
       {d && <div className="space-y-3 text-sm">
         <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
           {[['Mentor', `${d.mentor.name} (${d.mentorId})`], ['Mentor referral code', d.mentorCode], ['Referred student', `${d.referredName} (${d.referredId})`], ['Standard/Class', std(d.standard)],
-            ['Registration date', formatISTDateTime(d.registeredAt)], ['Referral status', d.status.charAt(0) + d.status.slice(1).toLowerCase()], ['Successful on', d.successfulAt ? formatISTDateTime(d.successfulAt) : '—']].map(([k, v]) => <div key={k}><dt className="text-[11px] text-text-secondary">{k}</dt><dd className="font-medium text-text-primary break-all">{v}</dd></div>)}
+            ['Registration date', formatISTDateTime(d.registeredAt)], ['Referral status', d.status.charAt(0) + d.status.slice(1).toLowerCase()], ['Successful on', d.successfulAt ? formatISTDateTime(d.successfulAt) : '—']].map(([k, v]) => <div key={k}><dt className="text-xs text-text-secondary">{k}</dt><dd className="font-medium text-text-primary break-all">{v}</dd></div>)}
         </dl>
         <div><p className="text-xs font-semibold mb-1">Status history</p><ul className="space-y-1">{d.timeline.map((e, i) => <li key={i} className="text-xs text-text-secondary">{formatISTDateTime(e.at)} · {e.event.replace(/_/g, ' ').toLowerCase()}{e.byName ? ` · ${e.byName}` : ''}{e.reason ? ` · ${e.reason}` : ''}</li>)}</ul></div>
       </div>}
@@ -68,19 +68,19 @@ const AdminMentorReferrals: React.FC = () => {
         <input aria-label="Search mentor, referral code or student name/ID" placeholder="Search mentor, referral code or student name/ID" value={f.q} onChange={set('q')} className={`${selectCls} col-span-2 lg:col-span-4`} data-testid="mm-search" />
         <select aria-label="Referral Status" value={f.status} onChange={set('status')} className={selectCls} data-testid="mm-status"><option value="">All statuses</option><option value="PENDING">Pending</option><option value="SUCCESSFUL">Successful</option></select>
         <select aria-label="Student Standard" value={f.standard} onChange={set('standard')} className={selectCls} data-testid="mm-standard"><option value="">Student Standard</option>{STANDARDS.map(n => <option key={n} value={n}>Std {n}</option>)}<option value="99">Others</option></select>
-        <label className="text-[11px] text-text-secondary">Registration Date From<input type="date" value={f.from} onChange={set('from')} className={selectCls} /></label>
-        <label className="text-[11px] text-text-secondary">Registration Date To<input type="date" value={f.to} onChange={set('to')} className={selectCls} /></label>
+        <label className="text-xs text-text-secondary">Registration Date From<input type="date" value={f.from} onChange={set('from')} className={selectCls} /></label>
+        <label className="text-xs text-text-secondary">Registration Date To<input type="date" value={f.to} onChange={set('to')} className={selectCls} /></label>
       </div>
       {err && <ErrorBox message={err} onRetry={load} />}
       {loading ? <Busy /> : !err && rows.length === 0 ? <p className="text-center text-sm text-text-muted py-12" data-testid="mm-empty">No mentor referrals found.</p> : !err && (
         <div className="overflow-x-auto rounded-card border border-border-subtle">
-          <table className="w-full text-sm min-w-[820px]"><thead className="bg-surface-alt text-left text-[11px] uppercase text-text-secondary"><tr>{['#', 'Mentor Name', 'Mentor ID / Referral Code', 'Referred Student Name', 'Student ID', 'Standard/Class', 'Registration Date', 'Referral Status', 'Actions'].map(h => <th key={h} scope="col" className="px-3 py-2.5 font-semibold">{h}</th>)}</tr></thead>
+          <table className="w-full text-sm min-w-[820px]"><thead className="bg-surface-alt text-left text-xs uppercase text-text-secondary"><tr>{['#', 'Mentor Name', 'Mentor ID / Referral Code', 'Referred Student Name', 'Student ID', 'Standard/Class', 'Registration Date', 'Referral Status', 'Actions'].map(h => <th key={h} scope="col" className="px-3 py-2.5 font-semibold">{h}</th>)}</tr></thead>
             <tbody>{rows.map((r, i) => (
               <tr key={r.id} className="border-t border-border-subtle" data-testid="mm-row">
                 <td className="px-3 py-2">{(page - 1) * LIMIT + i + 1}</td>
                 <td className="px-3 py-2 font-medium">{r.mentorName}</td>
-                <td className="px-3 py-2"><p className="font-mono text-[11px]">{r.mentorCode}</p><p className="text-[10px] text-text-muted font-mono">{r.mentorId.slice(-8)}</p></td>
-                <td className="px-3 py-2 font-medium">{r.referredName}</td><td className="px-3 py-2 font-mono text-[11px]">{r.referredId.slice(-8)}</td>
+                <td className="px-3 py-2"><p className="font-mono text-xs">{r.mentorCode}</p><p className="text-xs text-text-muted font-mono">{r.mentorId.slice(-8)}</p></td>
+                <td className="px-3 py-2 font-medium">{r.referredName}</td><td className="px-3 py-2 font-mono text-xs">{r.referredId.slice(-8)}</td>
                 <td className="px-3 py-2">{std(r.standard)}</td><td className="px-3 py-2 whitespace-nowrap">{formatISTDate(r.registeredAt)}</td>
                 <td className="px-3 py-2"><Pill v={r.status} /></td>
                 <td className="px-3 py-2"><button onClick={() => setOpen(r.id)} className="text-xs font-semibold text-brand-primary" data-testid="mm-view">View Details</button></td>

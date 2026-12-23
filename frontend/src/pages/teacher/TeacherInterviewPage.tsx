@@ -85,11 +85,11 @@ const TeacherInterviewPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-6">
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Interview</h1>
-            <p className="text-text-secondary text-sm mt-1">Students who paid and submitted their Olympiad exam. You can interview one student at a time.</p>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title">Interview</h1>
+            <p className="text-text-secondary text-sm mt-0.5">Students who paid and submitted their Olympiad exam. You can interview one student at a time.</p>
           </div>
 
           {dir?.myActive && (
@@ -100,7 +100,7 @@ const TeacherInterviewPage: React.FC = () => {
           )}
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
-            {stats.map((s) => <div key={s.label} className="card-soft p-3 rounded-xl border border-border-subtle"><p className="text-[11px] text-text-muted">{s.label}</p><p className="font-heading font-bold text-xl text-text-primary">{s.value}</p></div>)}
+            {stats.map((s) => <div key={s.label} className="card-soft p-3 rounded-xl border border-border-subtle"><p className="text-xs text-text-muted">{s.label}</p><p className="font-heading font-bold text-xl text-text-primary">{s.value}</p></div>)}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 mb-5">
@@ -129,7 +129,7 @@ const TeacherInterviewPage: React.FC = () => {
                 <article key={r.student._id + r.exam._id} className="card-soft rounded-2xl border border-border-subtle p-4" data-testid="interview-row">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">{studentCell(r)}</div>
-                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusTone(r.interviewStatus)}`}>{staffStatusLabel(r.interviewStatus)}</span>
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusTone(r.interviewStatus)}`}>{staffStatusLabel(r.interviewStatus)}</span>
                   </div>
                   <dl className="mt-3 grid grid-cols-1 gap-1 text-xs text-text-secondary">
                     <div><dt className="inline text-text-muted">Submitted: </dt><dd className="inline">Submitted · {fmtDateTime(r.submission.submittedAt)}</dd></div>
@@ -142,7 +142,7 @@ const TeacherInterviewPage: React.FC = () => {
             </div>
             <div className="hidden md:block card-soft rounded-2xl border border-border-subtle overflow-x-auto">
               <table className="w-full text-sm" data-testid="interview-table">
-                <thead><tr className="text-left text-[11px] uppercase tracking-wide text-text-muted border-b border-border-subtle">
+                <thead><tr className="text-left text-xs text-text-muted border-b border-border-subtle">
                   {['Student', 'Submitted', 'Request', 'Teacher', 'Marks', 'Action'].map((h) => <th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}
                 </tr></thead>
                 <tbody>
@@ -150,7 +150,7 @@ const TeacherInterviewPage: React.FC = () => {
                     <tr key={r.student._id + r.exam._id} className="border-b border-border-subtle last:border-0 align-middle" data-testid="interview-row">
                       <td className="px-4 py-3 max-w-[220px]">{studentCell(r)}</td>
                       <td className="px-4 py-3 text-text-secondary">Submitted · {fmtDateTime(r.submission.submittedAt)}</td>
-                      <td className="px-4 py-3"><span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusTone(r.interviewStatus)}`}>{staffStatusLabel(r.interviewStatus)}</span></td>
+                      <td className="px-4 py-3"><span className={`text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusTone(r.interviewStatus)}`}>{staffStatusLabel(r.interviewStatus)}</span></td>
                       <td className="px-4 py-3 text-text-secondary">{teacherOf(r)}</td>
                       <td className="px-4 py-3 text-text-secondary whitespace-nowrap" data-testid="row-marks">{marksOf(r)}</td>
                       <td className="px-4 py-3">{action(r)}</td>

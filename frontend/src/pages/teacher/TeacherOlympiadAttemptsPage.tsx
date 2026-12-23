@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import {
-  Trophy, ArrowLeft, Users, CheckCircle2, Clock,
-  AlertTriangle, Search, Filter, ShieldCheck,
-  Award, Eye, RefreshCw, BarChart2, Radio
-} from 'lucide-react';
+import { Trophy, ArrowLeft, Users, CheckCircle2, Clock, AlertTriangle, Search, Filter, ShieldCheck, Eye, RefreshCw, Radio } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import { ProctoringBadges, ProctoringReviewDialog } from '../../proctoring/ProctoringReview';
 import { olympiadApi, olympiadErrorMessage } from '../../services/olympiad';
@@ -93,10 +89,10 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
   const getGradeBadge = (grade?: string | null) => {
     if (!grade) return <span className="text-text-muted">—</span>;
     const styles: Record<string, string> = {
-      'A+': 'bg-[#DCFCE7] text-[#16A34A] border-[#4ADE9A]/30',
-      'A': 'bg-[#E0F2FE] text-[#0284C7] border-[#38BDF8]/30',
-      'B+': 'bg-[#FEF3C7] text-[#D97706] border-[#FBBF24]/30',
-      'B': 'bg-[#EDE9FE] text-[#6C63F2] border-[#818CF8]/30',
+      'A+': 'bg-success-soft text-success border-success/30',
+      'A': 'bg-brand-soft text-brand-primary border-brand-primary/30',
+      'B+': 'bg-warning-soft text-warning border-warning/30',
+      'B': 'bg-brand-soft text-brand-primary border-brand-primary/30',
     };
     return (
       <span className={`px-2 py-0.5 rounded-md text-xs font-bold border ${styles[grade] || 'bg-surface-alt text-text-secondary'}`}>
@@ -108,8 +104,8 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
           {/* Back link */}
           <Link
             to="/teacher/exams"
@@ -123,21 +119,21 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="badge-primary text-[10px] py-0.5 px-2 flex items-center gap-1 font-bold">
-                    <Trophy className="w-3 h-3 text-[#FFC24B]" /> Olympiad Examination
+                  <span className="badge-primary text-xs py-0.5 px-2 flex items-center gap-1 font-bold">
+                    <Trophy className="w-3 h-3 text-warning" /> Olympiad Examination
                   </span>
                   {exam && (
-                    <span className="badge-subject-math text-[10px] py-0.5 px-2 font-bold">
+                    <span className="badge-subject-math text-xs py-0.5 px-2 font-bold">
                       Standard {exam.standard}
                     </span>
                   )}
                   {exam?.proctoring?.enabled && (
-                    <span className="badge-secondary text-[10px] py-0.5 px-2 flex items-center gap-1 font-bold text-[#4ADE9A]">
+                    <span className="badge-secondary text-xs py-0.5 px-2 flex items-center gap-1 font-bold text-success">
                       <ShieldCheck className="w-3 h-3" /> Proctored
                     </span>
                   )}
                 </div>
-                <h1 className="font-heading font-bold text-xl sm:text-2xl text-text-primary">
+                <h1 className="page-title">
                   {exam?.title || 'Olympiad Examination Attempts'}
                 </h1>
                 <p className="text-text-secondary text-xs sm:text-sm mt-1">
@@ -158,7 +154,7 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
           {/* Summary Metric Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#6C63F2]/10 text-brand-primary flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center font-bold">
                 <Users className="w-5 h-5" />
               </div>
               <div>
@@ -168,7 +164,7 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
             </div>
 
             <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#4ADE9A]/15 text-[#4ADE9A] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-success-soft text-success flex items-center justify-center font-bold">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
@@ -178,7 +174,7 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
             </div>
 
             <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#FFC24B]/15 text-[#FFC24B] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-warning-soft text-warning flex items-center justify-center font-bold">
                 <Clock className="w-5 h-5" />
               </div>
               <div>
@@ -189,13 +185,13 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
 
             <div className="card-soft p-4 flex items-center gap-3 bg-surface">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold ${
-                flaggedCount > 0 ? 'bg-[#FFE4EC] text-[#E1447A]' : 'bg-surface-alt text-text-muted'
+                flaggedCount > 0 ? 'bg-danger-soft text-danger' : 'bg-surface-alt text-text-muted'
               }`}>
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
                 <p className="text-xs text-text-muted">Flagged for Review</p>
-                <p className={`text-xl font-heading font-bold ${flaggedCount > 0 ? 'text-[#E1447A]' : 'text-text-primary'}`}>
+                <p className={`text-xl font-heading font-bold ${flaggedCount > 0 ? 'text-danger' : 'text-text-primary'}`}>
                   {flaggedCount}
                 </p>
               </div>
@@ -239,7 +235,7 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
           </div>
 
           {/* Attempts Table */}
-          <div className="card-soft rounded-2xl overflow-hidden bg-surface border border-border-subtle shadow-sm">
+          <div className="card-soft rounded-2xl overflow-hidden bg-surface border border-border-subtle">
             {loading ? (
               <div className="p-12 text-center">
                 <div className="w-10 h-10 border-3 border-brand-primary/30 border-t-brand-primary rounded-full animate-spin mx-auto mb-3" />
@@ -247,7 +243,7 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
               </div>
             ) : error ? (
               <div className="p-12 text-center">
-                <AlertTriangle className="w-8 h-8 text-[#E1447A] mx-auto mb-2" />
+                <AlertTriangle className="w-8 h-8 text-danger mx-auto mb-2" />
                 <p className="text-text-primary text-sm font-semibold mb-2">{error}</p>
                 <button onClick={fetchData} className="btn-secondary text-xs py-1.5 px-4 rounded-xl">
                   Try Again
@@ -260,9 +256,9 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
                   : 'No student attempts recorded for this Olympiad examination yet.'}
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                 <table className="w-full text-xs text-left min-w-[850px]">
-                  <thead className="bg-surface-alt text-text-muted uppercase text-[10px] tracking-wider font-semibold">
+                  <thead className="bg-surface-alt text-text-muted uppercase text-xs tracking-wider font-semibold">
                     <tr>
                       <th className="p-3.5">#</th>
                       <th className="p-3.5">Student</th>
@@ -285,12 +281,12 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
                           <td className="p-3.5 text-text-muted">{idx + 1}</td>
                           <td className="p-3.5">
                             <p className="font-semibold text-text-primary text-xs">{attempt.student?.name || 'Unknown Student'}</p>
-                            <p className="text-[11px] text-text-muted">{attempt.student?.email || '—'}</p>
+                            <p className="text-xs text-text-muted">{attempt.student?.email || '—'}</p>
                           </td>
                           <td className="p-3.5">
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                isDone ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#FEF3C7] text-[#D97706]'
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                isDone ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'
                               }`}
                             >
                               {isDone ? 'Completed' : 'In progress'}
@@ -302,7 +298,7 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
                                 <span className="font-bold text-text-primary text-xs">
                                   {attempt.score}/{attempt.totalMarks}
                                 </span>
-                                <span className="text-text-muted text-[11px] ml-1.5">
+                                <span className="text-text-muted text-xs ml-1.5">
                                   ({attempt.percentage}%)
                                 </span>
                               </div>
@@ -316,19 +312,19 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
                           </td>
                           <td className="p-3.5">
                             {isDone ? (
-                              <div className="text-[11px] text-text-secondary">
+                              <div className="text-xs text-text-secondary">
                                 <span>Submitted</span>
-                                <p className="text-text-muted text-[10px]">
+                                <p className="text-text-muted text-xs">
                                   {attempt.submittedAt ? formatISTDateTime(attempt.submittedAt) : '—'}
                                 </p>
                               </div>
                             ) : attempt.isInactive ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FEF3C7] text-[#D97706] border border-[#FBBF24]/30">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-warning-soft text-warning border border-warning/30">
                                 <Clock className="w-3 h-3" /> Inactive ({idleMins}m idle)
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#DCFCE7] text-[#16A34A] border border-[#4ADE9A]/30">
-                                <Radio className="w-3 h-3 text-[#16A34A] animate-pulse" /> Active now
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-success-soft text-success border border-success/30">
+                                <Radio className="w-3 h-3 text-success animate-pulse" /> Active now
                               </span>
                             )}
                           </td>
@@ -340,13 +336,13 @@ const TeacherOlympiadAttemptsPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setReviewSession(attempt.proctoring.sessionId)}
-                                className="btn-secondary text-[11px] py-1 px-2.5 rounded-lg font-bold inline-flex items-center gap-1 hover:text-brand-primary"
+                                className="btn-secondary text-xs py-1 px-2.5 rounded-lg font-bold inline-flex items-center gap-1 hover:text-brand-primary"
                               >
                                 <Eye className="w-3 h-3 text-brand-primary" />
                                 {attempt.proctoring.reviewRequired ? 'Review' : 'View'}
                               </button>
                             ) : (
-                              <span className="text-text-muted text-[11px]">No proctoring</span>
+                              <span className="text-text-muted text-xs">No proctoring</span>
                             )}
                           </td>
                         </tr>

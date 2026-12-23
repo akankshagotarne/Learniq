@@ -47,8 +47,8 @@ const ConfirmClear: React.FC<{ pending: NonNullable<Pending>; studentName: strin
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="clear-title" data-testid="clear-modal">
       <div className="absolute inset-0 bg-black/60" />
-      <div className={`relative w-full max-w-md rounded-2xl bg-page p-5 shadow-2xl border-2 ${isAll ? 'border-[#BE123C]' : 'border-border-subtle'}`}>
-        <h2 id="clear-title" className={`font-heading font-bold text-lg flex items-center gap-2 ${isAll ? 'text-[#BE123C]' : 'text-text-primary'}`}>
+      <div className={`relative w-full max-w-md rounded-2xl bg-page p-5 shadow-2xl border-2 ${isAll ? 'border-danger' : 'border-border-subtle'}`}>
+        <h2 id="clear-title" className={`font-heading font-bold text-lg flex items-center gap-2 ${isAll ? 'text-danger' : 'text-text-primary'}`}>
           <AlertTriangle className="w-5 h-5" aria-hidden /> {isAll ? 'Clear All Olympiad Records?' : 'Clear This Olympiad Exam?'}
         </h2>
         <dl className="mt-3 text-sm space-y-1">
@@ -66,16 +66,16 @@ const ConfirmClear: React.FC<{ pending: NonNullable<Pending>; studentName: strin
             </>
           )}
         </dl>
-        <p className={`mt-3 text-sm rounded-lg px-3 py-2 ${isAll ? 'bg-[#FFE4EC] text-[#9D174D] font-semibold' : 'bg-surface-alt text-text-secondary'}`}>
+        <p className={`mt-3 text-sm rounded-lg px-3 py-2 ${isAll ? 'bg-danger-soft text-danger font-semibold' : 'bg-surface-alt text-text-secondary'}`}>
           {isAll
             ? 'This permanently removes this student’s Olympiad attempts, submissions and results for every exam listed above. This cannot be undone.'
             : 'This will clear the selected examination registration and its associated exam-attempt data. The student’s other examinations and account will remain unchanged.'}
         </p>
         <p className="mt-2 text-xs text-text-muted">Student account, payments, certificates and other students are never changed.{isAll && regs.some(r => r.clear?.blocked) ? ' Exams that are protected (see the list) will be skipped.' : ''}</p>
-        {error && <p className="mt-3 text-sm rounded-lg bg-[#FFE4EC] text-[#9D174D] px-3 py-2" role="alert" data-testid="clear-error">{error}</p>}
+        {error && <p className="mt-3 text-sm rounded-lg bg-danger-soft text-danger px-3 py-2" role="alert" data-testid="clear-error">{error}</p>}
         <div className="mt-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
           <button ref={cancelRef} onClick={onCancel} disabled={busy} className="px-4 py-2 rounded-xl border border-border-subtle bg-surface text-sm font-semibold text-text-primary disabled:opacity-50">Cancel</button>
-          <button onClick={onConfirm} disabled={busy} data-testid="clear-confirm" className="px-4 py-2 rounded-xl bg-[#BE123C] text-white text-sm font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-2">
+          <button onClick={onConfirm} disabled={busy} data-testid="clear-confirm" className="px-4 py-2 rounded-xl bg-danger-fill text-white text-sm font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-2">
             {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />} {isAll ? 'Clear All Olympiad Records' : 'Clear This Exam'}
           </button>
         </div>
@@ -105,10 +105,10 @@ const RecordsTable: React.FC<{ regs: DetailRegistration[]; selectedExamId?: stri
           </dl>
           <div className="mt-2.5">
             {r.clear?.blocked ? (
-              <p className="rounded-lg bg-[#FFEDD5] text-[#C2410C] px-2.5 py-1.5" data-testid="records-blocked">Cannot be cleared yet: {r.clear.blockerMessage}</p>
+              <p className="rounded-lg bg-warning-soft text-warning px-2.5 py-1.5" data-testid="records-blocked">Cannot be cleared yet: {r.clear.blockerMessage}</p>
             ) : (
               <button onClick={() => onClearExam(r)} disabled={disabled || !r.clear} data-testid="clear-exam-btn"
-                className="inline-flex items-center gap-1.5 font-semibold px-3 py-1.5 rounded-lg border border-[#BE123C] text-[#BE123C] hover:bg-[#FFE4EC] disabled:opacity-50">
+                className="inline-flex items-center gap-1.5 font-semibold px-3 py-1.5 rounded-lg border border-danger text-danger hover:bg-danger-soft disabled:opacity-50">
                 <Trash2 className="w-3.5 h-3.5" aria-hidden /> Clear Exam Data
               </button>
             )}
@@ -152,7 +152,7 @@ const RegistrationView: React.FC<{ reg: DetailRegistration }> = ({ reg }) => (
     )}
 
     {reg.needsReview && (
-      <p className="text-xs rounded-lg bg-[#FFEDD5] text-[#C2410C] px-3 py-2 flex items-start gap-1.5" data-testid="drawer-review">
+      <p className="text-xs rounded-lg bg-warning-soft text-warning px-3 py-2 flex items-start gap-1.5" data-testid="drawer-review">
         <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden /> {FLAG_LABEL.ATTEMPT_WITHOUT_REGISTRATION}. Nothing was changed.
       </p>
     )}
@@ -216,9 +216,9 @@ const StudentDrawer: React.FC<Props> = ({ studentId, examId, onClose, onChanged 
         </div>
         {loading && <div className="flex items-center justify-center gap-2 py-16 text-sm text-text-secondary"><Loader2 className="w-5 h-5 animate-spin" /> Loading student…</div>}
         {!loading && error && (
-          <div className="rounded-xl border border-[#F9A8C0] bg-[#FFE4EC] p-4 text-sm text-[#9D174D]" role="alert">
+          <div className="rounded-xl border border-danger/30 bg-danger-soft p-4 text-sm text-danger" role="alert">
             <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="w-4 h-4" /> {error}</p>
-            <button onClick={() => void load()} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-border-subtle text-text-primary"><RefreshCw className="w-3.5 h-3.5" /> Retry</button>
+            <button onClick={() => void load()} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-border-subtle text-text-primary"><RefreshCw className="w-3.5 h-3.5" /> Retry</button>
           </div>
         )}
         {!loading && !error && s && (
@@ -232,13 +232,13 @@ const StudentDrawer: React.FC<Props> = ({ studentId, examId, onClose, onChanged 
               <Row label="Standard">{s.standard ? `Std ${s.standard}` : dash}</Row>
               <Row label="School / college">{s.school || <span className="text-text-muted">Not recorded</span>}</Row>
             </Section>
-            {notice && <p className="mb-3 text-sm rounded-xl bg-[#DCFCE7] text-[#166534] px-3 py-2 flex items-start gap-2" role="status" data-testid="clear-success"><CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden /> {notice}</p>}
+            {notice && <p className="mb-3 text-sm rounded-xl bg-success-soft text-success px-3 py-2 flex items-start gap-2" role="status" data-testid="clear-success"><CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden /> {notice}</p>}
             <div className="flex items-center justify-between gap-2 mb-2">
               <h3 className="font-heading font-semibold text-sm text-text-primary">Olympiad Records / Exam History ({regs.length})</h3>
               {regs.some(r => r.clear && !r.clear.blocked) && (
                 <button onClick={() => { setClearError(null); setPending({ kind: 'all' }); }} disabled={busy} data-testid="clear-all-btn"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border-2 border-[#BE123C] text-[#BE123C] hover:bg-[#FFE4EC] disabled:opacity-50">
-                  <Trash2 className="w-3.5 h-3.5" aria-hidden /> 🗑️ Clear Olympiad Records
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border-2 border-danger text-danger hover:bg-danger-soft disabled:opacity-50">
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden /> Clear Olympiad Records
                 </button>
               )}
             </div>

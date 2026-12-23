@@ -13,7 +13,7 @@ const SocietyDetails: React.FC<{ compact?: boolean; headingLevel?: 'h2' | 'h3' }
       <div className="flex items-center gap-4 mb-6">
         <img src={SOCIETY.emblem} alt={`${SOCIETY.name} emblem`} width={72} height={72} loading="lazy" className="w-16 h-16 sm:w-[72px] sm:h-[72px] object-contain flex-shrink-0 rounded-full bg-white" />
         <div className="min-w-0">
-          <H id="society-details-title" className="font-heading font-bold text-lg sm:text-xl text-text-primary uppercase tracking-wide" itemProp="name">{SOCIETY.name}</H>
+          <H id="society-details-title" className="font-heading font-bold text-lg sm:text-xl text-text-primary" itemProp="name">{SOCIETY.name}</H>
           <p className="text-text-secondary text-xs sm:text-sm">{compact ? 'Registered office & contact of the society LearnIQ operates under' : 'Official organisation details'}</p>
         </div>
       </div>
@@ -21,7 +21,7 @@ const SocietyDetails: React.FC<{ compact?: boolean; headingLevel?: 'h2' | 'h3' }
       <div className="grid gap-6 md:grid-cols-2">
         {!compact && (
           <div>
-            <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-secondary mb-3"><FileBadge2 className="w-4 h-4 text-brand-primary" aria-hidden="true" /> Registration</h4>
+            <h4 className="flex items-center gap-2 text-xs font-semibold text-text-secondary mb-3"><FileBadge2 className="w-4 h-4 text-brand-primary" aria-hidden="true" /> Registration</h4>
             <dl className="space-y-3 text-sm" data-testid="society-registrations">
               <div>
                 <dt className="text-text-muted text-xs">Organisation</dt>
@@ -44,19 +44,19 @@ const SocietyDetails: React.FC<{ compact?: boolean; headingLevel?: 'h2' | 'h3' }
         )}
 
         <div>
-          <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-secondary mb-3"><Building2 className="w-4 h-4 text-brand-primary" aria-hidden="true" /> Registered Office</h4>
+          <h4 className="flex items-center gap-2 text-xs font-semibold text-text-secondary mb-3"><Building2 className="w-4 h-4 text-brand-primary" aria-hidden="true" /> Registered Office</h4>
           <address className="not-italic text-sm text-text-primary leading-relaxed flex gap-2" data-testid="society-address" itemProp="address">
             <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0 text-brand-secondary" aria-hidden="true" />
             <span>{SOCIETY.office.lines.map((l, i) => <React.Fragment key={l}>{l}{i < SOCIETY.office.lines.length - 1 ? ',' : '.'}<br /></React.Fragment>)}</span>
           </address>
 
-          {!compact && <><h4 className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-2 mt-5">Society contact</h4><SocietyContacts /></>}
+          {!compact && <><h4 className="text-xs font-semibold text-text-secondary mb-2 mt-5">Society contact</h4><SocietyContacts /></>}
         </div>
         {compact && (
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-3">Society contact</h4>
+            <h4 className="text-xs font-semibold text-text-secondary mb-3">Society contact</h4>
             <SocietyContacts />
-            <p className="text-[11px] text-text-muted mt-4">For help with your LearnIQ account, exams or interviews, please use LearnIQ Support above.</p>
+            <p className="text-xs text-text-muted mt-4">For help with your LearnIQ account, exams or interviews, please use LearnIQ Support above.</p>
           </div>
         )}
       </div>

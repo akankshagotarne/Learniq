@@ -51,8 +51,8 @@ export const STATUS_LABEL: Record<EventStatus, string> = {
   live: 'Live', completed: 'Completed', cancelled: 'Cancelled',
 };
 export const STATUS_CLS: Record<EventStatus, string> = {
-  draft: 'bg-gray-100 text-gray-700', upcoming: 'bg-blue-50 text-blue-700', registration_open: 'bg-indigo-50 text-indigo-700',
-  registration_closed: 'bg-amber-50 text-amber-800', live: 'bg-emerald-50 text-emerald-700', completed: 'bg-slate-100 text-slate-700', cancelled: 'bg-red-50 text-red-700',
+  draft: 'bg-surface-alt text-text-secondary', upcoming: 'bg-brand-soft text-brand-primary', registration_open: 'bg-brand-soft text-brand-primary',
+  registration_closed: 'bg-warning-soft text-warning', live: 'bg-success-soft text-success', completed: 'bg-surface-alt text-text-secondary', cancelled: 'bg-danger-soft text-danger',
 };
 
 export const eventsApi = {

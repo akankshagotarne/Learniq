@@ -2,11 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ProctoringSettings, { policyPayload } from '../../proctoring/ProctoringSettings';
 import { DEFAULT_PROCTORING_POLICY, ProctoringPolicy } from '../../proctoring/types';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import {
-  ClipboardList, Plus, Trash2, ArrowUp, ArrowDown, Check,
-  Save, Globe, ChevronLeft, HelpCircle, AlertCircle, Clock,
-  Award, Sparkles, BookOpen, Layers
-} from 'lucide-react';
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, Globe, ChevronLeft, HelpCircle, Clock, BookOpen } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
 import { ExamQuestion } from '../../types';
@@ -243,22 +239,22 @@ const ExamBuilderPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
+      <main className="app-main">
         <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
           {/* Top Bar Navigation */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
             <div>
               <Link
                 to="/teacher/exams"
-                className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text-primary mb-2 transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-muted hover:text-text-primary mb-1"
               >
                 <ChevronLeft className="w-4 h-4" /> Back to Exams
               </Link>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">
-                {isEditing ? 'Edit Examination' : 'Author New Examination'}
+              <h1 className="page-title">
+                {isEditing ? 'Edit exam' : 'New exam'}
               </h1>
               <p className="text-xs text-text-secondary mt-0.5">
-                Configure parameters, author MCQ questions, and set scoring rules
+                Add the details, the rules and the questions.
               </p>
             </div>
 
@@ -277,7 +273,7 @@ const ExamBuilderPage: React.FC = () => {
                 type="button"
                 onClick={() => handleSave(true)}
                 disabled={saving}
-                className="btn-primary text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 font-bold shadow-md shadow-brand-primary/20"
+                className="btn-primary text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 font-bold"
               >
                 <Globe className="w-3.5 h-3.5" /> Publish Exam
               </button>
@@ -287,15 +283,15 @@ const ExamBuilderPage: React.FC = () => {
           {/* Quick Metrics Bar */}
           <div className="grid grid-cols-3 gap-3">
             <div className="card-soft p-3 rounded-xl border border-border-subtle text-center bg-surface">
-              <span className="text-[10px] text-text-muted block">Total Questions</span>
+              <span className="text-xs text-text-muted block">Total Questions</span>
               <span className="text-lg font-bold text-text-primary">{questions.length}</span>
             </div>
             <div className="card-soft p-3 rounded-xl border border-border-subtle text-center bg-surface">
-              <span className="text-[10px] text-text-muted block">Total Marks</span>
-              <span className="text-lg font-bold text-[#FFC24B]">{totalMarks}</span>
+              <span className="text-xs text-text-muted block">Total Marks</span>
+              <span className="text-lg font-bold text-warning">{totalMarks}</span>
             </div>
             <div className="card-soft p-3 rounded-xl border border-border-subtle text-center bg-surface">
-              <span className="text-[10px] text-text-muted block">Duration</span>
+              <span className="text-xs text-text-muted block">Duration</span>
               <span className="text-lg font-bold text-brand-primary">{durationMinutes} mins</span>
             </div>
           </div>
@@ -308,25 +304,25 @@ const ExamBuilderPage: React.FC = () => {
 
             <div className="space-y-4 text-xs">
               <div>
-                <label className="font-bold text-text-primary block mb-1">
-                  Exam Title <span className="text-[#E1447A]">*</span>
+                <label htmlFor="exam-f1" className="font-bold text-text-primary block mb-1">
+                  Exam Title <span className="text-danger">*</span>
                 </label>
-                <input
+                <input id="exam-f1"
                   type="text"
                   placeholder="e.g. Chapter 4: Quadratic Equations Assessment"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
-                  className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                  className="input-field"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="font-bold text-text-primary block mb-1">Standard / Grade</label>
-                  <select
+                  <label htmlFor="exam-f2" className="font-bold text-text-primary block mb-1">Standard / Grade</label>
+                  <select id="exam-f2"
                     value={standard}
                     onChange={e => setStandard(parseInt(e.target.value))}
-                    className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                    className="input-field"
                   >
                     {[...Array(10)].map((_, i) => (
                       <option key={i + 1} value={i + 1}>
@@ -337,11 +333,11 @@ const ExamBuilderPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="font-bold text-text-primary block mb-1">Subject</label>
-                  <select
+                  <label htmlFor="exam-f3" className="font-bold text-text-primary block mb-1">Subject</label>
+                  <select id="exam-f3"
                     value={subject}
                     onChange={e => setSubject(e.target.value)}
-                    className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                    className="input-field"
                   >
                     {SUBJECT_OPTIONS.map(s => (
                       <option key={s} value={s}>
@@ -352,36 +348,36 @@ const ExamBuilderPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="font-bold text-text-primary block mb-1">Chapter / Unit</label>
-                  <input
+                  <label htmlFor="exam-f4" className="font-bold text-text-primary block mb-1">Chapter / Unit</label>
+                  <input id="exam-f4"
                     type="text"
                     placeholder="e.g. Quadratic Equations"
                     value={chapter}
                     onChange={e => setChapter(e.target.value)}
-                    className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                    className="input-field"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-bold text-text-primary block mb-1">Description</label>
-                <textarea
+                <label htmlFor="exam-f5" className="font-bold text-text-primary block mb-1">Description</label>
+                <textarea id="exam-f5"
                   rows={2}
                   placeholder="Brief synopsis of topics covered..."
                   value={description}
                   onChange={e => setDescription(e.target.value)}
-                  className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                  className="input-field"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-text-primary block mb-1">Student Instructions</label>
-                <textarea
+                <label htmlFor="exam-f6" className="font-bold text-text-primary block mb-1">Student Instructions</label>
+                <textarea id="exam-f6"
                   rows={2}
                   placeholder="Special instructions displayed before the exam begins..."
                   value={instructions}
                   onChange={e => setInstructions(e.target.value)}
-                  className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                  className="input-field"
                 />
               </div>
             </div>
@@ -390,40 +386,40 @@ const ExamBuilderPage: React.FC = () => {
           {/* SECTION 2: Rules, Timing & Scoring */}
           <div className="card-soft p-6 rounded-2xl border border-border-subtle bg-surface space-y-4">
             <h3 className="font-heading font-bold text-base text-text-primary flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#5AC8FA]" /> Rules, Timing & Scoring
+              <Clock className="w-4 h-4 text-brand-primary" /> Rules, Timing & Scoring
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <label className="font-bold text-text-primary block mb-1">
-                  Duration (Minutes) <span className="text-[#E1447A]">*</span>
+                <label htmlFor="exam-f7" className="font-bold text-text-primary block mb-1">
+                  Duration (Minutes) <span className="text-danger">*</span>
                 </label>
-                <input
+                <input id="exam-f7"
                   type="number"
                   min={1}
                   value={durationMinutes}
                   onChange={e => setDurationMinutes(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                  className="input-field"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-text-primary block mb-1">Passing Marks</label>
-                <input
+                <label htmlFor="exam-f8" className="font-bold text-text-primary block mb-1">Passing Marks</label>
+                <input id="exam-f8"
                   type="number"
                   min={0}
                   value={passingMarks}
                   onChange={e => setPassingMarks(Math.max(0, parseInt(e.target.value) || 0))}
-                  className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                  className="input-field"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-text-primary block mb-1">Attempt Limit</label>
-                <select
+                <label htmlFor="exam-f9" className="font-bold text-text-primary block mb-1">Attempt Limit</label>
+                <select id="exam-f9"
                   value={attemptLimit}
                   onChange={e => setAttemptLimit(parseInt(e.target.value))}
-                  className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                  className="input-field"
                 >
                   <option value={1}>1 Attempt (Strict)</option>
                   <option value={2}>2 Attempts</option>
@@ -445,7 +441,7 @@ const ExamBuilderPage: React.FC = () => {
                 />
                 <label htmlFor="negMarkToggle" className="cursor-pointer">
                   <span className="font-bold text-text-primary block">Enable Negative Marking</span>
-                  <span className="text-text-muted text-[11px]">
+                  <span className="text-text-muted text-xs">
                     Deduct marks for incorrect answers. Unanswered questions remain unaffected.
                   </span>
                 </label>
@@ -454,7 +450,7 @@ const ExamBuilderPage: React.FC = () => {
               {negativeMarking && (
                 <div className="flex items-center gap-2 self-end sm:self-auto">
                   <span className="text-text-secondary font-medium">Deduct per wrong answer:</span>
-                  <select
+                  <select aria-label="Marks deducted for each wrong answer"
                     value={negativeMarkValue}
                     onChange={e => setNegativeMarkValue(parseFloat(e.target.value))}
                     className="p-1.5 bg-surface border border-border-subtle rounded-lg text-text-primary font-bold focus:outline-none focus:border-brand-primary"
@@ -470,26 +466,26 @@ const ExamBuilderPage: React.FC = () => {
             {/* Scheduling Window */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2">
               <div>
-                <label className="font-bold text-text-primary block mb-1">
+                <label htmlFor="exam-f10" className="font-bold text-text-primary block mb-1">
                   Scheduled Start (Optional)
                 </label>
-                <input
+                <input id="exam-f10"
                   type="datetime-local"
                   value={scheduledStart}
                   onChange={e => setScheduledStart(e.target.value)}
-                  className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                  className="input-field"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-text-primary block mb-1">
+                <label htmlFor="exam-f11" className="font-bold text-text-primary block mb-1">
                   Scheduled Deadline / Expiry (Optional)
                 </label>
-                <input
+                <input id="exam-f11"
                   type="datetime-local"
                   value={scheduledEnd}
                   onChange={e => setScheduledEnd(e.target.value)}
-                  className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                  className="input-field"
                 />
               </div>
             </div>
@@ -571,7 +567,7 @@ const ExamBuilderPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDeleteQuestion(qIndex)}
-                      className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#E1447A] hover:bg-[#E1447A]/10 transition-colors"
+                      className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-danger hover:bg-danger-soft transition-colors"
                       title="Delete question"
                       aria-label={`Delete question ${qIndex + 1}`}
                     >
@@ -582,21 +578,21 @@ const ExamBuilderPage: React.FC = () => {
 
                 {/* Question Prompt */}
                 <div className="text-xs">
-                  <label className="font-bold text-text-primary block mb-1">
-                    Question Text <span className="text-[#E1447A]">*</span>
+                  <label htmlFor={`q${qIndex}-f12`} className="font-bold text-text-primary block mb-1">
+                    Question Text <span className="text-danger">*</span>
                   </label>
-                  <textarea
+                  <textarea id={`q${qIndex}-f12`}
                     rows={2}
                     placeholder="Enter question text here..."
                     value={q.question}
                     onChange={e => handleUpdateQuestion(qIndex, 'question', e.target.value)}
-                    className="w-full p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                    className="input-field"
                   />
                 </div>
 
                 {/* 4 Options with Radio to mark correct answer */}
                 <div className="space-y-2 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-text-muted font-bold text-[11px] mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-text-muted font-bold text-xs mb-1">
                     <span>Options (Mark the radio button next to the correct answer)</span>
                     <span className="text-brand-primary">
                       Selected Correct: Option {String.fromCharCode(65 + q.correctAnswer)}
@@ -611,22 +607,23 @@ const ExamBuilderPage: React.FC = () => {
                         key={optIndex}
                         className={`flex items-center gap-2 p-2 rounded-xl border transition-all ${
                           isCorrect
-                            ? 'border-[#4ADE9A] bg-[#4ADE9A]/5 ring-1 ring-[#4ADE9A]'
+                            ? 'border-success bg-success-soft ring-1 ring-success'
                             : 'border-border-subtle bg-surface-alt'
                         }`}
                       >
                         <input
                           type="radio"
                           name={`correct_${qIndex}`}
+                          aria-label={`Option ${String.fromCharCode(65 + optIndex)} is the correct answer of question ${qIndex + 1}`}
                           checked={isCorrect}
                           onChange={() => handleUpdateQuestion(qIndex, 'correctAnswer', optIndex)}
-                          className="w-4 h-4 text-brand-primary focus:ring-brand-primary cursor-pointer ml-1"
+                          className="w-6 h-6 flex-shrink-0 accent-brand-primary cursor-pointer ml-1"
                         />
 
                         <span
                           className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs ${
                             isCorrect
-                              ? 'bg-[#4ADE9A] text-white'
+                              ? 'bg-success-soft text-success border border-success'
                               : 'bg-surface text-text-secondary border border-border-subtle'
                           }`}
                         >
@@ -636,9 +633,10 @@ const ExamBuilderPage: React.FC = () => {
                         <input
                           type="text"
                           placeholder={`Option ${String.fromCharCode(65 + optIndex)} text...`}
+                          aria-label={`Question ${qIndex + 1}, option ${String.fromCharCode(65 + optIndex)}`}
                           value={opt}
                           onChange={e => handleUpdateOption(qIndex, optIndex, e.target.value)}
-                          className="flex-1 min-w-0 p-1.5 bg-transparent border-none text-text-primary focus:outline-none text-xs"
+                          className="flex-1 min-w-0 p-1.5 bg-transparent border-none text-text-primary min-h-[36px] text-sm"
                         />
                       </div>
                     );
@@ -647,15 +645,15 @@ const ExamBuilderPage: React.FC = () => {
 
                 {/* Explanation */}
                 <div className="text-xs pt-1">
-                  <label className="font-semibold text-text-secondary block mb-1">
+                  <label htmlFor={`q${qIndex}-f13`} className="font-semibold text-text-secondary block mb-1">
                     Solution Explanation (Optional — shown to students after submission)
                   </label>
-                  <input
+                  <input id={`q${qIndex}-f13`}
                     type="text"
                     placeholder="e.g. Formula used: b^2 - 4ac..."
                     value={q.explanation || ''}
                     onChange={e => handleUpdateQuestion(qIndex, 'explanation', e.target.value)}
-                    className="w-full p-2 bg-surface-alt border border-border-subtle rounded-xl text-text-primary focus:outline-none focus:border-brand-primary"
+                    className="input-field"
                   />
                 </div>
               </div>
@@ -690,7 +688,7 @@ const ExamBuilderPage: React.FC = () => {
               type="button"
               onClick={() => handleSave(true)}
               disabled={saving}
-              className="btn-primary text-xs py-2.5 px-6 min-h-[44px] rounded-xl font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-brand-primary/20"
+              className="btn-primary text-xs py-2.5 px-6 min-h-[44px] rounded-xl font-bold flex items-center justify-center gap-1.5"
             >
               <Globe className="w-4 h-4" /> Publish Examination
             </button>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Clock, Copy, Link2, Loader2, Radio, RefreshCw, Search, Shield, Users, Video } from 'lucide-react';
+import { Clock, Copy, Link2, Loader2, Radio, RefreshCw, Search, Shield, Users, Video } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
@@ -60,18 +60,16 @@ const AdminLiveSessions: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto" data-testid="admin-live-dashboard">
-          <div className="mb-5">
-            <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin</p>
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Live Class Management</h1>
-            <p className="text-text-secondary text-sm mt-1">See every class that is running. Open the moderation console to manage it without joining, or join the live meeting itself as a moderator.</p>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto" data-testid="admin-live-dashboard">
+          <div className="mb-4">
+            <h1 className="page-title">Live Class Management</h1>
+            <p className="text-text-secondary text-sm mt-0.5">See every class that is running. Open the moderation console to manage it without joining, or join the live meeting itself as a moderator.</p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 mb-5">
-            {[{ label: 'Live now', value: liveNow, icon: Radio, tone: 'bg-[#FFE4EC] text-[#E1447A]' }, { label: 'Students connected', value: students, icon: Users, tone: 'bg-[#EDE9FE] text-[#6C63F2]' }, { label: 'Need attention', value: stale, icon: AlertTriangle, tone: 'bg-[#FEF3C7] text-[#D97706]' }].map(({ label, value, icon: Icon, tone }) => (
-              <div key={label} className="card-soft p-3 sm:p-4"><div className={`w-8 h-8 rounded-xl flex items-center justify-center mb-2 ${tone}`}><Icon className="w-4 h-4" /></div>
-                <p className="text-xl font-bold font-heading text-text-primary">{loading ? '…' : value}</p><p className="text-text-secondary text-xs font-medium">{label}</p></div>
+            {[{ label: 'Live now', value: liveNow }, { label: 'Students connected', value: students }, { label: 'Need attention', value: stale }].map(({ label, value }) => (
+              <div key={label} className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary">{loading ? '…' : value}</p></div>
             ))}
           </div>
 
@@ -80,13 +78,13 @@ const AdminLiveSessions: React.FC = () => {
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title, subject or code" aria-label="Search live classes" className="input-field pl-9 w-full min-h-[44px]" /></div>
             <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Filter by status">
               {(['active', 'live', 'scheduled', 'ended', 'all'] as Filter[]).map((m) => (
-                <button key={m} onClick={() => setFilter(m)} aria-pressed={filter === m} className={`flex-shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-medium border capitalize ${filter === m ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface text-text-secondary border-border-subtle'}`}>{m === 'active' ? 'Live + scheduled' : m}</button>
+                <button key={m} onClick={() => setFilter(m)} aria-pressed={filter === m} className={`flex-shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-medium border capitalize ${filter === m ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface text-text-secondary border-border-subtle'}`}>{m === 'active' ? 'Live + scheduled' : m}</button>
               ))}
               <button onClick={() => load()} aria-label="Refresh" className="flex-shrink-0 min-h-[44px] w-11 rounded-xl border border-border-subtle bg-surface inline-flex items-center justify-center text-text-secondary"><RefreshCw className="w-4 h-4" /></button>
             </div>
           </div>
 
-          {error && <p role="alert" className="text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mb-3">{error}</p>}
+          {error && <p role="alert" className="text-sm text-danger bg-danger-soft border border-danger/40 rounded-xl px-3 py-2 mb-3">{error}</p>}
 
           {loading ? (
             <div className="space-y-3">{[...Array(3)].map((_, i) => <div key={i} className="skeleton h-28 rounded-card" />)}</div>
@@ -101,7 +99,7 @@ const AdminLiveSessions: React.FC = () => {
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <h3 className="font-heading font-semibold text-text-primary break-words min-w-0">{r.title}</h3>
                         {r.status === 'live' && !r.stale && <span className="badge-live">LIVE</span>}
-                        {r.stale && <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800" data-testid="stale-badge">Not running</span>}
+                        {r.stale && <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-warning-soft text-warning" data-testid="stale-badge">Not running</span>}
                         {r.status === 'scheduled' && <span className="badge-subject-live text-xs">Scheduled</span>}
                         {(r.status === 'ended' || r.status === 'cancelled') && <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-surface-alt text-text-muted capitalize">{r.status}</span>}
                         {r.activeMcq && <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-brand-primary/10 text-brand-primary">Question {r.activeMcq.state === 'open' ? 'open' : 'closing'} · {r.activeMcq.submitted} answered</span>}
@@ -114,7 +112,7 @@ const AdminLiveSessions: React.FC = () => {
                         <span>{MODE_LABEL[r.visibilityMode] || r.visibilityMode}</span>
                         {r.status === 'live' && !r.stale && <span>{r.hostPresent ? 'Teacher present' : 'Teacher away'}</span>}
                         {r.audience && <span data-testid="audience-label">For: {r.audience.students}{r.audience.teachers && r.audience.teachers !== 'No teachers' ? ` + ${r.audience.teachers}` : ''}</span>}
-                        {r.adminsInMeeting ? <span className="text-sky-700 font-medium">{r.adminsInMeeting} admin{r.adminsInMeeting === 1 ? '' : 's'} in the meeting</span> : null}
+                        {r.adminsInMeeting ? <span className="text-brand-primary font-medium">{r.adminsInMeeting} admin{r.adminsInMeeting === 1 ? '' : 's'} in the meeting</span> : null}
                       </div>
                       <div className="mt-2 flex items-center gap-2 p-2 bg-surface-alt border border-border-subtle rounded-xl max-w-md">
                         <Link2 className="w-4 h-4 text-brand-primary flex-shrink-0" /><span className="text-brand-primary text-xs font-mono truncate">{window.location.origin}/live/{r.sessionCode}</span>

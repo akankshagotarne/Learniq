@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ClipboardList, Plus, Search, Filter, Clock, HelpCircle,
-  Award, Eye, Edit3, Trash2, CheckCircle2, AlertCircle,
-  Users, BarChart2, Calendar, Globe, Lock, MoreVertical,
-  RotateCcw, Trophy, ShieldCheck
-} from 'lucide-react';
+import { ClipboardList, Plus, Search, Filter, Clock, HelpCircle, Award, Edit3, Trash2, CheckCircle2, AlertCircle, Users, BarChart2, Globe, Lock, ShieldCheck } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import api from '../../services/api';
 import { Exam } from '../../types';
@@ -141,30 +136,21 @@ const TeacherExamsPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="p-2 rounded-xl bg-[#6C63F2]/10 text-brand-primary">
-                  <ClipboardList className="w-5 h-5" />
-                </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-primary">
-                  Assessment Management
-                </span>
-              </div>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">
-                Exams & Question Papers
-              </h1>
-              <p className="text-text-secondary text-sm mt-1">
-                Author MCQ examinations, set negative marking rules, and inspect class performance
+              <h1 className="page-title">
+                Exams</h1>
+              <p className="text-text-secondary text-sm mt-0.5">
+                Create exams, publish them and see how your class did.
               </p>
             </div>
 
             <Link
               to="/teacher/exams/new"
-              className="btn-primary self-start sm:self-auto py-2.5 px-5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-brand-primary/20"
+              className="btn-primary self-start sm:self-auto"
             >
               <Plus className="w-4 h-4" /> Create New Exam
             </Link>
@@ -172,49 +158,17 @@ const TeacherExamsPage: React.FC = () => {
 
           {/* Stats Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-            <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#6C63F2]/10 text-brand-primary flex items-center justify-center font-bold">
-                <ClipboardList className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Total Exams</p>
-                <p className="text-xl font-heading font-bold text-text-primary">{totalExamsCount}</p>
-              </div>
-            </div>
+            <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">Total Exams</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{totalExamsCount}</p></div>
 
-            <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#4ADE9A]/15 text-[#4ADE9A] flex items-center justify-center font-bold">
-                <Globe className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Published</p>
-                <p className="text-xl font-heading font-bold text-text-primary">{publishedCount}</p>
-              </div>
-            </div>
+            <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">Published</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{publishedCount}</p></div>
 
-            <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#FFC24B]/15 text-[#FFC24B] flex items-center justify-center font-bold">
-                <Lock className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Drafts</p>
-                <p className="text-xl font-heading font-bold text-text-primary">{draftsCount}</p>
-              </div>
-            </div>
+            <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">Drafts</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{draftsCount}</p></div>
 
-            <div className="card-soft p-4 flex items-center gap-3 bg-surface">
-              <div className="w-10 h-10 rounded-xl bg-[#5AC8FA]/15 text-[#5AC8FA] flex items-center justify-center font-bold">
-                <Users className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Student Submissions</p>
-                <p className="text-xl font-heading font-bold text-text-primary">{totalSubmissionsCount}</p>
-              </div>
-            </div>
+            <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">Student Submissions</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{totalSubmissionsCount}</p></div>
           </div>
 
           {/* Filter Toolbar */}
-          <div className="card-soft p-4 rounded-2xl border border-border-subtle bg-surface mb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div className="mb-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
               <input
@@ -222,15 +176,16 @@ const TeacherExamsPage: React.FC = () => {
                 placeholder="Search exams by title, subject or chapter..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-surface-alt border border-border-subtle rounded-xl text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-brand-primary transition-all"
+                className="input-field !pl-9 transition-all"
               />
             </div>
 
             <div className="flex items-center gap-2">
               <select
                 value={standardFilter}
+                aria-label="Standard"
                 onChange={e => setStandardFilter(e.target.value)}
-                className="px-3 py-2 bg-surface-alt border border-border-subtle rounded-xl text-xs text-text-primary focus:outline-none focus:border-brand-primary"
+                className="input-field !w-auto"
               >
                 <option value="All">All Standards</option>
                 {[...Array(10)].map((_, i) => (
@@ -242,8 +197,9 @@ const TeacherExamsPage: React.FC = () => {
 
               <select
                 value={statusFilter}
+                aria-label="Status"
                 onChange={e => setStatusFilter(e.target.value)}
-                className="px-3 py-2 bg-surface-alt border border-border-subtle rounded-xl text-xs text-text-primary focus:outline-none focus:border-brand-primary"
+                className="input-field !w-auto"
               >
                 <option value="All">All Status</option>
                 <option value="Published">Published</option>
@@ -261,7 +217,7 @@ const TeacherExamsPage: React.FC = () => {
             </div>
           ) : totalExamsCount === 0 && !loading && !olympiadLoading ? (
             <div className="card-soft p-12 text-center max-w-md mx-auto my-8 bg-surface">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#6C63F2]/10 text-brand-primary flex items-center justify-center mb-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-brand-soft text-brand-primary flex items-center justify-center mb-4">
                 <ClipboardList className="w-7 h-7" />
               </div>
               <h3 className="font-heading font-bold text-lg text-text-primary mb-1">
@@ -279,7 +235,7 @@ const TeacherExamsPage: React.FC = () => {
             </div>
           ) : filteredExams.length === 0 && filteredOlympiadExams.length === 0 ? (
             <div className="card-soft p-12 text-center max-w-md mx-auto my-8 bg-surface">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#6C63F2]/10 text-brand-primary flex items-center justify-center mb-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-brand-soft text-brand-primary flex items-center justify-center mb-4">
                 <Search className="w-7 h-7" />
               </div>
               <h3 className="font-heading font-bold text-lg text-text-primary mb-1">
@@ -306,15 +262,12 @@ const TeacherExamsPage: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <span className="p-2 rounded-xl bg-[#FFC24B]/15 text-[#FFC24B]">
-                        <Trophy className="w-5 h-5" />
-                      </span>
                       <div>
-                        <h2 className="font-heading font-bold text-xl text-text-primary">
+                        <h2 className="font-heading font-semibold text-lg text-text-primary">
                           All India Olympiad Examinations
                         </h2>
                         <p className="text-xs text-text-secondary">
-                          Standardized assessments assigned to you • Live AI proctoring active
+                          Olympiad exams assigned to you
                         </p>
                       </div>
                     </div>
@@ -339,19 +292,19 @@ const TeacherExamsPage: React.FC = () => {
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-5">
                       {filteredOlympiadExams.map(exam => {
                         const windowBadge = {
-                          upcoming: { label: 'Upcoming', cls: 'bg-[#5AC8FA]/15 text-[#5AC8FA]' },
-                          open: { label: 'Open', cls: 'bg-[#4ADE9A]/15 text-[#16A34A] dark:text-[#4ADE9A]' },
+                          upcoming: { label: 'Upcoming', cls: 'bg-brand-soft text-brand-primary' },
+                          open: { label: 'Open', cls: 'bg-success-soft text-success' },
                           closed: { label: 'Closed', cls: 'bg-surface-alt text-text-muted border border-border-subtle' },
                         }[exam.window];
                         return (
-                          <div key={exam._id} className="card-soft p-5 flex flex-col justify-between hover:shadow-lg transition-all border border-[#FFC24B]/30 rounded-2xl bg-surface group">
+                          <div key={exam._id} className="card-soft p-5 flex flex-col justify-between transition-all border border-warning/30 rounded-2xl bg-surface group">
                             <div>
                               <div className="flex items-center justify-between gap-2 mb-3">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="badge-primary text-[10px] py-0 px-2">Std {exam.standard}</span>
-                                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${windowBadge.cls}`}>{windowBadge.label}</span>
+                                  <span className="badge-primary text-xs py-0 px-2">Std {exam.standard}</span>
+                                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${windowBadge.cls}`}>{windowBadge.label}</span>
                                 </div>
-                                <span className="flex items-center gap-1 text-[10px] font-semibold text-[#FFC24B]"><ShieldCheck className="w-3.5 h-3.5" /> Olympiad</span>
+                                <span className="flex items-center gap-1 text-xs font-semibold text-warning"><ShieldCheck className="w-3.5 h-3.5" /> Olympiad</span>
                               </div>
                               <h3 className="font-heading font-bold text-base text-text-primary group-hover:text-brand-primary transition-colors line-clamp-2 mb-3">{exam.title}</h3>
                               <div className="grid grid-cols-2 gap-2 p-3 bg-surface-alt rounded-xl border border-border-subtle text-xs">
@@ -360,15 +313,15 @@ const TeacherExamsPage: React.FC = () => {
                                   <span>{exam.durationMinutes} mins</span>
                                 </div>
                                 <div className="flex items-center gap-1.5 text-text-secondary">
-                                  <HelpCircle className="w-3.5 h-3.5 text-[#5AC8FA] flex-shrink-0" />
+                                  <HelpCircle className="w-3.5 h-3.5 text-brand-primary flex-shrink-0" />
                                   <span>{exam.totalQuestions} Qs</span>
                                 </div>
                                 <div className="flex items-center gap-1.5 text-text-secondary">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE9A] flex-shrink-0" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-success flex-shrink-0" />
                                   <span>{exam.completedAttempts} submitted</span>
                                 </div>
                                 <div className="flex items-center gap-1.5 text-text-secondary">
-                                  <Users className="w-3.5 h-3.5 text-[#FFC24B] flex-shrink-0" />
+                                  <Users className="w-3.5 h-3.5 text-warning flex-shrink-0" />
                                   <span>{exam.inProgressAttempts} in progress</span>
                                 </div>
                               </div>
@@ -393,15 +346,12 @@ const TeacherExamsPage: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="p-2 rounded-xl bg-[#6C63F2]/10 text-brand-primary">
-                      <ClipboardList className="w-5 h-5" />
-                    </span>
                     <div>
-                      <h2 className="font-heading font-bold text-xl text-text-primary">
+                      <h2 className="font-heading font-semibold text-lg text-text-primary">
                         Classroom & Practice Exams
                       </h2>
                       <p className="text-xs text-text-secondary">
-                        Custom quizzes and subject assessments authored by you
+                        Exams you created for your students
                       </p>
                     </div>
                   </div>
@@ -426,16 +376,16 @@ const TeacherExamsPage: React.FC = () => {
                       return (
                         <div
                           key={exam._id}
-                          className="card-soft p-5 flex flex-col justify-between hover:shadow-lg transition-all border border-border-subtle rounded-2xl bg-surface group"
+                          className="card-soft p-5 flex flex-col justify-between transition-all border border-border-subtle rounded-2xl bg-surface group"
                         >
                           <div>
                             {/* Top Badges */}
                             <div className="flex items-center justify-between gap-2 mb-3">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="badge-primary text-[10px] py-0 px-2">
+                                <span className="badge-primary text-xs py-0 px-2">
                                   Std {exam.standard}
                                 </span>
-                                <span className={`${getSubjectBadgeClass(exam.subject)} text-[10px] font-semibold px-2 py-0.5 rounded-full`}>
+                                <span className={`${getSubjectBadgeClass(exam.subject)} text-xs font-semibold px-2 py-0.5 rounded-full`}>
                                   {exam.subject}
                                 </span>
                               </div>
@@ -443,9 +393,9 @@ const TeacherExamsPage: React.FC = () => {
                               <button
                                 onClick={() => handleTogglePublish(exam._id, exam.isPublished, questionCount)}
                                 title="Click to toggle publish status"
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 transition-all ${
+                                className={`text-xs font-semibold px-2.5 min-h-[36px] rounded-full flex items-center gap-1 ${
                                   exam.isPublished
-                                    ? 'bg-[#4ADE9A]/15 text-[#16A34A] dark:text-[#4ADE9A] hover:bg-[#4ADE9A]/25'
+                                    ? 'bg-success-soft text-success hover:bg-success-soft'
                                     : 'bg-surface-alt text-text-muted hover:text-text-primary border border-border-subtle'
                                 }`}
                               >
@@ -479,22 +429,22 @@ const TeacherExamsPage: React.FC = () => {
                                 <span>{exam.durationMinutes} mins</span>
                               </div>
                               <div className="flex items-center gap-1.5 text-text-secondary">
-                                <HelpCircle className="w-3.5 h-3.5 text-[#5AC8FA] flex-shrink-0" />
+                                <HelpCircle className="w-3.5 h-3.5 text-brand-primary flex-shrink-0" />
                                 <span>{questionCount} Questions</span>
                               </div>
                               <div className="flex items-center gap-1.5 text-text-secondary">
-                                <Award className="w-3.5 h-3.5 text-[#FFC24B] flex-shrink-0" />
+                                <Award className="w-3.5 h-3.5 text-warning flex-shrink-0" />
                                 <span>{exam.totalMarks} Marks</span>
                               </div>
                               <div className="flex items-center gap-1.5 text-text-secondary">
-                                <Users className="w-3.5 h-3.5 text-[#4ADE9A] flex-shrink-0" />
+                                <Users className="w-3.5 h-3.5 text-success flex-shrink-0" />
                                 <span>{exam.attemptCount || 0} Submissions</span>
                               </div>
                             </div>
 
                             {/* Negative Marking tag */}
                             {exam.negativeMarking && (
-                              <div className="text-[11px] text-[#E1447A] mb-3 flex items-center gap-1">
+                              <div className="text-xs text-danger mb-3 flex items-center gap-1">
                                 <AlertCircle className="w-3 h-3" />
                                 <span>Negative Marking enabled (-{exam.negativeMarkValue} per wrong)</span>
                               </div>
@@ -515,18 +465,18 @@ const TeacherExamsPage: React.FC = () => {
                                 to={`/teacher/exams/${exam._id}/edit`}
                                 className="btn-secondary text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 font-bold"
                               >
-                                <Edit3 className="w-3.5 h-3.5 text-[#5AC8FA]" /> Edit Questions
+                                <Edit3 className="w-3.5 h-3.5 text-brand-primary" /> Edit Questions
                               </Link>
                             </div>
 
                             <div className="flex items-center justify-between pt-1">
-                              <span className="text-[10px] text-text-muted">
+                              <span className="text-xs text-text-muted">
                                 Created {new Date(exam.createdAt).toLocaleDateString()}
                               </span>
 
                               <button
                                 onClick={() => handleDelete(exam._id, exam.title)}
-                                className="text-[11px] text-[#E1447A] hover:bg-[#E1447A]/10 p-1.5 rounded-lg transition-colors flex items-center gap-1"
+                                className="text-sm font-semibold text-danger hover:bg-danger-soft px-2.5 min-h-[40px] rounded-lg flex items-center gap-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" /> Delete
                               </button>

@@ -90,30 +90,21 @@ const AdminTeachers: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-8">
-            <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin</p>
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Manage Teachers</h1>
-            <p className="text-text-secondary text-sm mt-1">Approve new teachers and manage existing ones</p>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title">Manage Teachers</h1>
+            <p className="text-text-secondary text-sm mt-0.5">Approve new teachers and manage existing ones</p>
           </div>
 
           {/* Stat cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
             {[
-              { label: 'Total Teachers', value: teachers.length, icon: Award, iconBg: 'bg-[#EDE9FE] text-[#6C63F2]' },
-              { label: 'Pending Approval', value: pendingCount, icon: Clock, iconBg: 'bg-[#FEF3C7] text-[#D97706]' },
-              { label: 'Approved', value: approvedCount, icon: UserCheck, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
+              { label: 'Total Teachers', value: teachers.length, icon: Award, iconBg: 'bg-brand-soft text-brand-primary' },
+              { label: 'Pending Approval', value: pendingCount, icon: Clock, iconBg: 'bg-warning-soft text-warning' },
+              { label: 'Approved', value: approvedCount, icon: UserCheck, iconBg: 'bg-success-soft text-success' },
             ].map(({ label, value, icon: Icon, iconBg }) => (
-              <div key={label} className="card-soft p-4 flex flex-col justify-between">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${iconBg}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xl md:text-2xl font-bold font-heading text-text-primary">{loading ? '...' : value}</p>
-                  <p className="text-text-secondary text-xs mt-1 font-medium">{label}</p>
-                </div>
-              </div>
+              <div key={label} className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary">{loading ? '...' : value}</p></div>
             ))}
           </div>
 
@@ -134,8 +125,8 @@ const AdminTeachers: React.FC = () => {
                 <button
                   key={m}
                   onClick={() => setFilter(m)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize ${
-                    filter === m ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'
+                  className={`px-3 min-h-[44px] rounded-xl text-sm font-semibold border capitalize ${
+                    filter === m ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'
                   }`}
                 >
                   {m}{m === 'pending' && pendingCount > 0 ? ` (${pendingCount})` : ''}
@@ -173,14 +164,14 @@ const AdminTeachers: React.FC = () => {
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-text-primary font-semibold text-sm font-heading">{teacher.name}</p>
                         {statusOf(teacher) === 'APPROVED' ? (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#DCFCE7] text-[#15803D]" data-testid="teacher-status">Approved</span>
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-success-soft text-success" data-testid="teacher-status">Approved</span>
                         ) : statusOf(teacher) === 'REJECTED' ? (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FFE4EC] text-[#BE185D]" data-testid="teacher-status">Rejected</span>
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-soft text-[#BE185D]" data-testid="teacher-status">Rejected</span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E]" data-testid="teacher-status">Pending approval</span>
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-soft text-warning" data-testid="teacher-status">Pending approval</span>
                         )}
                         {!teacher.isActive && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FFE4EC] text-[#E1447A]">Inactive</span>
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-soft text-danger">Inactive</span>
                         )}
                       </div>
                       <p className="text-text-secondary text-xs truncate">{[teacher.email, teacher.phone].filter(Boolean).join(' • ') || 'No contact details'}</p>
@@ -200,12 +191,12 @@ const AdminTeachers: React.FC = () => {
                       {!teacher.isApproved ? (
                         <div className="flex gap-2">
                           <button onClick={() => setApproval(teacher, true)}
-                            className="flex items-center gap-1 px-3 py-1.5 bg-[#DCFCE7] text-[#16A34A] border border-[#DCFCE7] rounded-lg text-xs font-medium hover:bg-[#DCFCE7]/80 transition-all">
+                            className="flex items-center gap-1 px-3 py-1.5 bg-success-soft text-success border border-success/30 rounded-lg text-xs font-medium hover:bg-success-soft transition-all">
                             <UserCheck className="w-3.5 h-3.5" /> Approve
                           </button>
                           {statusOf(teacher) !== 'REJECTED' && (
                             <button onClick={() => setApproval(teacher, false)}
-                              className="flex items-center gap-1 px-3 py-1.5 bg-[#FFE4EC] text-[#E1447A] border border-[#FFE4EC] rounded-lg text-xs font-medium hover:bg-[#FFE4EC]/80 transition-all">
+                              className="flex items-center gap-1 px-3 py-1.5 bg-danger-soft text-danger border border-danger/30 rounded-lg text-xs font-medium hover:bg-danger-soft transition-all">
                               <UserX className="w-3.5 h-3.5" /> Reject
                             </button>
                           )}
@@ -215,8 +206,8 @@ const AdminTeachers: React.FC = () => {
                           onClick={() => { if (teacher.isActive) setConfirming(teacher); else void toggleActive(teacher); }}
                           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                             teacher.isActive
-                              ? 'bg-[#FFE4EC] text-[#E1447A] border-[#FFE4EC] hover:bg-[#FFE4EC]/80'
-                              : 'bg-[#DCFCE7] text-[#16A34A] border-[#DCFCE7] hover:bg-[#DCFCE7]/80'
+                              ? 'bg-danger-soft text-danger border-danger/30 hover:bg-danger-soft'
+                              : 'bg-success-soft text-success border-success/30 hover:bg-success-soft'
                           }`}
                         >
                           {teacher.isActive ? 'Deactivate' : 'Activate'}
@@ -226,7 +217,7 @@ const AdminTeachers: React.FC = () => {
                         onClick={e => { e.stopPropagation(); setDeleting(teacher); }}
                         onKeyDown={e => e.stopPropagation()}
                         aria-label={`Delete ${teacher.name}`}
-                        className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all inline-flex items-center gap-1 bg-surface text-[#E1447A] border-[#F9C6D7] hover:bg-[#FFE4EC]"
+                        className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all inline-flex items-center gap-1 bg-surface text-danger border-danger/30 hover:bg-danger-soft"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete
                       </button>

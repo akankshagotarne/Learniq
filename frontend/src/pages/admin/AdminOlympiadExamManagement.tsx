@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AlertTriangle, CalendarClock, Loader2, Pencil, RefreshCw, Search } from 'lucide-react';
+import { FilterPanel } from '../../components/ui/page';
 import Sidebar from '../../components/layout/Sidebar';
 import { Modal } from '../../components/engineering/ui';
 import EventsPanel from '../../components/olympiad/EventsPanel';
@@ -15,14 +16,14 @@ import { describeShift, deriveStatus, ExamStatus, formatIST, fromISTInput, toIST
 
 const STATUS_LABEL: Record<ExamStatus, string> = { draft: 'Unpublished', upcoming: 'Upcoming', live: 'Live', closed: 'Closed' };
 const STATUS_CLS: Record<ExamStatus, string> = {
-  draft: 'bg-gray-100 text-gray-700', upcoming: 'bg-blue-50 text-blue-700', live: 'bg-emerald-50 text-emerald-700', closed: 'bg-red-50 text-red-700',
+  draft: 'bg-surface-alt text-text-secondary', upcoming: 'bg-brand-soft text-brand-primary', live: 'bg-success-soft text-success', closed: 'bg-danger-soft text-danger',
 };
 const inputCls = 'w-full text-sm rounded-xl border border-border-subtle bg-surface px-3 py-2 text-text-primary';
-const labelCls = 'block text-[11px] font-semibold text-text-muted mb-1';
-const errCls = 'text-xs text-red-600 mt-1';
+const labelCls = 'block text-xs font-semibold text-text-muted mb-1';
+const errCls = 'text-xs text-danger mt-1';
 
 const StatusBadge: React.FC<{ status: ExamStatus }> = ({ status }) => (
-  <span data-testid="status-badge" className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${STATUS_CLS[status]}`}>{STATUS_LABEL[status]}</span>
+  <span data-testid="status-badge" className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_CLS[status]}`}>{STATUS_LABEL[status]}</span>
 );
 
 /** Phones get a stacked card per record instead of a table. */
@@ -135,7 +136,7 @@ const EditDialog: React.FC<{ examId: string; onClose: () => void; onSaved: () =>
 
   return (
     <Modal title={exam ? `Edit exam · ${exam.title}` : 'Edit exam'} onClose={onClose} wide>
-      {loadError && <div role="alert" className="text-sm text-red-600 mb-3">{loadError} <button type="button" className="underline" onClick={() => void load()}>Retry</button></div>}
+      {loadError && <div role="alert" className="text-sm text-danger mb-3">{loadError} <button type="button" className="underline" onClick={() => void load()}>Retry</button></div>}
       {!exam && !loadError && <div className="flex items-center gap-2 text-sm text-text-secondary py-8 justify-center"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>}
       {exam && (
         <div className="space-y-6" data-testid="edit-dialog">
@@ -157,7 +158,7 @@ const EditDialog: React.FC<{ examId: string; onClose: () => void; onSaved: () =>
           </section>
 
           <section className="space-y-3">
-            <h3 className="font-heading font-bold text-sm text-text-primary flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Schedule <span className="text-[11px] font-normal text-text-muted">(all times are IST)</span></h3>
+            <h3 className="font-heading font-bold text-sm text-text-primary flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Schedule <span className="text-xs font-normal text-text-muted">(all times are IST)</span></h3>
             <div className="grid sm:grid-cols-3 gap-3">
               <label className="block min-w-0"><span className={labelCls}>Start date &amp; time (IST)</span>
                 <input type="datetime-local" className={inputCls} value={startInput} onChange={e => setStartInput(e.target.value)} data-testid="f-start" />
@@ -174,7 +175,7 @@ const EditDialog: React.FC<{ examId: string; onClose: () => void; onSaved: () =>
             <div className="rounded-xl border border-border-subtle bg-surface-alt p-3 text-sm space-y-1" data-testid="schedule-summary" aria-live="polite">
               <p><span className="text-text-muted">Current closing time:</span> <strong>{exam.endDateIST}</strong></p>
               <p><span className="text-text-muted">New closing time:</span> <strong>{endIso ? formatIST(endIso) : '—'}</strong></p>
-              {endShift && <p data-testid="shift-text" className={endShift.kind === 'reduced' ? 'text-amber-700 font-semibold' : endShift.kind === 'extended' ? 'text-emerald-700 font-semibold' : 'text-text-muted'}>{endShift.text}{endShift.kind === 'reduced' ? ' (this is a reduction)' : ''}</p>}
+              {endShift && <p data-testid="shift-text" className={endShift.kind === 'reduced' ? 'text-warning font-semibold' : endShift.kind === 'extended' ? 'text-success font-semibold' : 'text-text-muted'}>{endShift.text}{endShift.kind === 'reduced' ? ' (this is a reduction)' : ''}</p>}
               {startShift && startShift.kind !== 'same' && <p>Start time: {startShift.text.toLowerCase()} — now <strong>{formatIST(startIso)}</strong></p>}
               {durationChanged && <p>Duration: {exam.durationMinutes} → <strong>{duration} minutes</strong> (new attempts only)</p>}
               {previewStatus && <p className="pt-1 border-t border-border-subtle mt-1" data-testid="final-schedule">Final schedule: opens <strong>{formatIST(startIso)}</strong>, closes <strong>{formatIST(endIso)}</strong>, {duration || '—'} min → status <StatusBadge status={previewStatus} /></p>}
@@ -182,13 +183,13 @@ const EditDialog: React.FC<{ examId: string; onClose: () => void; onSaved: () =>
 
             <div className="text-xs text-text-secondary">Students: {exam.counts?.registered ?? 0} registered · {running} started and not submitted · {exam.counts?.submitted ?? 0} submitted</div>
             {scheduleChanged && running > 0 && (
-              <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" data-testid="active-warning">
+              <div role="alert" className="rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm text-warning" data-testid="active-warning">
                 <p className="flex items-start gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> <span>{running} student{running === 1 ? ' has' : 's have'} started this exam and not submitted. Their running attempts keep their own timer and are never ended, shortened or extended by this change. New students follow the new settings.</span></p>
                 <label className="flex items-center gap-2 mt-2 min-h-[44px]"><input type="checkbox" className="w-5 h-5" checked={confirmActive} onChange={e => setConfirmActive(e.target.checked)} data-testid="confirm-active" /> I understand and want to apply this change</label>
               </div>
             )}
             {closesInPast && (
-              <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="past-warning">
+              <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft p-3 text-sm text-danger" data-testid="past-warning">
                 This closing time is already in the past, so the exam closes for new students immediately.
                 <label className="flex items-center gap-2 mt-2 min-h-[44px]"><input type="checkbox" className="w-5 h-5" checked={confirmPast} onChange={e => setConfirmPast(e.target.checked)} data-testid="confirm-past" /> Close it now</label>
               </div>
@@ -196,7 +197,7 @@ const EditDialog: React.FC<{ examId: string; onClose: () => void; onSaved: () =>
           </section>
 
           {(formError || stale) && (
-            <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="form-error">
+            <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft p-3 text-sm text-danger" data-testid="form-error">
               {formError}{stale && <> <button type="button" className="underline font-semibold" onClick={() => void load()}>Reload latest values</button></>}
             </div>
           )}
@@ -261,13 +262,12 @@ const AdminOlympiadExamManagement: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-[80rem] mx-auto">
-          <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-[80rem] mx-auto">
+          <div className="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin · Olympiad</p>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary flex items-center gap-2" data-testid="page-title"><CalendarClock className="w-6 h-6 text-brand-primary" aria-hidden /> Olympiad Exam Management</h1>
-              <p className="text-text-secondary text-sm mt-1">Change the schedule, duration and settings of any Olympiad exam. All times are in IST. BE Engineering is managed under Admin &rsaquo; Engineering.</p>
+              <h1 className="page-title" data-testid="page-title">Olympiad Exam Management</h1>
+              <p className="text-text-secondary text-sm mt-0.5">Change the schedule, duration and settings of any Olympiad exam. All times are in IST. BE Engineering is managed under Admin &rsaquo; Engineering.</p>
             </div>
             <button type="button" onClick={reload} className="btn-secondary text-sm px-3 py-2 min-h-[40px] inline-flex items-center gap-2 self-start"><RefreshCw className="w-4 h-4" /> Refresh</button>
           </div>
@@ -276,7 +276,7 @@ const AdminOlympiadExamManagement: React.FC = () => {
 
           <h2 id="exam-list" className="font-heading font-bold text-lg text-text-primary mb-3">Exams of the selected event</h2>
           <div className="mb-3 max-w-md"><EventSelector value={eventId} options={ev.options} onChange={ev.setEvent} loading={ev.loading} error={ev.error} /></div>
-          <div className="card-soft p-4 rounded-2xl grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-5">
+          <FilterPanel><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="block min-w-0"><span className={labelCls}>Standard</span>
               <select className={inputCls} value={standard} onChange={e => { setStandard(e.target.value); setExamId('all'); }} data-testid="flt-standard">
                 <option value="all">All standards</option>{Array.from({ length: 10 }, (_, i) => <option key={i + 1} value={String(i + 1)}>Standard {i + 1}</option>)}
@@ -292,16 +292,16 @@ const AdminOlympiadExamManagement: React.FC = () => {
             <label className="block min-w-0"><span className={labelCls}>Search</span>
               <span className="relative block"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden />
                 <input className={`${inputCls} pl-9`} placeholder="Exam name" value={searchInput} onChange={e => setSearchInput(e.target.value)} data-testid="flt-search" /></span></label>
-          </div>
+          </div></FilterPanel>
 
-          {error && <div role="alert" className="text-sm text-red-600 mb-3">{error} <button type="button" className="underline" onClick={reload}>Retry</button></div>}
+          {error && <div role="alert" className="text-sm text-danger mb-3">{error} <button type="button" className="underline" onClick={reload}>Retry</button></div>}
           {loading && !data && <div className="flex items-center gap-2 text-sm text-text-secondary py-10 justify-center"><Loader2 className="w-4 h-4 animate-spin" /> Loading exams…</div>}
           {data && exams.length === 0 && !loading && <p className="text-sm text-text-secondary py-10 text-center" data-testid="empty">No Olympiad exams match these filters.</p>}
 
           {exams.length > 0 && !narrow && (
             <div className="card-soft rounded-2xl overflow-x-auto" data-testid="exam-table">
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-[11px] uppercase tracking-wide text-text-muted border-b border-border-subtle">
+                <thead><tr className="text-left text-xs text-text-muted border-b border-border-subtle">
                   <th className="p-3">Exam</th><th className="p-3">Std</th><th className="p-3">Status</th><th className="p-3">Starts (IST)</th><th className="p-3">Closes (IST)</th><th className="p-3">Duration</th><th className="p-3">Marks / Qs</th><th className="p-3">Last updated</th><th className="p-3" />
                 </tr></thead>
                 <tbody>{exams.map(e => (

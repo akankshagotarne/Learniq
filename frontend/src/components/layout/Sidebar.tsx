@@ -1,248 +1,119 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import {
-  Home, BookOpen, Play, FileText, HelpCircle, ClipboardList,
-  Users, BarChart2, Bell, User, LogOut, ChevronLeft, ChevronRight,
-  Layers, CreditCard, Settings, Building2, Radio, MessageCircle, GraduationCap,
-  Menu, X, Trophy, Award, Video, CalendarClock, Gift, ListOrdered, Receipt,
-  Share2, Crown,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { LogoLink } from '../ui/Logo';
+import { BrandLockup, LogoMark } from '../ui/Logo';
 import ExamCreditsButton from './ExamCreditsButton';
-import ThemeToggle from '../ui/ThemeToggle';
-import { COURSES_ENABLED } from '../../constants/features';
-import { standardShortLabel } from '../../constants/standards';
-import { avatarSrc } from '../../utils/avatar';
+import NotificationBell from './NotificationBell';
+import AccountMenu from './AccountMenu';
+import SearchDialog from './SearchDialog';
+import MoreScreen from './MoreScreen';
+import { NAV, TABS, isActive, type Role } from './navigation';
 
-interface NavItem {
-  label: string;
-  href: string;
-  icon: React.FC<any>;
-  badge?: string;
-  /** course screens — hidden while COURSES_ENABLED is false */
-  courses?: boolean;
-  /** shown indented under the item above it (a sub-menu entry) */
-  sub?: boolean;
-  /** active only on this exact path (its sub-menu entries have longer paths) */
-  exact?: boolean;
-}
+const COLLAPSED_KEY = 'learniq.sidebar.collapsed';
+const readCollapsed = () => { try { return localStorage.getItem(COLLAPSED_KEY) === '1'; } catch { return false; } };
 
-const studentNav: NavItem[] = [
-  { label: 'Dashboard', href: '/student', icon: Home },
-  { label: 'My Profile', href: '/student/profile', icon: User },
-  { label: 'My Courses', href: '/student/my-courses', icon: GraduationCap, courses: true },
-  { label: 'My Standard', href: '/student/standard', icon: Layers },
-  { label: 'Courses', href: '/courses', icon: BookOpen, courses: true },
-  { label: 'Live Classes', href: '/live-sessions', icon: Radio },
-  { label: 'Exams', href: '/student/exams', icon: ClipboardList },
-  { label: 'Leaderboard 🏆', href: '/student/leaderboard', icon: Trophy },
-  { label: 'Results & Certificates', href: '/student/certificates', icon: Award },
-  { label: 'Subscription', href: '/student/subscription', icon: Crown, badge: 'New' },
-  { label: 'Payments & Transactions', href: '/student/payments', icon: Receipt },
-  { label: 'Refer & Earn', href: '/student/refer', icon: Gift },
-  { label: 'Interview Results', href: '/student/interview-results', icon: Video },
-  { label: 'Progress', href: '/student/progress', icon: BarChart2 },
-  { label: 'Settings', href: '/student/settings', icon: Settings },
-  { label: 'Help & Support', href: '/help-support', icon: HelpCircle },
-];
-
-const teacherNav: NavItem[] = [
-  { label: 'Dashboard', href: '/teacher', icon: Home },
-  { label: 'My Courses', href: '/teacher/courses', icon: BookOpen, courses: true },
-  { label: 'Live Sessions', href: '/teacher/live', icon: Radio },
-  { label: 'Students', href: '/teacher/students', icon: Users },
-  { label: 'Student Questions', href: '/teacher/doubts', icon: MessageCircle },
-  { label: 'Exams', href: '/teacher/exams', icon: ClipboardList },
-  { label: 'Interview', href: '/teacher/interview', icon: Video },
-  { label: 'Referrals', href: '/teacher/referrals', icon: Share2 },
-  { label: 'My Profile', href: '/teacher/profile', icon: User },
-  { label: 'Settings', href: '/teacher/settings', icon: Settings },
-  { label: 'Help & Support', href: '/help-support', icon: HelpCircle },
-];
-
-const adminNav: NavItem[] = [
-  { label: 'Dashboard', href: '/admin', icon: Home },
-  { label: 'Students', href: '/admin/students', icon: Users },
-  { label: 'Teachers', href: '/admin/teachers', icon: Users },
-  { label: 'Courses', href: '/admin/courses', icon: BookOpen, courses: true },
-  { label: 'Live Classes', href: '/admin/live', icon: Radio },
-  { label: 'Payments', href: '/admin/payments', icon: CreditCard },
-  { label: 'Refer & Earn', href: '/admin/refer-earn', icon: Gift },
-  { label: 'Olympiad', href: '/admin/olympiad', icon: Trophy, exact: true },
-  { label: 'Olympiad Student Analytics', href: '/admin/olympiad/analytics', icon: BarChart2, sub: true },
-  { label: 'Olympiad Exam Management', href: '/admin/olympiad/exam-management', icon: CalendarClock, sub: true },
-  { label: 'Results', href: '/admin/olympiad/results', icon: ListOrdered, sub: true },
-  { label: 'Engineering', href: '/admin/engineering', icon: GraduationCap },
-  { label: 'Interviews', href: '/admin/interviews', icon: Video },
-  { label: 'Help & Support', href: '/admin/support', icon: HelpCircle },
-  { label: 'About Page', href: '/about', icon: Building2 },
-];
-
+/**
+ * The app shell around every signed-in page (it keeps its old name, so every page already uses it):
+ *   phone / tablet  slim header (logo, search, bell) + a tab bar docked at the bottom + the "More" screen (#more, so the phone's Back button closes it)
+ *   desktop (lg)    sidebar with full names + header (search, credits, bell, account)
+ * The page itself is `<main className="app-main">`, which reserves the space for these bars (src/index.css).
+ */
 const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [searching, setSearching] = useState(false);
+  const more = location.hash === '#more';
 
-  // Page content is offset by the sidebar width (lg:ml-[var(--sidebar-w)]), so it follows the collapsed state
-  useEffect(() => {
-    document.documentElement.style.setProperty('--sidebar-w', collapsed ? '4rem' : '16rem');
-  }, [collapsed]);
+  useEffect(() => { document.documentElement.style.setProperty('--sidebar-w', collapsed ? '4.25rem' : '16.5rem'); }, [collapsed]);
+  const toggle = () => setCollapsed(c => { try { localStorage.setItem(COLLAPSED_KEY, c ? '0' : '1'); } catch { /* private window: not remembered */ } return !c; });
 
-  // Mobile drawer: Escape closes it, the page behind does not scroll, focus moves into it and back to the menu button
+  // Ctrl/Cmd + K opens search
   useEffect(() => {
-    if (!mobileOpen) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeBtnRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearching(true); } };
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKey);
-      menuBtnRef.current?.focus();
-    };
-  }, [mobileOpen]);
-
-  // The drawer is for small screens only: close it if the window grows past the lg breakpoint
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const onChange = () => { if (mq.matches) setMobileOpen(false); };
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  if (!user) return null;
+  const openMore = () => navigate(`${location.pathname}${location.search}#more`);
+  const closeMore = useCallback(() => navigate(`${location.pathname}${location.search}`, { replace: true }), [navigate, location.pathname, location.search]);
 
-  const navItems = (user.role === 'student' ? studentNav : user.role === 'teacher' ? teacherNav : adminNav)
-    .filter(item => COURSES_ENABLED || !item.courses);
-  const closeMobile = () => setMobileOpen(false);
+  if (!user) return null;
+  const role = user.role as Role;
+  const uid = String((user as { _id?: string; id?: string })._id || (user as { id?: string }).id || '');
+  const home = `/${role}`;
+  const path = location.pathname;
+  const onDashboard = path === '/student'; // the dashboard shows the credit balance itself
 
   return (
     <>
-      {/* Mobile top bar - only shown below md, gives access to the drawer */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-white/95 dark:bg-[#1B1C2E]/95 backdrop-blur-xl border-b border-[#E7E7F2] dark:border-[#2E2F4A] z-40 flex items-center justify-between px-4">
-        <LogoLink size="sm" />
-        {user.role === 'student' && <div className="flex-1 min-w-0 flex justify-end pl-2 pr-1"><ExamCreditsButton routeKey={location.pathname} /></div>}
-        <button
-          ref={menuBtnRef}
-          onClick={() => setMobileOpen(true)}
-          className="w-11 h-11 -mr-2 inline-flex items-center justify-center text-[#6B6E8C] dark:text-[#A6A8C4] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl transition-all"
-          aria-label="Open menu"
-          aria-expanded={mobileOpen}
-          aria-controls="app-sidebar"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Backdrop behind the mobile drawer */}
-      {mobileOpen && (
-        <div
-          className="lg:hidden fixed inset-0 bg-black/40 z-40"
-          onClick={closeMobile}
-        />
-      )}
-
-      {/* When the drawer is closed on a phone it is also `invisible`, so its links are not reachable by keyboard / screen reader */}
-      <aside
-        id="app-sidebar"
-        aria-label="Main navigation"
-        className={`fixed left-0 top-0 h-full max-w-[85vw] bg-white dark:bg-[#1B1C2E] border-r border-[#E7E7F2] dark:border-[#2E2F4A] z-50 flex flex-col shadow-[0_4px_20px_rgba(34,36,58,0.04)]
-        duration-300 transform
-        ${mobileOpen ? 'translate-x-0 visible transition-transform' : '-translate-x-full invisible transition-[transform,visibility]'} lg:translate-x-0 lg:visible
-        w-64 ${collapsed ? 'lg:w-16' : 'lg:w-64'}`}
-      >
-        {/* Top Header / Logo */}
-        <div className={`flex items-center h-16 px-4 border-b border-[#E7E7F2] dark:border-[#2E2F4A] justify-between ${collapsed ? 'lg:justify-center' : ''}`}>
-          { !(collapsed) && <span className="hidden lg:block"><LogoLink size="sm" /></span>}
-          <span className="lg:hidden font-heading font-bold text-[#22243A] dark:text-[#F4F4FA]">Menu</span>
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:inline-flex p-1.5 text-[#A0A3C0] hover:text-[#22243A] dark:hover:text-[#F4F4FA] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl transition-all"
-            aria-label="Toggle sidebar collapse"
-          >
-            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+      <header className="fixed top-0 inset-x-0 lg:left-[var(--sidebar-w)] z-40 bg-page border-b border-border-subtle pt-[env(safe-area-inset-top)]" data-testid="app-header">
+        <div className="h-14 flex items-center gap-1 pl-3.5 pr-1.5 lg:pl-8 lg:pr-6 lg:gap-2">
+          <div className="lg:hidden min-w-0 flex-1"><BrandLockup size="sm" to={home} showLine={role !== 'student' || onDashboard} /></div>
+          <button type="button" onClick={() => setSearching(true)} data-testid="header-search-desktop"
+            className="hidden lg:flex flex-1 max-w-md mr-auto items-center gap-2 h-11 px-3 rounded-xl border border-border-strong text-sm text-text-secondary hover:bg-surface-alt">
+            <Search className="w-[1.125rem] h-[1.125rem]" aria-hidden /> <span>{role === 'student' ? 'Search exams and pages' : role === 'admin' ? 'Search pages and students' : 'Search pages'}</span>
+            <kbd className="ml-auto text-xs font-sans border border-border-subtle rounded px-1.5">Ctrl K</kbd>
           </button>
-          <button
-            ref={closeBtnRef}
-            onClick={closeMobile}
-            className="lg:hidden w-10 h-10 -mr-2 inline-flex items-center justify-center text-[#A0A3C0] hover:text-[#22243A] dark:hover:text-[#F4F4FA] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl transition-colors"
-            aria-label="Close menu"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {role === 'student' && !onDashboard && <ExamCreditsButton routeKey={path} />}
+          <button type="button" onClick={() => setSearching(true)} aria-label="Search" className="lg:hidden w-11 h-11 flex-shrink-0 inline-flex items-center justify-center rounded-xl text-text-primary hover:bg-brand-soft" data-testid="header-search"><Search className="w-5 h-5" aria-hidden /></button>
+          <NotificationBell uid={uid} />
+          <div className="hidden lg:block"><AccountMenu role={role} name={user.name} avatar={user.avatar} onLogout={logout} /></div>
         </div>
+      </header>
 
-        {/* User Info Card */}
-        {!collapsed && (
-          <div className="p-4 border-b border-[#E7E7F2] dark:border-[#2E2F4A]">
-            <div className="flex items-center gap-3 p-3 bg-[#F8F8FC] dark:bg-[#242540]/60 border border-[#E7E7F2] dark:border-[#2E2F4A] rounded-2xl">
-              <img
-                src={avatarSrc(user.name, user.avatar, 48)}
-                alt={user.name}
-                className="w-10 h-10 rounded-full object-cover border-2 border-white dark:border-[#1B1C2E] shadow-sm flex-shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-[#22243A] dark:text-[#F4F4FA] truncate">{user.name}</p>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="badge-primary text-[10px] py-0 px-2 capitalize">{user.role}</span>
-                  {user.role === 'student' && user.currentStandard && (
-                    <span className="text-[11px] text-[#6B6E8C] dark:text-[#A6A8C4] font-medium" data-testid="sidebar-standard">{standardShortLabel(user.currentStandard)}</span>
-                  )}
-                </div>
-              </div>
+      <aside id="app-sidebar" aria-label="Main navigation"
+        className="hidden lg:flex fixed left-0 top-0 h-full z-40 flex-col bg-surface-alt border-r border-border-subtle w-[var(--sidebar-w)]">
+        <div className={`h-14 flex items-center flex-shrink-0 ${collapsed ? 'justify-center' : 'px-4'}`}>
+          {collapsed ? <Link to={home} aria-label="LearnIQ home"><LogoMark size={28} /></Link> : <BrandLockup size="sm" to={home} lineClassName="whitespace-nowrap" />}
+        </div>
+        <nav className={`flex-1 overflow-y-auto pb-3 ${collapsed ? 'px-2.5' : 'px-3'}`}>
+          {NAV[role].map((g, n) => (
+            <div key={g.title} className={n > 0 ? 'mt-2 pt-2 border-t border-border-subtle' : ''}>
+              {role === 'admin' && !collapsed && n > 0 && <p className="px-3 pt-1 pb-1 text-xs font-semibold text-text-secondary">{g.title}</p>}
+              {g.items.filter(i => !i.moreOnly).map(i => {
+                const active = isActive(i, path, location.search);
+                return (
+                  <Link key={i.href} to={i.href} title={collapsed ? i.label : undefined} aria-label={collapsed ? i.label : undefined} aria-current={active ? 'page' : undefined}
+                    className={`sidebar-item ${active ? 'active' : ''} ${collapsed ? 'justify-center !px-0' : ''}`}>
+                    <i.icon className="w-5 h-5 flex-shrink-0" aria-hidden />
+                    {!collapsed && <span className="min-w-0">{i.label}</span>}
+                  </Link>
+                );
+              })}
             </div>
-          </div>
-        )}
-
-        {/* Exam credit balance (desktop; phones show it in the top bar) */}
-        {!collapsed && user.role === 'student' && <div className="hidden lg:block px-4 pt-3"><ExamCreditsButton routeKey={location.pathname} className="w-full justify-between" /></div>}
-
-        {/* Nav Items */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          {navItems.map(item => {
-            const isActive = location.pathname === item.href ||
-              (!item.exact && item.href !== '/student' && item.href !== '/teacher' && item.href !== '/admin' && location.pathname.startsWith(item.href));
-
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                title={collapsed ? item.label : undefined}
-                onClick={closeMobile}
-                className={`sidebar-item ${isActive ? 'active' : ''} ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${item.sub && !collapsed ? 'lg:ml-4 text-[13px]' : ''}`}
-              >
-                <item.icon className={`${item.sub ? 'w-4 h-4' : 'w-5 h-5'} flex-shrink-0`} />
-                <span className={collapsed ? 'lg:hidden' : ''}>{item.label}</span>
-                {item.badge && <span className={`ml-auto rounded-full bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 leading-none ${collapsed ? 'lg:hidden' : ''}`} data-testid="nav-badge">{item.badge}</span>}
-              </Link>
-            );
-          })}
+          ))}
         </nav>
-
-        {/* Bottom Area: Theme Toggle & Logout */}
-        <div className="p-3 border-t border-[#E7E7F2] dark:border-[#2E2F4A] space-y-2">
-          {!collapsed && (
-            <div className="flex items-center justify-between px-2 py-1">
-              <span className="text-xs text-[#6B6E8C] dark:text-[#A6A8C4] font-medium">Theme Mode</span>
-              <ThemeToggle />
-            </div>
-          )}
-
-          <button
-            onClick={() => { closeMobile(); logout(); }}
-            title={collapsed ? 'Logout' : undefined}
-            className={`sidebar-item w-full text-[#E1447A] hover:bg-[#FFE4EC] dark:hover:bg-[#E1447A]/10 transition-all font-medium ${collapsed ? 'lg:justify-center lg:px-2' : ''}`}
-          >
-            <LogOut className="w-5 h-5 flex-shrink-0" />
-            <span className={collapsed ? 'lg:hidden' : ''}>Logout</span>
+        <div className={`border-t border-border-subtle py-2 ${collapsed ? 'px-2.5' : 'px-3'}`}>
+          <button type="button" onClick={toggle} aria-label="Toggle sidebar collapse" aria-expanded={!collapsed} className={`sidebar-item w-full ${collapsed ? 'justify-center !px-0' : ''}`}>
+            {collapsed ? <PanelLeftOpen className="w-5 h-5" aria-hidden /> : <><PanelLeftClose className="w-5 h-5" aria-hidden /> <span>Collapse menu</span></>}
           </button>
         </div>
       </aside>
+
+      <nav aria-label="Quick navigation" data-testid="bottom-nav"
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border-subtle pb-[env(safe-area-inset-bottom)]`}>
+        <div className="flex h-[3.75rem] max-w-2xl mx-auto">
+          {TABS[role].map(t => {
+            const active = !more && isActive(t, path);
+            return (
+              <Link key={t.href} to={t.href} aria-current={active ? 'page' : undefined}
+                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 text-xs font-semibold border-t-[3px] focus-visible:outline-offset-[-3px] ${active ? 'text-brand-primary border-brand-primary' : 'text-text-secondary border-transparent'}`}>
+                <t.icon className="w-5 h-5" aria-hidden /><span>{t.label}</span>
+              </Link>
+            );
+          })}
+          <button type="button" onClick={more ? closeMore : openMore} aria-expanded={more} aria-controls="more-screen"
+            className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 text-xs font-semibold border-t-[3px] focus-visible:outline-offset-[-3px] ${more || !TABS[role].some(t => isActive(t, path)) ? 'text-brand-primary border-brand-primary' : 'text-text-secondary border-transparent'}`}>
+            <Menu className="w-5 h-5" aria-hidden /><span>More</span>
+          </button>
+        </div>
+      </nav>
+
+      {more && <MoreScreen role={role} name={user.name} onClose={closeMore} onLogout={logout} />}
+      {searching && <SearchDialog role={role} onClose={() => setSearching(false)} />}
     </>
   );
 };

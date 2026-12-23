@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toastLib from 'react-hot-toast';
-import { Users, Radio, Crown, X, ShieldCheck } from 'lucide-react';
+import { Users, Radio, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLiveRoom } from '../../features/live/useLiveRoom';
 import { chooseStage, chatPresentation, thumbnailsFor } from '../../features/live/logic';

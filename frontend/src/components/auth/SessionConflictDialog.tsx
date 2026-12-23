@@ -63,10 +63,10 @@ const SessionConflictDialog: React.FC<Props> = ({ conflict, state, error, onConf
       <div
         ref={dialogRef} role="alertdialog" aria-modal="true" aria-labelledby="session-conflict-title" aria-describedby="session-conflict-desc"
         aria-busy={busy} onKeyDown={onKeyDown}
-        className="w-full sm:max-w-md bg-surface border border-border-subtle rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-1rem)] overflow-y-auto"
+        className="w-full sm:max-w-md bg-surface border border-border-subtle rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-1rem)] overflow-y-auto"
         data-testid="session-conflict-dialog"
       >
-        <div className="w-11 h-11 rounded-2xl bg-[#FFC24B]/15 text-[#B7791F] dark:text-[#FFC24B] flex items-center justify-center mb-3" aria-hidden="true">
+        <div className="w-11 h-11 rounded-2xl bg-warning-soft text-warning flex items-center justify-center mb-3" aria-hidden="true">
           <MonitorSmartphone className="w-5 h-5" />
         </div>
         <h2 id="session-conflict-title" className="font-heading font-bold text-lg text-text-primary">
@@ -86,7 +86,7 @@ const SessionConflictDialog: React.FC<Props> = ({ conflict, state, error, onConf
         </div>
 
         {(state === 'error' || expired) && error && (
-          <p role="alert" className="mt-4 flex items-start gap-2 p-3 rounded-xl bg-[#FFE4EC] dark:bg-[#3D1825] border border-[#FF8FA3]/50 text-[#B4234F] dark:text-[#FF8FA3] text-xs font-medium" data-testid="session-conflict-error">
+          <p role="alert" className="mt-4 flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger/50 text-[#B4234F] text-danger text-xs font-medium" data-testid="session-conflict-error">
             <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" /> <span className="min-w-0">{error}</span>
           </p>
         )}

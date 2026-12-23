@@ -23,7 +23,7 @@ const ScorePicker: React.FC<{ c: Criterion; value: number | null; onChange: (n: 
         <button
           key={n} type="button" role="radio" aria-checked={on} aria-label={`${n} out of ${c.max}`} disabled={disabled}
           onClick={() => onChange(n)} data-testid={`score-${c.key}-${n}`}
-          className={`min-h-[44px] rounded-lg text-sm font-bold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary disabled:opacity-60 ${on ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-alt text-text-primary border-border-subtle hover:border-brand-primary'}`}
+          className={`min-h-[44px] rounded-lg text-sm font-bold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary disabled:opacity-60 ${on ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface-alt text-text-primary border-border-subtle hover:border-brand-primary'}`}
         >{n}</button>
       );
     })}
@@ -107,19 +107,19 @@ const InterviewEvaluationForm: React.FC<Props> = ({ interviewId, studentName, st
     <section className="card-soft rounded-2xl border border-border-subtle p-4 sm:p-6" aria-labelledby="eval-title" data-testid="evaluation-form">
       <h2 id="eval-title" className="font-heading font-bold text-lg text-text-primary">LearnIQ — Student Interview Evaluation</h2>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-        <div><dt className="text-[11px] text-text-muted">Student</dt><dd className="text-text-primary font-medium break-words">{studentName}</dd></div>
-        <div><dt className="text-[11px] text-text-muted">Standard</dt><dd className="text-text-primary font-medium">{standard ?? '—'}</dd></div>
-        <div><dt className="text-[11px] text-text-muted">Teacher</dt><dd className="text-text-primary font-medium break-words">{teacherName || 'You'}</dd></div>
-        <div><dt className="text-[11px] text-text-muted">Interview status</dt><dd className="text-text-primary font-medium">{statusLabel}</dd></div>
+        <div><dt className="text-xs text-text-muted">Student</dt><dd className="text-text-primary font-medium break-words">{studentName}</dd></div>
+        <div><dt className="text-xs text-text-muted">Standard</dt><dd className="text-text-primary font-medium">{standard ?? '—'}</dd></div>
+        <div><dt className="text-xs text-text-muted">Teacher</dt><dd className="text-text-primary font-medium break-words">{teacherName || 'You'}</dd></div>
+        <div><dt className="text-xs text-text-muted">Interview status</dt><dd className="text-text-primary font-medium">{statusLabel}</dd></div>
       </dl>
 
-      {ro && <p className="mt-4 p-3 rounded-xl bg-[#4ADE9A]/10 border border-[#4ADE9A]/30 text-sm text-text-primary flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#15803D]" aria-hidden="true" /> This evaluation was submitted and is locked. Only an administrator can correct it.</p>}
+      {ro && <p className="mt-4 p-3 rounded-xl bg-success-soft border border-success/30 text-sm text-text-primary flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-success" aria-hidden="true" /> This evaluation was submitted and is locked. Only an administrator can correct it.</p>}
 
       <ol className="mt-5 space-y-3">
         {criteria.map((c, i) => {
           const missing = showErrors && !Number.isInteger(scores[c.key]);
           return (
-            <li key={c.key} className={`rounded-xl border p-3 sm:p-4 ${missing ? 'border-[#E1447A]' : 'border-border-subtle'}`} data-testid={`criterion-${c.key}`}>
+            <li key={c.key} className={`rounded-xl border p-3 sm:p-4 ${missing ? 'border-danger' : 'border-border-subtle'}`} data-testid={`criterion-${c.key}`}>
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-text-primary"><span className="text-text-muted mr-1">{i + 1}.</span>{c.label}</p>
@@ -130,15 +130,15 @@ const InterviewEvaluationForm: React.FC<Props> = ({ interviewId, studentName, st
                 </p>
               </div>
               <ScorePicker c={c} value={Number.isInteger(scores[c.key]) ? (scores[c.key] as number) : null} disabled={ro} onChange={(n) => setScores((s) => ({ ...s, [c.key]: n }))} />
-              {missing && <p className="text-xs text-[#E1447A] mt-2" role="alert">Please choose a score from 0 to {c.max}.</p>}
+              {missing && <p className="text-xs text-danger mt-2" role="alert">Please choose a score from 0 to {c.max}.</p>}
             </li>
           );
         })}
       </ol>
 
-      <div className="mt-4 p-4 rounded-xl bg-[#09ACEF]/10 border border-[#09ACEF]/30 flex flex-wrap items-center gap-x-8 gap-y-2" aria-live="polite" data-testid="eval-totals">
-        <div><p className="text-[11px] text-text-muted">Total</p><p className="font-heading font-bold text-2xl text-text-primary" data-testid="eval-total">{total} / {maxMarks}</p></div>
-        <div><p className="text-[11px] text-text-muted">Percentage</p><p className="font-heading font-bold text-2xl text-brand-primary" data-testid="eval-percentage">{percentage}%</p></div>
+      <div className="mt-4 p-4 rounded-xl bg-brand-soft border border-brand-primary/30 flex flex-wrap items-center gap-x-8 gap-y-2" aria-live="polite" data-testid="eval-totals">
+        <div><p className="text-xs text-text-muted">Total</p><p className="font-heading font-bold text-2xl text-text-primary" data-testid="eval-total">{total} / {maxMarks}</p></div>
+        <div><p className="text-xs text-text-muted">Percentage</p><p className="font-heading font-bold text-2xl text-brand-primary" data-testid="eval-percentage">{percentage}%</p></div>
         {!complete && !ro && <p className="text-xs text-text-muted">{scored} of {criteria.length} criteria scored</p>}
       </div>
 
@@ -170,10 +170,10 @@ const InterviewEvaluationForm: React.FC<Props> = ({ interviewId, studentName, st
           </button>
           <button type="button" onClick={tryPreview} className="min-h-[48px] px-5 rounded-xl bg-surface-alt border border-border-subtle text-sm font-semibold inline-flex items-center justify-center gap-2" data-testid="preview-eval"><Eye className="w-4 h-4" /> Preview Evaluation</button>
           <button type="button" onClick={trySubmit} disabled={submitting} className="btn-primary min-h-[48px] px-6 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60" data-testid="submit-eval"><Send className="w-4 h-4" /> Submit Evaluation</button>
-          {savedAt && <span className="text-[11px] text-text-muted">Draft saved at {savedAt.toLocaleTimeString()}</span>}
+          {savedAt && <span className="text-xs text-text-muted">Draft saved at {savedAt.toLocaleTimeString()}</span>}
         </div>
       )}
-      {!ro && <p className="text-[11px] text-text-muted mt-2">Submitting finalises the interview results for the student.</p>}
+      {!ro && <p className="text-xs text-text-muted mt-2">Submitting finalises the interview results for the student.</p>}
 
       {confirm && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">

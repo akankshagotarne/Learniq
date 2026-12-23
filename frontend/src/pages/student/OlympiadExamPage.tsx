@@ -15,9 +15,9 @@ import EngineeringRequestForm from '../../components/olympiad/EngineeringRequest
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="flex min-h-screen bg-page transition-colors">
     <Sidebar />
-    <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0">
-      <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto">
-        <Link to="/student/exams" className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary hover:text-brand-primary mb-5">
+    <main className="app-main">
+      <div className="p-4 lg:px-8 lg:py-6 max-w-4xl mx-auto">
+        <Link to="/student/exams" className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-secondary hover:text-brand-primary mb-1">
           <ArrowLeft className="w-4 h-4" /> Back to Exams
         </Link>
         {children}
@@ -84,7 +84,7 @@ const OlympiadExamPage: React.FC = () => {
     return (
       <Shell>
         <div className="card-soft p-10 text-center max-w-md mx-auto">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#E1447A]/10 text-[#E1447A] flex items-center justify-center mb-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-danger-soft text-danger flex items-center justify-center mb-4">
             <AlertCircle className="w-7 h-7" />
           </div>
           <h2 className="font-heading font-bold text-lg text-text-primary mb-1">Examination unavailable</h2>
@@ -104,21 +104,20 @@ const OlympiadExamPage: React.FC = () => {
   return (
     <Shell>
       {/* Header card */}
-      <div className="card-soft p-6 rounded-2xl border border-[#6C63F2]/30 mb-6 relative overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#8B03ED] to-[#09ACEF]" />
+      <div className="card-soft p-6 rounded-2xl border border-brand-primary/30 mb-6 relative overflow-hidden">
         <div className="flex items-center gap-2 mb-2 mt-1">
-          <span className="p-2 rounded-xl bg-[#FFC24B]/15 text-[#FFC24B]"><Trophy className="w-5 h-5" /></span>
-          <span className="text-xs font-bold uppercase tracking-wider text-[#6C63F2]">{approval ? `${exam.category || 'BE Engineering'} · Others` : `Olympiad · Standard ${exam.standard}`}</span>
+          <span className="p-2 rounded-xl bg-warning-soft text-warning"><Trophy className="w-5 h-5" /></span>
+          <span className="text-xs font-bold text-brand-primary">{approval ? `${exam.category || 'BE Engineering'} · Others` : `Olympiad · Standard ${exam.standard}`}</span>
         </div>
-        <h1 className="font-heading font-bold text-xl sm:text-2xl text-text-primary">{exam.title}</h1>
+        <h1 className="page-title">{exam.title}</h1>
         <p className="text-sm text-text-secondary mt-1">{approval ? `Mock test by ${exam.conductedBy || 'LearnIQ'}` : `Exam by ${exam.conductedBy || 'Nikhil Sir'}`}</p>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 text-xs">
           {[
-            { icon: HelpCircle, color: 'text-[#5AC8FA]', label: 'Questions', value: exam.totalQuestions },
-            { icon: Award, color: 'text-[#FFC24B]', label: 'Total Marks', value: exam.totalMarks },
+            { icon: HelpCircle, color: 'text-brand-primary', label: 'Questions', value: exam.totalQuestions },
+            { icon: Award, color: 'text-warning', label: 'Total Marks', value: exam.totalMarks },
             { icon: Clock, color: 'text-brand-primary', label: 'Duration', value: `${exam.durationMinutes} mins` },
-            { icon: IndianRupee, color: 'text-[#4ADE9A]', label: 'Exam Fee', value: free ? 'FREE' : formatRupees(exam.fee) },
+            { icon: IndianRupee, color: 'text-success', label: 'Exam Fee', value: free ? 'FREE' : formatRupees(exam.fee) },
           ].map(item => (
             <div key={item.label} className="p-3 rounded-xl bg-surface-alt border border-border-subtle">
               <item.icon className={`w-4 h-4 mb-1 ${item.color}`} />
@@ -138,15 +137,15 @@ const OlympiadExamPage: React.FC = () => {
 
       {/* Status banner */}
       {blocked && (
-        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-[#FFC24B]/40 bg-[#FFC24B]/10">
-          <AlertCircle className="w-5 h-5 text-[#FFC24B] flex-shrink-0 mt-0.5" />
+        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-warning/40 bg-warning-soft">
+          <AlertCircle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
           <p className="text-sm text-text-primary">{exam.message || 'This examination is not available right now.'}</p>
         </div>
       )}
 
       {exam.state === 'pay' && (
-        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-[#6C63F2]/30 bg-[#6C63F2]/5">
-          <IndianRupee className="w-5 h-5 text-[#6C63F2] flex-shrink-0 mt-0.5" />
+        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-brand-primary/30 bg-brand-soft">
+          <IndianRupee className="w-5 h-5 text-brand-primary flex-shrink-0 mt-0.5" />
           <p className="text-sm text-text-primary">
             {exam.paymentStatus === 'PENDING'
               ? 'Your previous payment is still being confirmed. If you were charged, access unlocks automatically; otherwise you can pay again below.'
@@ -156,15 +155,15 @@ const OlympiadExamPage: React.FC = () => {
       )}
 
       {exam.state === 'pending' && (
-        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-[#FFC24B]/40 bg-[#FFC24B]/10" data-testid="engineering-pending">
-          <Hourglass className="w-5 h-5 text-[#D97706] flex-shrink-0 mt-0.5" />
+        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-warning/40 bg-warning-soft" data-testid="engineering-pending">
+          <Hourglass className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
           <p className="text-sm text-text-primary">Your request is waiting for administrator approval. You can start the test as soon as it is approved — check back here.</p>
         </div>
       )}
 
       {exam.state === 'rejected' && (
-        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-[#E1447A]/40 bg-[#E1447A]/10" data-testid="engineering-rejected">
-          <XCircle className="w-5 h-5 text-[#E1447A] flex-shrink-0 mt-0.5" />
+        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-danger/40 bg-danger-soft" data-testid="engineering-rejected">
+          <XCircle className="w-5 h-5 text-danger flex-shrink-0 mt-0.5" />
           <div className="text-sm text-text-primary">
             <p>Your request was not approved.</p>
             {exam.access?.rejectionReason && <p className="mt-1 text-text-secondary">Reason: {exam.access.rejectionReason}</p>}
@@ -174,21 +173,21 @@ const OlympiadExamPage: React.FC = () => {
       )}
 
       {exam.state === 'request' && (
-        <div className="card-soft p-5 rounded-2xl mb-6 border border-[#6C63F2]/30" data-testid="engineering-request-card">
+        <div className="card-soft p-5 rounded-2xl mb-6 border border-brand-primary/30" data-testid="engineering-request-card">
           <h2 className="font-heading font-bold text-sm text-text-primary mb-1 flex items-center gap-2">
             <GraduationCap className="w-4 h-4 text-brand-primary" /> Request to Join
           </h2>
           <p className="text-xs text-text-secondary mb-4">This test is free. Tell us a little about yourself; once an administrator approves your request you can start the test.</p>
           {exam.access?.status === 'REJECTED' && exam.access.canResubmit && (
-            <p className="text-xs text-[#D97706] mb-3 flex items-center gap-1.5"><RefreshCw className="w-3.5 h-3.5" /> An administrator reopened your request — you can update your details and send it again.</p>
+            <p className="text-xs text-warning mb-3 flex items-center gap-1.5"><RefreshCw className="w-3.5 h-3.5" /> An administrator reopened your request — you can update your details and send it again.</p>
           )}
           <EngineeringRequestForm initial={exam.access?.details} onSubmitted={load} />
         </div>
       )}
 
       {exam.state === 'ready' && (
-        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-[#4ADE9A]/40 bg-[#4ADE9A]/10">
-          <CheckCircle className="w-5 h-5 text-[#4ADE9A] flex-shrink-0 mt-0.5" />
+        <div className="card-soft p-4 rounded-2xl mb-6 flex items-start gap-3 border border-success/40 bg-success-soft">
+          <CheckCircle className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
           <p className="text-sm text-text-primary">{approval ? 'Approved. ' : 'Payment verified. '} Read the instructions below and start when you are ready. You have one attempt.</p>
         </div>
       )}
@@ -199,7 +198,7 @@ const OlympiadExamPage: React.FC = () => {
           <h2 className="font-heading font-bold text-sm text-text-primary mb-3 flex items-center gap-2">
             <ListChecks className="w-4 h-4 text-brand-primary" /> Paper Structure
           </h2>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-left text-text-muted border-b border-border-subtle">
@@ -262,7 +261,7 @@ const OlympiadExamPage: React.FC = () => {
                 checked={agreed}
                 onChange={e => setAgreed(e.target.checked)}
                 data-testid="agree-checkbox"
-                className="mt-px w-[22px] h-[22px] min-w-[22px] min-h-[22px] shrink-0 grow-0 cursor-pointer accent-[#6C63F2] rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C63F2]"
+                className="mt-px w-[22px] h-[22px] min-w-[22px] min-h-[22px] shrink-0 grow-0 cursor-pointer accent-brand-primary rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C63F2]"
               />
               <span>I have read and understood the instructions. I understand that the timer starts immediately and that I have only one attempt.</span>
             </label>

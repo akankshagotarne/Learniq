@@ -100,9 +100,9 @@ const RegisterPage: React.FC = () => {
     }
   };
 
-  const inputCls = (bad?: string) => `w-full bg-surface-alt border ${bad ? 'border-[#E1447A]' : 'border-border-subtle'} rounded-xl pl-10 pr-3.5 py-3 text-base sm:text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand-primary/30`;
+  const inputCls = (bad?: string) => `w-full bg-surface-alt border ${bad ? 'border-danger' : 'border-border-subtle'} rounded-xl pl-10 pr-3.5 py-3 text-base sm:text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand-primary/30`;
   const fieldError = (id: string, msg?: string, hide = false) => (msg && !hide ? (
-    <p id={`${id}-error`} role="alert" data-testid={`${id}-error`} className="flex items-start gap-1.5 text-[#E1447A] text-xs font-medium mt-1.5">
+    <p id={`${id}-error`} role="alert" data-testid={`${id}-error`} className="flex items-start gap-1.5 text-danger text-xs font-medium mt-1.5">
       <AlertCircle className="w-3.5 h-3.5 mt-px flex-shrink-0" />{msg}
     </p>
   ) : null);
@@ -112,8 +112,8 @@ const RegisterPage: React.FC = () => {
   if (pendingMessage) {
     return (
       <div className="min-h-screen bg-page flex items-center justify-center p-4 py-12">
-        <div className="w-full max-w-md card-soft p-8 rounded-card border border-border-subtle shadow-soft text-center" data-testid="teacher-pending">
-          <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-[#FEF3C7] dark:bg-[#3D2C0C] flex items-center justify-center"><Clock className="w-7 h-7 text-[#D97706]" aria-hidden /></div>
+        <div className="w-full max-w-md card-soft p-8 rounded-card border border-border-subtle text-center" data-testid="teacher-pending">
+          <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-warning-soft flex items-center justify-center"><Clock className="w-7 h-7 text-warning" aria-hidden /></div>
           <h1 className="font-heading text-2xl font-bold text-text-primary mb-2">Request submitted</h1>
           <p className="text-text-secondary text-sm mb-1">{pendingMessage}</p>
           <p className="text-text-muted text-xs mb-6">Status: Waiting for admin approval</p>
@@ -126,11 +126,6 @@ const RegisterPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-page flex items-center justify-center p-4 py-12 relative overflow-hidden transition-colors">
-      {/* Background Soft Blobs */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-20 right-10 w-96 h-96 bg-[#6C63F2]/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 left-10 w-96 h-96 bg-[#FF8FA3]/10 rounded-full blur-3xl" />
-      </div>
 
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-8">
@@ -139,13 +134,13 @@ const RegisterPage: React.FC = () => {
           <p className="text-text-secondary text-sm">Create your free learning account</p>
         </div>
 
-        <div className="card-soft p-5 sm:p-8 rounded-card border border-border-subtle shadow-soft">
+        <div className="card-soft p-5 sm:p-8 rounded-card border border-border-subtle">
           <h1 className="font-heading text-2xl font-bold text-text-primary mb-6">Sign Up</h1>
 
           {error && (
-            <div role="alert" data-testid="form-error" className="flex items-center gap-2 p-3 bg-[#FFE4EC] dark:bg-[#3D1825] border border-[#FF8FA3]/50 rounded-xl mb-4">
-              <AlertCircle className="w-4 h-4 text-[#E1447A] flex-shrink-0" />
-              <p className="text-[#E1447A] text-xs font-medium">{error}</p>
+            <div role="alert" data-testid="form-error" className="flex items-center gap-2 p-3 bg-danger-soft border border-danger/50 rounded-xl mb-4">
+              <AlertCircle className="w-4 h-4 text-danger flex-shrink-0" />
+              <p className="text-danger text-xs font-medium">{error}</p>
             </div>
           )}
 
@@ -155,8 +150,8 @@ const RegisterPage: React.FC = () => {
               <span className="text-xs font-semibold text-text-secondary block mb-1.5">I am a</span>
               <div className="grid grid-cols-2 gap-2.5">
                 {[
-                  { value: 'student', label: '🎓 Student' },
-                  { value: 'teacher', label: '👩‍🏫 Teacher' },
+                  { value: 'student', label: 'Student' },
+                  { value: 'teacher', label: 'Teacher' },
                 ].map(opt => (
                   <button
                     key={opt.value}
@@ -165,7 +160,7 @@ const RegisterPage: React.FC = () => {
                     onClick={() => { setForm(p => ({ ...p, role: opt.value })); setFieldErrors({}); setError(''); }}
                     className={`py-3 px-4 min-h-[44px] rounded-xl text-sm font-semibold transition-all border ${
                       form.role === opt.value
-                        ? 'bg-brand-primary/10 border-brand-primary text-brand-primary shadow-xs'
+                        ? 'bg-brand-primary/10 border-brand-primary text-brand-primary'
                         : 'bg-surface-alt border-border-subtle text-text-secondary hover:bg-surface hover:text-text-primary'
                     }`}
                   >
@@ -176,7 +171,7 @@ const RegisterPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="reg-name" className="text-xs font-semibold text-text-secondary block mb-1.5">Full Name <span className="text-[#E1447A]" aria-hidden>*</span></label>
+              <label htmlFor="reg-name" className="text-xs font-semibold text-text-secondary block mb-1.5">Full Name <span className="text-danger" aria-hidden>*</span></label>
               <div className="relative">
                 <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                 <input id="reg-name" name="name" type="text" autoComplete="name" value={form.name} onChange={handleChange}
@@ -188,7 +183,7 @@ const RegisterPage: React.FC = () => {
             {/* Students: phone is required, email optional. Teachers: email required, phone optional. */}
             {!isTeacher && (
               <div>
-                <label htmlFor="reg-phone" className="text-xs font-semibold text-text-secondary block mb-1.5">Phone Number <span className="text-[#E1447A]" aria-hidden>*</span> <span className="font-normal text-text-muted">Required</span></label>
+                <label htmlFor="reg-phone" className="text-xs font-semibold text-text-secondary block mb-1.5">Phone Number <span className="text-danger" aria-hidden>*</span> <span className="font-normal text-text-muted">Required</span></label>
                 <div className="relative">
                   <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                   <input id="reg-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={handleChange}
@@ -201,7 +196,7 @@ const RegisterPage: React.FC = () => {
 
             <div>
               <label htmlFor="reg-email" className="text-xs font-semibold text-text-secondary block mb-1.5">
-                Email Address {isTeacher ? <span className="text-[#E1447A]" aria-hidden>*</span> : null} <span className="font-normal text-text-muted">{isTeacher ? 'Required' : 'Optional'}</span>
+                Email Address {isTeacher ? <span className="text-danger" aria-hidden>*</span> : null} <span className="font-normal text-text-muted">{isTeacher ? 'Required' : 'Optional'}</span>
               </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
@@ -224,7 +219,7 @@ const RegisterPage: React.FC = () => {
             )}
 
             <div>
-              <label htmlFor="reg-password" className="text-xs font-semibold text-text-secondary block mb-1.5">Password <span className="text-[#E1447A]" aria-hidden>*</span></label>
+              <label htmlFor="reg-password" className="text-xs font-semibold text-text-secondary block mb-1.5">Password <span className="text-danger" aria-hidden>*</span></label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                 <input id="reg-password" name="password" type={showPass ? 'text' : 'password'} autoComplete="new-password" value={form.password}
@@ -241,7 +236,7 @@ const RegisterPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="reg-confirm" className="text-xs font-semibold text-text-secondary block mb-1.5">Confirm Password <span className="text-[#E1447A]" aria-hidden>*</span></label>
+              <label htmlFor="reg-confirm" className="text-xs font-semibold text-text-secondary block mb-1.5">Confirm Password <span className="text-danger" aria-hidden>*</span></label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                 <input id="reg-confirm" name="confirmPassword" type={showPass ? 'text' : 'password'} autoComplete="new-password" value={form.confirmPassword}
@@ -262,20 +257,20 @@ const RegisterPage: React.FC = () => {
                 <div id="referral-status" aria-live="polite" data-testid="referral-status">
                   {refState.status === 'checking' && <p className="flex items-center gap-1.5 text-text-muted text-xs mt-1.5"><Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> Checking the code…</p>}
                   {refState.status === 'valid' && <p className="flex items-center gap-1.5 text-accent-mint text-xs font-medium mt-1.5" data-testid="referral-valid"><CheckCircle className="w-3.5 h-3.5" aria-hidden /> {refState.message}</p>}
-                  {refState.status === 'invalid' && !fieldErrors.referralCode && <p className="flex items-start gap-1.5 text-[#E1447A] text-xs font-medium mt-1.5" data-testid="referral-invalid"><AlertCircle className="w-3.5 h-3.5 mt-px flex-shrink-0" aria-hidden /> {refState.message}</p>}
-                  {refState.status === 'unknown' && <p className="flex items-start gap-1.5 text-[#8A5A00] text-xs font-medium mt-1.5" data-testid="referral-unavailable"><AlertCircle className="w-3.5 h-3.5 mt-px flex-shrink-0" aria-hidden /> {refState.message}</p>}
+                  {refState.status === 'invalid' && !fieldErrors.referralCode && <p className="flex items-start gap-1.5 text-danger text-xs font-medium mt-1.5" data-testid="referral-invalid"><AlertCircle className="w-3.5 h-3.5 mt-px flex-shrink-0" aria-hidden /> {refState.message}</p>}
+                  {refState.status === 'unknown' && <p className="flex items-start gap-1.5 text-warning text-xs font-medium mt-1.5" data-testid="referral-unavailable"><AlertCircle className="w-3.5 h-3.5 mt-px flex-shrink-0" aria-hidden /> {refState.message}</p>}
                 </div>
                 {fieldError('referral', fieldErrors.referralCode)}
               </div>
             )}
 
             {isTeacher && (
-              <div className="p-3 bg-[#FEF3C7] dark:bg-[#3D2C0C] border border-[#FDE68A] dark:border-[#FEF3C7]/20 rounded-xl">
-                <p className="text-[#92400E] dark:text-[#FFC24B] text-xs font-medium">Teacher accounts need admin approval. After you submit, wait for approval before you log in.</p>
+              <div className="p-3 bg-warning-soft border border-[#FDE68A] border-warning/30 rounded-xl">
+                <p className="text-warning text-xs font-medium">Teacher accounts need admin approval. After you submit, wait for approval before you log in.</p>
               </div>
             )}
 
-            <button type="submit" disabled={loading} className="btn-primary w-full py-3 min-h-[48px] text-base mt-2 shadow-soft">
+            <button type="submit" disabled={loading} className="btn-primary w-full py-3 min-h-[48px] text-base mt-2">
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

@@ -82,18 +82,17 @@ const AdminInterviews: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-4 max-w-md"><EventSelector value={ev.eventId} options={ev.options} onChange={ev.setEvent} loading={ev.loading} error={ev.error} /></div>
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Interview Management</h1>
-              <p className="text-text-secondary text-sm mt-1">Teacher–student interviews for submitted Olympiad exams. Only presence is shown; calls are never recorded.</p>
+              <h1 className="page-title">Interview Management</h1>
+              <p className="text-text-secondary text-sm mt-0.5">Teacher–student interviews for submitted Olympiad exams. Only presence is shown; calls are never recorded.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {stats && (
                 <button type="button" disabled={busy === 'toggle'} onClick={() => run('toggle', () => interviewApi.adminSetRequestsEnabled(!stats.settings.requestsEnabled), stats.settings.requestsEnabled ? 'New interview requests paused.' : 'New interview requests enabled.')}
-                  className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 border ${stats.settings.requestsEnabled ? 'bg-surface-alt border-border-subtle text-text-primary' : 'bg-[#FFE4EC] border-[#E1447A]/40 text-[#E1447A]'}`} data-testid="toggle-requests">
+                  className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 border ${stats.settings.requestsEnabled ? 'bg-surface border-border-strong text-text-primary' : 'bg-danger-soft border-danger/40 text-danger'}`} data-testid="toggle-requests">
                   <Power className="w-4 h-4" /> {stats.settings.requestsEnabled ? 'Pause new requests' : 'Requests paused — enable'}
                 </button>
               )}
@@ -117,19 +116,21 @@ const AdminInterviews: React.FC = () => {
             </div>
           </div>
 
+          <div className="mb-4 max-w-md"><EventSelector value={ev.eventId} options={ev.options} onChange={ev.setEvent} loading={ev.loading} error={ev.error} /></div>
+
           {error && <div className="card-soft p-4 rounded-xl text-sm text-text-secondary mb-4" role="alert">{error}</div>}
           {!stats && !error && <div className="flex items-center gap-2 text-text-secondary text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>}
 
-          {stats && !stats.settings.requestsEnabled && <div className="mb-4 p-3 rounded-xl bg-[#FFC24B]/15 text-sm text-text-primary" role="status">New interview requests are paused. Interviews already in progress are not affected.</div>}
+          {stats && !stats.settings.requestsEnabled && <div className="mb-4 p-3 rounded-xl bg-warning-soft text-sm text-text-primary" role="status">New interview requests are paused. Interviews already in progress are not affected.</div>}
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6" data-testid="interview-stats">
-            {cards.map(([label, value]) => <div key={label} className="card-soft p-3 rounded-xl border border-border-subtle"><p className="text-[11px] text-text-muted">{label}</p><p className="font-heading font-bold text-xl text-text-primary">{value}</p></div>)}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4" data-testid="interview-stats">
+            {cards.map(([label, value]) => <div key={label} className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary">{value}</p></div>)}
           </div>
 
           <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Interview views">
             {TABS.map((t) => (
               <button key={t.id} type="button" role="tab" aria-selected={status === t.status} onClick={() => setStatus(t.status)}
-                className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold border ${status === t.status ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-alt text-text-primary border-border-subtle'}`}>{t.label}</button>
+                className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold border ${status === t.status ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface-alt text-text-primary border-border-subtle'}`}>{t.label}</button>
             ))}
           </div>
 
@@ -148,7 +149,7 @@ const AdminInterviews: React.FC = () => {
                 <article key={r._id} className="card-soft rounded-2xl border border-border-subtle p-4" data-testid="admin-interview-row">
                   <div className="flex items-start justify-between gap-2">
                     <button type="button" className="font-semibold text-text-primary text-left break-words min-h-[44px]" onClick={() => openDetail(r._id)}>{r.student?.name || 'Unknown'}</button>
-                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusTone(r.status)}`}>{staffStatusLabel(r.status)}{r.stale ? ' · STALE' : ''}</span>
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusTone(r.status)}`}>{staffStatusLabel(r.status)}{r.stale ? ' · STALE' : ''}</span>
                   </div>
                   <p className="text-xs text-text-muted break-all">{r.student?.email || 'No email'} · {r.student?.phone || 'No phone'}</p>
                   <dl className="mt-2 text-xs text-text-secondary grid gap-1">
@@ -163,21 +164,21 @@ const AdminInterviews: React.FC = () => {
                         className="input-field text-sm min-h-[44px] w-44"><option value="">{r.teacher ? 'Reassign…' : 'Assign…'}</option>{teachers.filter((t) => t.available || t._id === r.teacher?._id).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}</select>
                     )}
                     <button type="button" onClick={() => openDetail(r._id)} className="min-h-[44px] px-3 rounded-xl bg-surface-alt border border-border-subtle text-sm font-semibold">Details</button>
-                    {CANCELLABLE.includes(r.status) && <button type="button" disabled={busy === r._id} onClick={() => cancelRow(r)} className="min-h-[44px] px-3 text-sm font-semibold text-[#E1447A]">Cancel</button>}
+                    {CANCELLABLE.includes(r.status) && <button type="button" disabled={busy === r._id} onClick={() => cancelRow(r)} className="min-h-[44px] px-3 text-sm font-semibold text-danger">Cancel</button>}
                   </div>
                 </article>
               ))}
             </div>
             <div className="hidden md:block card-soft rounded-2xl border border-border-subtle overflow-x-auto">
               <table className="w-full text-sm min-w-[1040px]" data-testid="admin-interview-table">
-                <thead><tr className="text-left text-[11px] uppercase tracking-wide text-text-muted border-b border-border-subtle">{['Student', 'Std', 'Exam', 'Status', 'Teacher', 'Requested', 'Marks', 'Duration', 'Actions'].map((h) => <th key={h} className="px-3 py-3 font-semibold">{h}</th>)}</tr></thead>
+                <thead><tr className="text-left text-xs text-text-muted border-b border-border-subtle">{['Student', 'Std', 'Exam', 'Status', 'Teacher', 'Requested', 'Marks', 'Duration', 'Actions'].map((h) => <th key={h} className="px-3 py-3 font-semibold">{h}</th>)}</tr></thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r._id} className="border-b border-border-subtle last:border-0 align-middle" data-testid="admin-interview-row">
-                      <td className="px-3 py-3"><button type="button" className="font-medium text-text-primary hover:text-brand-primary text-left" onClick={() => openDetail(r._id)}>{r.student?.name || 'Unknown'}</button><p className="text-[11px] text-text-muted">{r.student?.email || 'No email'} · {r.student?.phone || 'No phone'}</p></td>
+                      <td className="px-3 py-3"><button type="button" className="font-medium text-text-primary hover:text-brand-primary text-left" onClick={() => openDetail(r._id)}>{r.student?.name || 'Unknown'}</button><p className="text-xs text-text-muted">{r.student?.email || 'No email'} · {r.student?.phone || 'No phone'}</p></td>
                       <td className="px-3 py-3 text-text-secondary">{r.standard ?? '—'}</td>
                       <td className="px-3 py-3 text-text-secondary max-w-[180px] truncate" title={r.exam?.title}>{r.exam?.title || '—'}</td>
-                      <td className="px-3 py-3"><span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusTone(r.status)}`}>{staffStatusLabel(r.status)}</span>{r.stale && <span className="ml-1 text-[10px] text-[#E1447A] font-semibold">STALE</span>}</td>
+                      <td className="px-3 py-3"><span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusTone(r.status)}`}>{staffStatusLabel(r.status)}</span>{r.stale && <span className="ml-1 text-xs text-danger font-semibold">STALE</span>}</td>
                       <td className="px-3 py-3 text-text-secondary">{r.teacher?.name || '—'}</td>
                       <td className="px-3 py-3 text-text-secondary whitespace-nowrap">{fmtDateTime(r.requestedAt)}</td>
                       <td className="px-3 py-3 text-text-secondary whitespace-nowrap">{r.evaluation?.state === 'SUBMITTED' ? `${r.evaluation.totalMarks}/${r.evaluation.maxMarks} (${r.evaluation.percentage}%)` : '—'}</td>
@@ -190,7 +191,7 @@ const AdminInterviews: React.FC = () => {
                               className="input-field text-xs min-h-[36px] w-36"><option value="">{r.teacher ? 'Reassign…' : 'Assign…'}</option>{teachers.filter((t) => t.available || t._id === r.teacher?._id).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}</select>
                           )}
                           {CANCELLABLE.includes(r.status) && (
-                            <button type="button" disabled={busy === r._id} onClick={() => cancelRow(r)} className="text-xs font-semibold text-[#E1447A] min-h-[36px] px-2">Cancel</button>
+                            <button type="button" disabled={busy === r._id} onClick={() => cancelRow(r)} className="text-xs font-semibold text-danger min-h-[36px] px-2">Cancel</button>
                           )}
                         </div>
                       </td>
@@ -213,9 +214,9 @@ const AdminInterviews: React.FC = () => {
                     <p className="text-sm font-semibold text-text-primary">Evaluation ({detail.evaluation.state === 'SUBMITTED' ? 'submitted' : 'draft — not final'})</p>
                     <ul className="mt-2 text-sm text-text-secondary space-y-1">{detail.evaluation.scores.map((c) => <li key={c.key} className="flex justify-between gap-3"><span>{c.label}</span><b className="text-text-primary">{c.score ?? '—'}/{c.max}</b></li>)}</ul>
                     <p className="text-sm mt-2 text-text-primary font-semibold">Total {detail.evaluation.totalMarks}/{detail.evaluation.maxMarks} · {detail.evaluation.percentage}%</p>
-                    {detail.evaluation.submittedAt && <p className="text-[11px] text-text-muted">Submitted {fmtDateTime(detail.evaluation.submittedAt)}</p>}
+                    {detail.evaluation.submittedAt && <p className="text-xs text-text-muted">Submitted {fmtDateTime(detail.evaluation.submittedAt)}</p>}
                     {(['remarks', 'strengths', 'improvements'] as const).map((k) => detail.evaluation![k] ? <p key={k} className="text-xs mt-2 text-text-secondary whitespace-pre-wrap break-words"><b className="capitalize">{k === 'improvements' ? 'Areas for improvement' : k}:</b> {detail.evaluation![k]}</p> : null)}
-                    {(detail.evaluation.revisions?.length || 0) > 0 && <p className="text-[11px] text-text-muted mt-2">{detail.evaluation.revisions!.length} correction(s) on record — original values are kept.</p>}
+                    {(detail.evaluation.revisions?.length || 0) > 0 && <p className="text-xs text-text-muted mt-2">{detail.evaluation.revisions!.length} correction(s) on record — original values are kept.</p>}
 
                     {detail.evaluation.state === 'SUBMITTED' && (
                       <details className="mt-3">

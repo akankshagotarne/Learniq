@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import {
-  CreditCard, Smartphone, Building2, ShieldCheck,
-  CheckCircle2, ArrowRight, Lock, Sparkles, Check,
-  QrCode, AlertCircle, Download
-} from 'lucide-react';
+import { CreditCard, Smartphone, Building2, ShieldCheck, CheckCircle2, ArrowRight, Lock, Check, QrCode, Download } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import api from '../services/api';
@@ -59,7 +55,7 @@ const PaymentPage: React.FC = () => {
   }, [itemId, user, navigate, type, queryAmount, searchParams]);
 
   const basePrice = itemDetails?.price || queryAmount;
-  const discount = Math.round(basePrice * 0.2); // 20% Learniq scholarship discount
+  const discount = Math.round(basePrice * 0.2); // 20% LearnIQ scholarship discount
   const finalPrice = Math.max(0, basePrice - discount);
 
   const handleDownloadReceipt = () => {
@@ -77,13 +73,13 @@ const PaymentPage: React.FC = () => {
         }),
         studentName: user?.name || 'Student',
         studentEmail: user?.email || '',
-        courseTitle: itemDetails?.title || 'Learniq Video Course',
+        courseTitle: itemDetails?.title || 'LearnIQ Video Course',
         courseStandard: itemDetails?.standard || '',
         courseSubject: itemDetails?.subject || '',
         amount: successData?.amount || finalPrice,
         accessGranted: 'Full Lifetime Access',
       });
-      toast.success('Fee receipt downloaded successfully! 📄');
+      toast.success('Fee receipt downloaded successfully!');
     } catch (err) {
       console.error('Failed to generate receipt:', err);
       toast.error('Failed to generate receipt PDF. Please try again.');
@@ -133,7 +129,7 @@ const PaymentPage: React.FC = () => {
         key: checkoutKey,
         amount: order.amount,
         currency: order.currency || 'INR',
-        name: 'Learniq',
+        name: 'LearnIQ',
         description: `Enrollment: ${itemDetails?.title || 'Course'}`,
         order_id: order.id,
         prefill: {
@@ -145,7 +141,7 @@ const PaymentPage: React.FC = () => {
           studentId: user?._id || '',
         },
         theme: {
-          color: '#6C63F2',
+          color: '#2E3A8C',
         },
         handler: async function (response: {
           razorpay_payment_id: string;
@@ -164,7 +160,7 @@ const PaymentPage: React.FC = () => {
             });
 
             if (verifyRes.data.success) {
-              toast.success('Payment verified successfully! 🎉', { id: 'verify-toast' });
+              toast.success('Payment verified successfully!', { id: 'verify-toast' });
               setSuccessData({
                 paymentId: response.razorpay_payment_id,
                 txnId: response.razorpay_order_id,
@@ -227,7 +223,7 @@ const PaymentPage: React.FC = () => {
 
         {/* Success Modal */}
         {successData ? (
-          <div className="card-soft p-8 rounded-card border border-accent-mint/50 text-center max-w-lg mx-auto shadow-soft animate-fade-in">
+          <div className="card-soft p-8 rounded-card border border-accent-mint/50 text-center max-w-lg mx-auto animate-fade-in">
             <div className="w-16 h-16 rounded-full bg-accent-mint/15 border border-accent-mint/30 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-10 h-10 text-accent-mint" />
             </div>
@@ -244,7 +240,7 @@ const PaymentPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Amount Paid:</span>
-                <span className="text-[#16A34A] dark:text-[#4ADE9A] font-bold">₹{successData.amount}</span>
+                <span className="text-success font-bold">₹{successData.amount}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Student:</span>
@@ -279,7 +275,7 @@ const PaymentPage: React.FC = () => {
             {/* Left: Payment Method Selection */}
             <div className="lg:col-span-7 space-y-6">
               {/* Payment Methods Tabs */}
-              <div className="card-soft p-6 rounded-card border border-border-subtle shadow-soft">
+              <div className="card-soft p-6 rounded-card border border-border-subtle">
                 <h2 className="font-heading text-sm font-bold text-text-primary mb-4 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-accent-mint" />
                   <span>Choose Payment Method</span>
@@ -299,7 +295,7 @@ const PaymentPage: React.FC = () => {
                         onClick={() => setPaymentMethod(m.id as any)}
                         className={`p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-2 transition-all ${
                           isSelected
-                            ? 'bg-brand-primary/10 border-brand-primary text-brand-primary shadow-xs'
+                            ? 'bg-brand-primary/10 border-brand-primary text-brand-primary'
                             : 'bg-surface-alt border-border-subtle text-text-secondary hover:bg-surface hover:text-text-primary'
                         }`}
                       >
@@ -325,7 +321,7 @@ const PaymentPage: React.FC = () => {
                           onClick={() => setUpiApp(app.id as any)}
                           className={`p-2.5 rounded-xl border text-center text-xs font-medium transition-all ${
                             upiApp === app.id
-                              ? 'bg-brand-primary text-white shadow-xs font-semibold'
+                              ? 'bg-brand-primary text-white font-semibold'
                               : 'bg-surface-alt border-border-subtle text-text-secondary hover:bg-surface'
                           }`}
                         >
@@ -336,8 +332,8 @@ const PaymentPage: React.FC = () => {
 
                     {upiApp === 'qr' ? (
                       <div className="p-6 bg-surface-alt border border-border-subtle rounded-2xl text-center space-y-3">
-                        <div className="w-36 h-36 bg-white p-2 rounded-xl mx-auto flex items-center justify-center shadow-soft">
-                          <QrCode className="w-32 h-32 text-[#22243A]" />
+                        <div className="w-36 h-36 bg-white p-2 rounded-xl mx-auto flex items-center justify-center">
+                          <QrCode className="w-32 h-32 text-text-primary" />
                         </div>
                         <p className="text-xs text-text-secondary font-medium">Scan this QR code with any UPI app to pay ₹{finalPrice}</p>
                       </div>
@@ -421,7 +417,7 @@ const PaymentPage: React.FC = () => {
                 )}
 
                 {/* Security trust badge */}
-                <div className="mt-6 flex items-center justify-between text-[11px] text-text-muted pt-4 border-t border-border-subtle font-medium">
+                <div className="mt-6 flex items-center justify-between text-xs text-text-muted pt-4 border-t border-border-subtle font-medium">
                   <span className="flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-accent-mint" />
                     <span>RBI compliant 256-bit encrypted</span>
@@ -433,7 +429,7 @@ const PaymentPage: React.FC = () => {
 
             {/* Right: Order Summary */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="card-soft p-6 rounded-card border border-border-subtle shadow-soft sticky top-24">
+              <div className="card-soft p-6 rounded-card border border-border-subtle sticky top-24">
                 <h3 className="font-heading text-sm font-bold text-text-primary mb-4">Order Summary</h3>
 
                 {/* Course preview card */}
@@ -447,7 +443,7 @@ const PaymentPage: React.FC = () => {
                     />
                     <div className="flex-1 min-w-0">
                       <h4 className="font-heading text-xs font-semibold text-text-primary line-clamp-2">{itemDetails.title}</h4>
-                      <p className="text-[11px] text-brand-primary font-medium mt-1">Std {itemDetails.standard} • {itemDetails.subject}</p>
+                      <p className="text-xs text-brand-primary font-medium mt-1">Std {itemDetails.standard} • {itemDetails.subject}</p>
                     </div>
                   </div>
                 )}
@@ -458,11 +454,11 @@ const PaymentPage: React.FC = () => {
                     <span>Course Fee</span>
                     <span className="font-medium text-text-primary">₹{basePrice}</span>
                   </div>
-                  <div className="flex justify-between text-[#16A34A] dark:text-[#4ADE9A] font-semibold">
-                    <span>Learniq Scholarship (20% OFF)</span>
+                  <div className="flex justify-between text-success font-semibold">
+                    <span>LearnIQ Scholarship (20% OFF)</span>
                     <span>-₹{discount}</span>
                   </div>
-                  <div className="flex justify-between text-text-muted text-[11px]">
+                  <div className="flex justify-between text-text-muted text-xs">
                     <span>GST (18% included)</span>
                     <span>₹{Math.round(finalPrice * 0.18)}</span>
                   </div>
@@ -493,7 +489,7 @@ const PaymentPage: React.FC = () => {
                 <button
                   onClick={handleProcessPayment}
                   disabled={loading}
-                  className="btn-primary w-full py-3.5 font-bold flex items-center justify-center gap-2 shadow-soft"
+                  className="btn-primary w-full py-3.5 font-bold flex items-center justify-center gap-2"
                 >
                   {loading ? (
                     <>
@@ -508,7 +504,7 @@ const PaymentPage: React.FC = () => {
                   )}
                 </button>
 
-                <p className="text-[11px] text-center text-text-muted mt-3">
+                <p className="text-xs text-center text-text-muted mt-3">
                   100% money-back guarantee within 7 days of purchase
                 </p>
               </div>

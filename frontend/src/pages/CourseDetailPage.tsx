@@ -27,7 +27,7 @@ const getSubjectBadge = (subject: string) => {
   if (lower.includes('math')) {
     return 'badge-subject-math';
   }
-  return 'bg-[#EDE9FE] text-[#6C63F2] dark:bg-[#2E2856] dark:text-[#B69CF2]';
+  return 'bg-brand-soft text-brand-primary dark:bg-[#2E2856]';
 };
 
 // ======================= DOUBT CHAT MODAL =======================
@@ -126,7 +126,7 @@ const DoubtChatModal: React.FC<{
                 <div key={m._id || i} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 ${isMine ? 'bg-brand-primary text-white' : 'bg-surface-alt text-text-primary'}`}>
                     <div className="flex items-center gap-1.5 mb-1">
-                      <span className={`text-[11px] font-semibold ${isMine ? 'text-white/90' : 'text-text-secondary'}`}>
+                      <span className={`text-xs font-semibold ${isMine ? 'text-white/90' : 'text-text-secondary'}`}>
                         {isMine ? 'You' : m.senderName}
                       </span>
                     </div>
@@ -150,7 +150,7 @@ const DoubtChatModal: React.FC<{
             <div className="flex items-center gap-2 mb-2 px-2.5 py-1.5 bg-surface-alt rounded-lg text-xs text-text-secondary w-fit">
               <ImageIcon className="w-3.5 h-3.5" /> {file.name}
               <button onClick={() => { setFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}>
-                <X className="w-3.5 h-3.5 text-text-muted hover:text-[#E1447A]" />
+                <X className="w-3.5 h-3.5 text-text-muted hover:text-danger" />
               </button>
             </div>
           )}
@@ -173,7 +173,7 @@ const DoubtChatModal: React.FC<{
             <button
               onClick={send}
               disabled={sending}
-              className="p-2.5 bg-brand-primary hover:bg-brand-primary-hover text-white rounded-xl transition-all shadow-xs disabled:opacity-60 flex-shrink-0"
+              className="p-2.5 bg-brand-primary hover:bg-brand-primary-hover text-white rounded-xl transition-all disabled:opacity-60 flex-shrink-0"
             >
               {sending ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </button>
@@ -255,7 +255,7 @@ const CourseDetailPage: React.FC = () => {
         key: checkoutKey,
         amount: order.amount,
         currency: order.currency || 'INR',
-        name: 'Learniq',
+        name: 'LearnIQ',
         description: `Enrollment: ${course?.title}`,
         order_id: order.id,
         prefill: {
@@ -263,7 +263,7 @@ const CourseDetailPage: React.FC = () => {
           email: user?.email || '',
         },
         theme: {
-          color: '#6C63F2',
+          color: '#2E3A8C',
         },
         handler: async function (response: {
           razorpay_payment_id: string;
@@ -280,7 +280,7 @@ const CourseDetailPage: React.FC = () => {
             });
 
             if (verifyRes.data.success) {
-              toast.success('Payment verified successfully! 🎉', { id: 'verify-toast' });
+              toast.success('Payment verified successfully!', { id: 'verify-toast' });
               setIsEnrolled(true);
               navigate(`/payment?success=true&type=course&id=${id}&paymentId=${response.razorpay_payment_id}&txnId=${response.razorpay_order_id}&amount=${order.amount / 100}`);
             } else {
@@ -336,7 +336,7 @@ const CourseDetailPage: React.FC = () => {
       chapters,
       isFlagged: course.isFlagged,
     });
-    toast.success('Downloaded course notes & syllabus PDF! 📄');
+    toast.success('Downloaded course notes & syllabus PDF!');
   };
 
   const displayedLectures = showAllLectures ? lectures : lectures.slice(0, 5);
@@ -416,7 +416,7 @@ const CourseDetailPage: React.FC = () => {
                     <img
                       src={getTeacherPhoto(teacher, course.subject)}
                       alt={teacher.name}
-                      className="w-24 h-24 rounded-2xl object-cover border-2 border-brand-primary/30 flex-shrink-0 shadow-sm bg-surface-alt"
+                      className="w-24 h-24 rounded-2xl object-cover border-2 border-brand-primary/30 flex-shrink-0 bg-surface-alt"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = getTeacherPhoto(null, course.subject);
                       }}
@@ -424,7 +424,7 @@ const CourseDetailPage: React.FC = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-heading text-text-primary font-bold text-xl">{teacher.name}</h3>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-accent-mint/15 text-accent-mint border border-accent-mint/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-accent-mint/15 text-accent-mint border border-accent-mint/30">
                           <Check className="w-3 h-3" /> Verified Faculty
                         </span>
                       </div>
@@ -433,7 +433,7 @@ const CourseDetailPage: React.FC = () => {
                         <p className="text-brand-primary font-semibold text-xs sm:text-sm mt-0.5">{teacher.qualification}</p>
                       )}
                       {teacher.experience && (
-                        <p className="text-text-secondary text-xs mt-1 font-medium">📅 {teacher.experience} of classroom & board exam mentorship</p>
+                        <p className="text-text-secondary text-xs mt-1 font-medium">{teacher.experience} of classroom & board exam mentorship</p>
                       )}
                       {teacher.bio && (
                         <p className="text-text-secondary text-xs sm:text-sm leading-relaxed mt-2.5">{teacher.bio}</p>
@@ -500,7 +500,7 @@ const CourseDetailPage: React.FC = () => {
                       key={idx}
                       className="flex items-start gap-2.5 p-2.5 rounded-xl bg-surface-alt border border-border-subtle/70 text-xs"
                     >
-                      <span className="w-5 h-5 rounded-md bg-brand-primary/10 text-brand-primary font-bold flex items-center justify-center flex-shrink-0 text-[11px]">
+                      <span className="w-5 h-5 rounded-md bg-brand-primary/10 text-brand-primary font-bold flex items-center justify-center flex-shrink-0 text-xs">
                         {idx + 1}
                       </span>
                       <span className="text-text-primary font-medium leading-relaxed">
@@ -532,7 +532,7 @@ const CourseDetailPage: React.FC = () => {
                         key={lecture._id}
                         className={`flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-all ${
                           canAccess
-                            ? 'border-border-subtle bg-surface-alt hover:bg-surface hover:border-brand-primary/40 hover:shadow-soft cursor-pointer'
+                            ? 'border-border-subtle bg-surface-alt hover:bg-surface hover:border-brand-primary/40 cursor-pointer'
                             : 'border-border-subtle/60 bg-surface-alt/40 opacity-70'
                         }`}
                         onClick={() => canAccess && navigate(`/courses/${id}/lecture/${lecture._id}`)}
@@ -586,7 +586,7 @@ const CourseDetailPage: React.FC = () => {
 
             {/* Course Card - desktop */}
             <div className="hidden lg:block">
-              <div className="bg-surface border border-border-subtle rounded-card overflow-hidden shadow-soft sticky top-24 transition-colors">
+              <div className="bg-surface border border-border-subtle rounded-card overflow-hidden sticky top-24 transition-colors">
                 <img
                   src={getCourseThumbnail(course)}
                   alt={course.title}

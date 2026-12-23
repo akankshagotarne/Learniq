@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AlertTriangle, ArrowDown, ArrowUp, Award, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Crown, Hourglass, Loader2, Percent, RefreshCw, Search, ShieldAlert, Trophy, Users,
-} from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Crown, Loader2, RefreshCw, Search, ShieldAlert } from 'lucide-react';
+import { FilterPanel } from '../../components/ui/page';
 import Sidebar from '../../components/layout/Sidebar';
 import EventSelector from '../../components/olympiad/EventSelector';
 import ExportToolbar from '../../components/admin/ExportToolbar';
@@ -17,7 +16,7 @@ const DEFAULT_QUERY: Omit<ResultsQuery, 'event'> = {
   sort: 'rank', order: 'asc', rankScope: 'event', page: 1, limit: 25,
 };
 const selectCls = 'w-full text-sm rounded-xl border border-border-subtle bg-surface px-3 py-2 text-text-primary';
-const labelCls = 'block text-[11px] font-semibold text-text-muted mb-1';
+const labelCls = 'block text-xs font-semibold text-text-muted mb-1';
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => <label className="block min-w-0"><span className={labelCls}>{label}</span>{children}</label>;
 
 const useIsNarrow = (maxWidth = 767) => {
@@ -39,37 +38,36 @@ const Pending: React.FC<{ text?: string }> = ({ text = 'Pending' }) => <span cla
 const RankBadge: React.FC<{ row: ResultRow; scope: 'event' | 'standard' }> = ({ row, scope }) => {
   const r = scope === 'standard' ? row.standardRank : row.eventRank;
   if (r === null) return <span className="text-text-muted" title="Needs a scored exam and a submitted interview evaluation">—</span>;
-  const tone = r === 1 ? 'bg-[#FEF3C7] text-[#92400E]' : r === 2 ? 'bg-[#E5E7EB] text-[#374151]' : r === 3 ? 'bg-[#FFEDD5] text-[#9A3412]' : 'bg-surface-alt text-text-primary';
+  const tone = r === 1 ? 'bg-warning-soft text-warning' : r === 2 ? 'bg-surface-alt text-text-primary' : r === 3 ? 'bg-warning-soft text-warning' : 'bg-surface-alt text-text-primary';
   const other = scope === 'standard' ? row.eventRank : row.standardRank;
   return (
     <div className="inline-flex flex-col items-start leading-tight">
       <span className={`inline-flex items-center justify-center min-w-[2rem] px-2 py-0.5 rounded-full text-xs font-bold ${tone}`} data-testid="rank" title={row.tied ? 'Shared rank (tie)' : undefined}>{row.tied && scope === 'event' ? '=' : ''}{r}</span>
-      {other !== null && <span className="text-[10px] text-text-muted mt-0.5">{scope === 'standard' ? `Event #${other}` : `Std #${other}`}</span>}
+      {other !== null && <span className="text-xs text-text-muted mt-0.5">{scope === 'standard' ? `Event #${other}` : `Std #${other}`}</span>}
     </div>
   );
 };
 
-const StatusChip: React.FC<{ status: ResultRow['resultStatus'] }> = ({ status }) => <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold whitespace-nowrap ${RESULT_CLS[status]}`} data-testid="result-status">{RESULT_LABEL[status]}</span>;
+const StatusChip: React.FC<{ status: ResultRow['resultStatus'] }> = ({ status }) => <span className={`text-xs px-2 py-0.5 rounded-full font-semibold whitespace-nowrap ${RESULT_CLS[status]}`} data-testid="result-status">{RESULT_LABEL[status]}</span>;
 
 const InterviewCell: React.FC<{ row: ResultRow }> = ({ row }) => (row.interviewMarks === null
   ? <Pending text={INTERVIEW_LABEL[row.interviewStatus]} />
   : <span>{marks(row.interviewMarks, row.interviewMax)} <span className="text-text-muted text-xs">({pct(row.interviewPct)})</span></span>);
 
-const Card: React.FC<{ label: string; value: React.ReactNode; hint?: string; icon: React.FC<any>; tone: string; testId: string }> = ({ label, value, hint, icon: Icon, tone, testId }) => (
-  <div className="card-soft p-3.5 rounded-card border border-border-subtle" data-testid={testId}>
-    <div className="flex items-start gap-3">
-      <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${tone}`}><Icon className="w-4 h-4" aria-hidden /></div>
+const Card: React.FC<{ label: string; value: React.ReactNode; hint?: string; testId: string }> = ({ label, value, hint, testId }) => (
+  <div className="card-soft px-3.5 py-3 border border-border-subtle" data-testid={testId}>
+    <div>
       <div className="min-w-0">
-        <p className="text-2xl font-heading font-bold text-text-primary leading-none" data-testid={`${testId}-value`}>{value}</p>
-        <p className="text-xs font-semibold text-text-primary mt-1">{label}</p>
-        {hint && <p className="text-[11px] text-text-muted mt-0.5">{hint}</p>}
+        <p className="text-sm text-text-secondary leading-tight">{label}</p>
+        <p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words" data-testid={`${testId}-value`}>{value}</p>
+        {hint && <p className="text-xs text-text-muted mt-0.5">{hint}</p>}
       </div>
     </div>
   </div>
 );
 
 const SortHeader: React.FC<{ label: string; field?: ResultSort; q: ResultsQuery; onSort: (f: ResultSort) => void; className?: string }> = ({ label, field, q, onSort, className = '' }) => {
-  const cls = `px-3 py-2.5 text-left text-[11px] font-semibold text-text-muted whitespace-nowrap ${className}`;
+  const cls = `px-3 py-2.5 text-left text-xs font-semibold text-text-muted whitespace-nowrap ${className}`;
   if (!field) return <th className={cls}>{label}</th>;
   const active = q.sort === field;
   return (
@@ -81,7 +79,7 @@ const SortHeader: React.FC<{ label: string; field?: ResultSort; q: ResultsQuery;
   );
 };
 
-const PODIUM = ['border-[#F59E0B] bg-[#FFFBEB]', 'border-[#9CA3AF] bg-[#F9FAFB]', 'border-[#EA8A4B] bg-[#FFF7ED]'];
+const PODIUM = ['border-warning bg-warning-soft', 'border-border-strong bg-surface-alt', 'border-border-strong bg-surface'];
 
 const AdminOlympiadResults: React.FC = () => {
   const ev = useOlympiadEvent();
@@ -145,17 +143,16 @@ const AdminOlympiadResults: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-[80rem] mx-auto">
-          <div className="mb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-[80rem] mx-auto">
+          <div className="mb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin · Olympiad</p>
-              <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary flex items-center gap-2" data-testid="page-title"><Trophy className="w-6 h-6 text-brand-primary flex-shrink-0" aria-hidden /> Olympiad Results &amp; Rankings</h1>
-              <p className="text-text-secondary text-sm mt-1">View exam performance, interview evaluations, student rankings, and final results.</p>
+              <h1 className="page-title" data-testid="page-title">Olympiad Results &amp; Rankings</h1>
+              <p className="text-text-secondary text-sm mt-0.5">View exam performance, interview evaluations, student rankings, and final results.</p>
             </div>
             <div className="flex flex-wrap gap-2 self-start lg:self-auto">
               <ExportToolbar section="olympiad-rankings" params={exportParams} disabled={loading || !data || data.pagination.total === 0 || !ev.eventId} scopeLabel={data ? `${data.pagination.total} students · ${data.scope.label} · rank order` : undefined} />
-              <button onClick={() => setReloadKey(k => k + 1)} disabled={loading} className="inline-flex items-center gap-1.5 text-xs font-semibold min-h-[40px] px-3.5 rounded-xl border border-border-subtle bg-surface-alt text-text-primary disabled:opacity-50" data-testid="refresh">
+              <button onClick={() => setReloadKey(k => k + 1)} disabled={loading} className="btn-secondary self-start disabled:opacity-60" data-testid="refresh">
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden /> Refresh
               </button>
             </div>
@@ -170,7 +167,7 @@ const AdminOlympiadResults: React.FC = () => {
             )}
           </div>
 
-          <div className="card-soft rounded-card border border-border-subtle p-3.5 mb-4" data-testid="filters">
+          <FilterPanel testid="filters">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <Field label="Standard">
                 <select className={selectCls} value={base.standard} onChange={e => update({ standard: e.target.value })} aria-label="Standard" data-testid="filter-standard">
@@ -207,12 +204,12 @@ const AdminOlympiadResults: React.FC = () => {
               </p>
               <button onClick={reset} disabled={!dirty && !searchInput} className="text-xs font-semibold min-h-[36px] px-3 rounded-xl border border-border-subtle bg-surface-alt text-text-primary disabled:opacity-50" data-testid="reset-filters">Reset filters</button>
             </div>
-          </div>
+          </FilterPanel>
 
           {error && (
-            <div className="rounded-xl border border-[#F9A8C0] bg-[#FFE4EC] p-4 mb-5 text-sm text-[#9D174D]" role="alert" data-testid="error">
+            <div className="rounded-xl border border-danger/30 bg-danger-soft p-4 mb-5 text-sm text-danger" role="alert" data-testid="error">
               <p className="flex items-center gap-2 font-semibold">{error.denied ? <ShieldAlert className="w-4 h-4" aria-hidden /> : <AlertTriangle className="w-4 h-4" aria-hidden />} {error.message}</p>
-              {!error.denied && <button onClick={() => setReloadKey(k => k + 1)} className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-border-subtle text-text-primary">Try again</button>}
+              {!error.denied && <button onClick={() => setReloadKey(k => k + 1)} className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-border-subtle text-text-primary">Try again</button>}
             </div>
           )}
 
@@ -222,23 +219,23 @@ const AdminOlympiadResults: React.FC = () => {
           {!error && data && c && (
             <>
               {data.notices.pendingResults > 0 && (
-                <div className="rounded-xl border border-[#FDBA74] bg-[#FFF7ED] p-3 mb-4 text-xs text-[#9A3412] flex items-start gap-2" data-testid="pending-banner">
+                <div className="rounded-xl border border-warning/30 bg-warning-soft p-3 mb-4 text-xs text-warning flex items-start gap-2" data-testid="pending-banner">
                   <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden />
                   <span>Some student results are still pending ({data.notices.pendingResults}). Final rankings may change after all required evaluations are completed.{data.notices.needsReview > 0 && ` ${data.notices.needsReview} record(s) need review (the data does not line up); nothing was changed automatically.`}</span>
                 </div>
               )}
 
               <div className={`grid grid-cols-2 lg:grid-cols-3 gap-3 mb-5 transition-opacity ${loading ? 'opacity-60' : ''}`} data-testid="cards">
-                <Card testId="card-registered" label="Total Registered Students" value={c.registered} icon={Users} tone="bg-[#EDE9FE] text-[#6C63F2]" hint="Confirmed registrations" />
-                <Card testId="card-submitted" label="Exams Submitted" value={c.examsSubmitted} icon={ClipboardCheck} tone="bg-[#DCFCE7] text-[#16A34A]" hint="Students who submitted" />
-                {ivOn && <Card testId="card-interviews" label="Interviews Completed" value={c.interviewsCompleted} icon={CheckCircle2} tone="bg-[#CCFBF1] text-[#0D9488]" hint="Evaluation submitted" />}
-                <Card testId="card-finalized" label="Results Finalized" value={c.resultsFinalized} icon={Award} tone="bg-[#FEF3C7] text-[#D97706]" hint={ivOn ? 'Exam + interview complete' : 'Exam scored'} />
-                {ivOn && <Card testId="card-pending" label="Interviews Pending" value={c.interviewsPending} icon={Hourglass} tone="bg-[#FFE4EC] text-[#E1447A]" hint="Submitted, interview not done" />}
-                <Card testId="card-average" label="Average Overall Percentage" value={c.averageOverallPct === null ? '—' : `${c.averageOverallPct}%`} icon={Percent} tone="bg-[#E0F2FE] text-[#0284C7]" hint={c.highestOverallPct === null ? 'No finalized results yet' : `Highest ${c.highestOverallPct}%`} />
+                <Card testId="card-registered" label="Total Registered Students" value={c.registered} hint="Confirmed registrations" />
+                <Card testId="card-submitted" label="Exams Submitted" value={c.examsSubmitted} hint="Students who submitted" />
+                {ivOn && <Card testId="card-interviews" label="Interviews Completed" value={c.interviewsCompleted} hint="Evaluation submitted" />}
+                <Card testId="card-finalized" label="Results Finalized" value={c.resultsFinalized} hint={ivOn ? 'Exam + interview complete' : 'Exam scored'} />
+                {ivOn && <Card testId="card-pending" label="Interviews Pending" value={c.interviewsPending} hint="Submitted, interview not done" />}
+                <Card testId="card-average" label="Average Overall Percentage" value={c.averageOverallPct === null ? '—' : `${c.averageOverallPct}%`} hint={c.highestOverallPct === null ? 'No finalized results yet' : `Highest ${c.highestOverallPct}%`} />
               </div>
 
               <section className="mb-5" data-testid="top-rankers" aria-label="Top rankers">
-                <h2 className="font-heading font-bold text-lg text-text-primary flex items-center gap-2 mb-2"><Crown className="w-5 h-5 text-[#D97706]" aria-hidden /> Top Rankers <span className="text-xs font-semibold text-text-muted">· {data.topRankers.label}</span></h2>
+                <h2 className="font-heading font-bold text-lg text-text-primary flex items-center gap-2 mb-2"><Crown className="w-5 h-5 text-warning" aria-hidden /> Top Rankers <span className="text-xs font-semibold text-text-muted">· {data.topRankers.label}</span></h2>
                 {data.topRankers.rows.length === 0
                   ? <div className="card-soft rounded-card border border-border-subtle p-5 text-sm text-text-secondary" data-testid="top-empty">No finalized results yet for this selection. Rankers appear once a student’s exam is scored and their interview evaluation is submitted.</div>
                   : (
@@ -247,10 +244,10 @@ const AdminOlympiadResults: React.FC = () => {
                         const rank = data.topRankers.scope === 'event' ? r.eventRank : r.standardRank;
                         return (
                           <button key={r.key} type="button" onClick={() => setOpen({ id: r.studentId, examId: r.examId })} className={`text-left rounded-card border-2 p-3.5 ${PODIUM[(rank || 1) - 1] || 'border-border-subtle bg-surface'}`} data-testid="top-card">
-                            <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-text-primary">Rank {rank}</span><span className="text-[11px] text-text-muted">{r.standardLabel}</span></div>
+                            <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-text-primary">Rank {rank}</span><span className="text-xs text-text-muted">{r.standardLabel}</span></div>
                             <p className="font-heading font-bold text-text-primary mt-1 break-words">{r.name}</p>
                             <p className="text-2xl font-heading font-bold text-brand-primary mt-1">{pct(r.overallPct)}</p>
-                            <p className="text-[11px] text-text-secondary mt-1">Exam {marks(r.examMarks, r.examMax)} {ivOn && <>· Interview {marks(r.interviewMarks, r.interviewMax)}</>}</p>
+                            <p className="text-xs text-text-secondary mt-1">Exam {marks(r.examMarks, r.examMax)} {ivOn && <>· Interview {marks(r.interviewMarks, r.interviewMax)}</>}</p>
                           </button>
                         );
                       })}
@@ -288,7 +285,7 @@ const AdminOlympiadResults: React.FC = () => {
                     ))}
                   </ul>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scroll sideways for more">
                     <table className="min-w-[1080px] w-full text-sm" data-testid="results-table">
                       <thead className="bg-surface-alt border-b border-border-subtle">
                         <tr>
@@ -342,7 +339,7 @@ const AdminOlympiadResults: React.FC = () => {
                   <button onClick={() => setBase(q => ({ ...q, page: Math.min(data.pagination.pages, data.pagination.page + 1) }))} disabled={data.pagination.page >= data.pagination.pages || loading} className="inline-flex items-center gap-1 px-3 min-h-[40px] rounded-lg border border-border-subtle bg-surface disabled:opacity-40">Next <ChevronRight className="w-4 h-4" aria-hidden /></button>
                 </div>
               </div>
-              <p className="text-[11px] text-text-muted mt-3" data-testid="ranking-note">{data.notices.ranking} Downloads contain every matching student in this order, not only the current page.</p>
+              <p className="text-xs text-text-muted mt-3" data-testid="ranking-note">{data.notices.ranking} Downloads contain every matching student in this order, not only the current page.</p>
             </>
           )}
         </div>

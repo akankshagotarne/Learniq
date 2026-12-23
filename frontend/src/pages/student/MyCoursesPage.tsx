@@ -28,10 +28,10 @@ const MyCoursesPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page transition-colors">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary mb-1">My Courses</h1>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title mb-1">My Courses</h1>
             <p className="text-text-secondary text-sm">Courses you've purchased or enrolled in — pick up right where you left off.</p>
           </div>
 
@@ -64,27 +64,27 @@ const MyCoursesPage: React.FC = () => {
                   <Link
                     key={enr._id}
                     to={`/courses/${course._id}`}
-                    className="bg-white dark:bg-[#1B1C2E] border border-[#E7E7F2] dark:border-[#2E2F4A] rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(34,36,58,0.06)] hover:shadow-[0_8px_28px_rgba(34,36,58,0.10)] hover:-translate-y-1 transition-all duration-200 group flex flex-col"
+                    className="bg-surface border border-border-subtle rounded-2xl overflow-hidden  hover: transition-all duration-200 group flex flex-col"
                   >
-                    <div className="aspect-[4/3] w-full overflow-hidden relative bg-[#F1F1FA] dark:bg-[#242540]">
+                    <div className="aspect-[4/3] w-full overflow-hidden relative bg-surface-alt">
                       <img
                         src={getCourseThumbnail(course)}
                         alt={course.title}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover object-top group- transition-transform duration-300"
                         onError={e => { (e.target as HTMLImageElement).src = getCourseThumbnail(course); }}
                       />
                       <div className="absolute top-3 left-3">
-                        <span className={`badge ${getSubjectBadgeClass(course.subject)} text-xs shadow-sm`}>
+                        <span className={`badge ${getSubjectBadgeClass(course.subject)} text-xs`}>
                           {course.subject}
                         </span>
                       </div>
                       <div className="absolute top-3 right-3">
                         {enr.isCompleted ? (
-                          <span className="badge-free text-xs shadow-sm flex items-center gap-1">
+                          <span className="badge-free text-xs flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" /> Completed
                           </span>
                         ) : (
-                          <span className="badge bg-white/90 text-[#22243A] backdrop-blur-sm border border-white/40 shadow-xs font-semibold text-xs">
+                          <span className="badge bg-white/90 text-text-primary backdrop-blur-sm border border-white/40 font-semibold text-xs">
                             {pct}% done
                           </span>
                         )}
@@ -93,8 +93,8 @@ const MyCoursesPage: React.FC = () => {
 
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="flex-1">
-                        <span className="text-[11px] font-semibold text-[#6C63F2] dark:text-[#8B82FF]">Std {course.standard}</span>
-                        <h3 className="font-display font-semibold text-base text-[#22243A] dark:text-[#F4F4FA] leading-snug mt-1 mb-2 line-clamp-2 group-hover:text-[#6C63F2] dark:group-hover:text-[#8B82FF] transition-colors">
+                        <span className="text-xs font-semibold text-brand-primary">Std {course.standard}</span>
+                        <h3 className="font-display font-semibold text-base text-text-primary leading-snug mt-1 mb-2 line-clamp-2 group-hover:text-brand-primary transition-colors">
                           {course.title}
                         </h3>
 
@@ -112,17 +112,17 @@ const MyCoursesPage: React.FC = () => {
 
                         {/* Progress bar */}
                         <div className="mb-1">
-                          <div className="w-full h-1.5 bg-[#F1F1FA] dark:bg-[#242540] rounded-full overflow-hidden">
+                          <div className="w-full h-1.5 bg-surface-alt rounded-full overflow-hidden">
                             <div
-                              className={`h-full rounded-full ${enr.isCompleted ? 'bg-[#4ADE9A]' : 'bg-[#6C63F2]'}`}
+                              className={`h-full rounded-full ${enr.isCompleted ? 'bg-accent-mint' : 'bg-brand-fill'}`}
                               style={{ width: `${pct}%` }}
                             />
                           </div>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-text-muted mb-4">
+                        <div className="flex items-center justify-between text-xs text-text-muted mb-4">
                           <span>{pct}% complete</span>
                           <span className="flex items-center gap-1">
-                            <Star className="w-3 h-3 text-[#FFC24B] fill-[#FFC24B]" /> {course.rating || '4.8'}
+                            <Star className="w-3 h-3 text-warning fill-[#FFC24B]" /> {course.rating || '4.8'}
                           </span>
                         </div>
                       </div>

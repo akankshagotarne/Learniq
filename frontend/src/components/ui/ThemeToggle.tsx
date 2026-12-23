@@ -17,14 +17,14 @@ export const ThemeToggle: React.FC<{ className?: string; showLabel?: boolean }> 
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       className={`relative p-2 rounded-xl border transition-all duration-200 flex items-center gap-2 ${
         isDark
-          ? 'bg-white/10 hover:bg-white/15 border-white/15 text-yellow-300'
-          : 'bg-[#F1F1FA] hover:bg-[#E7E7F2] border-[#E7E7F2] text-[#22243A]'
+          ? 'bg-white/10 hover:bg-white/15 border-white/15 text-warning'
+          : 'bg-surface-alt hover:bg-surface-alt border-border-subtle text-text-primary'
       } ${className}`}
     >
       {isDark ? (
         <Sun className="w-4 h-4 transition-transform rotate-0 scale-100" />
       ) : (
-        <Moon className="w-4 h-4 transition-transform rotate-0 scale-100 text-[#6C63F2]" />
+        <Moon className="w-4 h-4 transition-transform rotate-0 scale-100 text-brand-primary" />
       )}
       {showLabel && (
         <span className="text-xs font-medium">

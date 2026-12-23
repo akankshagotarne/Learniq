@@ -67,8 +67,8 @@ const Navbar: React.FC = () => {
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isScrolled
-        ? 'bg-white/95 dark:bg-[#1B1C2E]/95 backdrop-blur-xl border-b border-[#E7E7F2] dark:border-[#2E2F4A] shadow-[0_4px_20px_rgba(34,36,58,0.06)]'
-        : 'bg-white/80 dark:bg-[#12121F]/80 backdrop-blur-md border-b border-[#E7E7F2]/60 dark:border-[#2E2F4A]/40'
+        ? 'bg-surface backdrop-blur-xl border-b border-border-subtle '
+        : 'bg-surface backdrop-blur-md border-b border-border-subtle'
     }`}>
       <div className="page-container">
         <div className="flex items-center justify-between h-16">
@@ -83,7 +83,7 @@ const Navbar: React.FC = () => {
               <Link
                 key={link.label}
                 to={link.href}
-                className="px-4 py-2 text-[#6B6E8C] hover:text-[#22243A] dark:text-[#A6A8C4] dark:hover:text-[#F4F4FA] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl text-sm font-medium transition-all duration-200"
+                className="px-4 py-2 text-text-secondary hover:text-text-primary hover:bg-surface-alt rounded-xl text-sm font-medium transition-all duration-200"
               >
                 {link.label}
               </Link>
@@ -95,14 +95,14 @@ const Navbar: React.FC = () => {
             {/* Search (it searches courses, so it is hidden while courses are switched off) */}
             {COURSES_ENABLED && <form onSubmit={handleSearch} className="hidden md:flex items-center">
               <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A0A3C0]" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search courses..."
-                  className="pl-9 pr-4 py-2 bg-[#F1F1FA] dark:bg-[#242540] border border-[#E7E7F2] dark:border-[#2E2F4A] rounded-full text-sm text-[#22243A] dark:text-[#F4F4FA] placeholder-[#A0A3C0]
-                    focus:outline-none focus:bg-white dark:focus:bg-[#1B1C2E] focus:border-[#6C63F2] focus:ring-2 focus:ring-[#6C63F2]/20 w-44 focus:w-60 transition-all"
+                  className="pl-9 pr-4 py-2 bg-surface-alt dark:bg-surface-alt border border-border-subtle dark:border-border-subtle rounded-full text-sm text-text-primary dark:text-text-primary placeholder-text-muted
+                    focus:outline-none focus:bg-white dark:focus:bg-surface focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 w-44 focus:w-60 transition-all"
                 />
               </div>
             </form>}
@@ -116,33 +116,33 @@ const Navbar: React.FC = () => {
                 <div className="relative">
                   <button
                     onClick={() => { setShowNotifs(!showNotifs); setIsProfileOpen(false); }}
-                    className="relative w-10 h-10 inline-flex items-center justify-center text-[#6B6E8C] hover:text-[#22243A] dark:text-[#A6A8C4] dark:hover:text-[#F4F4FA] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl transition-all"
+                    className="relative w-10 h-10 inline-flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-alt rounded-xl transition-all"
                     aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
                     aria-expanded={showNotifs}
                   >
                     <Bell className="w-5 h-5" />
                     {unreadCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#FF8FA3] rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
+                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-danger-fill rounded-full flex items-center justify-center text-xs font-bold text-white">
                         {unreadCount > 9 ? '9+' : unreadCount}
                       </span>
                     )}
                   </button>
 
                   {showNotifs && (
-                    <div className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-80 bg-white dark:bg-[#1B1C2E] border border-[#E7E7F2] dark:border-[#2E2F4A] rounded-2xl py-2 shadow-xl animate-slide-down z-50">
-                      <div className="px-4 py-2 border-b border-[#E7E7F2] dark:border-[#2E2F4A] flex items-center justify-between">
-                        <p className="text-sm font-semibold text-[#22243A] dark:text-[#F4F4FA]">Notifications</p>
-                        {unreadCount > 0 && <span className="badge-primary text-[10px]">{unreadCount} new</span>}
+                    <div className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-80 bg-surface border border-border-subtle rounded-2xl py-2 shadow-xl animate-slide-down z-50">
+                      <div className="px-4 py-2 border-b border-border-subtle flex items-center justify-between">
+                        <p className="text-sm font-semibold text-text-primary">Notifications</p>
+                        {unreadCount > 0 && <span className="badge-primary text-xs">{unreadCount} new</span>}
                       </div>
-                      <div className="max-h-80 overflow-y-auto divide-y divide-[#E7E7F2] dark:divide-[#2E2F4A]">
+                      <div className="max-h-80 overflow-y-auto divide-y divide-border-subtle">
                         {notifications.length === 0 ? (
-                          <p className="text-[#A0A3C0] text-sm text-center py-6">No notifications</p>
+                          <p className="text-text-muted text-sm text-center py-6">No notifications</p>
                         ) : (
                           notifications.slice(0, 10).map(n => (
-                            <div key={n._id} className={`px-4 py-3 hover:bg-[#F1F1FA] dark:hover:bg-[#242540] cursor-pointer transition-all ${!n.isRead ? 'bg-[#EDE9FE]/40 dark:bg-[#6C63F2]/10' : ''}`}>
-                              <p className="text-sm font-medium text-[#22243A] dark:text-[#F4F4FA]">{n.title}</p>
-                              <p className="text-xs text-[#6B6E8C] dark:text-[#A6A8C4] mt-0.5 line-clamp-2">{n.message}</p>
-                              <p className="text-[10px] text-[#A0A3C0] mt-1">{new Date(n.createdAt).toLocaleDateString()}</p>
+                            <div key={n._id} className={`px-4 py-3 hover:bg-surface-alt cursor-pointer transition-all ${!n.isRead ? 'bg-brand-soft' : ''}`}>
+                              <p className="text-sm font-medium text-text-primary">{n.title}</p>
+                              <p className="text-xs text-text-secondary mt-0.5 line-clamp-2">{n.message}</p>
+                              <p className="text-xs text-text-muted mt-1">{new Date(n.createdAt).toLocaleDateString()}</p>
                             </div>
                           ))
                         )}
@@ -155,42 +155,42 @@ const Navbar: React.FC = () => {
                 <div className="relative">
                   <button
                     onClick={() => { setIsProfileOpen(!isProfileOpen); setShowNotifs(false); }}
-                    className="flex items-center gap-2 p-1.5 min-h-[44px] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl transition-all"
+                    className="flex items-center gap-2 p-1.5 min-h-[44px] hover:bg-surface-alt rounded-xl transition-all"
                     aria-label="Account menu"
                     aria-expanded={isProfileOpen}
                   >
                     <img
                       src={avatarSrc(user.name, user.avatar, 40)}
                       alt={user.name}
-                      className="w-8 h-8 rounded-full object-cover border border-[#E7E7F2] dark:border-[#2E2F4A]"
+                      className="w-8 h-8 rounded-full object-cover border border-border-subtle"
                     />
-                    <ChevronDown className="w-4 h-4 text-[#6B6E8C] hidden sm:block" />
+                    <ChevronDown className="w-4 h-4 text-text-secondary hidden sm:block" />
                   </button>
 
                   {isProfileOpen && (
-                    <div className="absolute right-0 top-12 w-56 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#1B1C2E] border border-[#E7E7F2] dark:border-[#2E2F4A] rounded-2xl py-2 shadow-xl animate-slide-down z-50">
-                      <div className="px-4 py-3 border-b border-[#E7E7F2] dark:border-[#2E2F4A]">
-                        <p className="text-sm font-semibold text-[#22243A] dark:text-[#F4F4FA] break-words">{user.name}</p>
-                        <p className="text-xs text-[#6B6E8C] dark:text-[#A6A8C4] capitalize">{user.role}</p>
+                    <div className="absolute right-0 top-12 w-56 max-w-[calc(100vw-1.5rem)] bg-surface border border-border-subtle rounded-2xl py-2 shadow-xl animate-slide-down z-50">
+                      <div className="px-4 py-3 border-b border-border-subtle">
+                        <p className="text-sm font-semibold text-text-primary break-words">{user.name}</p>
+                        <p className="text-xs text-text-secondary capitalize">{user.role}</p>
                       </div>
                       <Link
                         to={getDashboardPath()}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#6B6E8C] hover:text-[#22243A] dark:text-[#A6A8C4] dark:hover:text-[#F4F4FA] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] transition-all"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-secondary hover:text-text-primary hover:bg-surface-alt transition-all"
                         onClick={() => setIsProfileOpen(false)}
                       >
-                        <User className="w-4 h-4 text-[#6C63F2]" /> Dashboard
+                        <User className="w-4 h-4 text-brand-primary" /> Dashboard
                       </Link>
                       <Link
                         to="/student/standard"
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#6B6E8C] hover:text-[#22243A] dark:text-[#A6A8C4] dark:hover:text-[#F4F4FA] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] transition-all"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-secondary hover:text-text-primary hover:bg-surface-alt transition-all"
                         onClick={() => setIsProfileOpen(false)}
                       >
-                        <Settings className="w-4 h-4 text-[#6C63F2]" /> Change Standard
+                        <Settings className="w-4 h-4 text-brand-primary" /> Change Standard
                       </Link>
-                      <hr className="border-[#E7E7F2] dark:border-[#2E2F4A] my-1" />
+                      <hr className="border-border-subtle my-1" />
                       <button
                         onClick={logout}
-                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#E1447A] hover:bg-[#FFE4EC] dark:hover:bg-[#E1447A]/10 transition-all font-medium"
+                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-danger hover:bg-danger-soft transition-all font-medium"
                       >
                         <LogOut className="w-4 h-4" /> Logout
                       </button>
@@ -200,10 +200,10 @@ const Navbar: React.FC = () => {
               </>
             ) : (
               <div className="hidden lg:flex items-center gap-2">
-                <Link to="/login" className="text-sm font-medium text-[#6B6E8C] hover:text-[#22243A] dark:text-[#A6A8C4] dark:hover:text-[#F4F4FA] px-3.5 py-2 hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl transition-all">
+                <Link to="/login" className="text-sm font-medium text-text-secondary hover:text-text-primary px-3.5 py-2 hover:bg-surface-alt rounded-xl transition-all">
                   Log In
                 </Link>
-                <Link to="/register" className="btn-primary text-sm py-2 px-4 shadow-sm">
+                <Link to="/register" className="btn-primary text-sm py-2 px-4">
                   Get Started
                 </Link>
               </div>
@@ -212,7 +212,7 @@ const Navbar: React.FC = () => {
             {/* Mobile menu button */}
             <button
               type="button"
-              className="lg:hidden w-10 h-10 inline-flex items-center justify-center text-[#6B6E8C] hover:text-[#22243A] dark:text-[#A6A8C4] dark:hover:text-[#F4F4FA] rounded-xl transition-all"
+              className="lg:hidden w-10 h-10 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-xl transition-all"
               onClick={() => setIsMobileOpen(!isMobileOpen)}
               aria-label={isMobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileOpen}
@@ -225,22 +225,22 @@ const Navbar: React.FC = () => {
 
         {/* Mobile Menu */}
         {isMobileOpen && (
-          <div id="public-mobile-menu" className="lg:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-white dark:bg-[#1B1C2E] border border-[#E7E7F2] dark:border-[#2E2F4A] rounded-2xl mx-0 mt-2 mb-4 p-4 shadow-xl animate-slide-down">
+          <div id="public-mobile-menu" className="lg:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-surface border border-border-subtle rounded-2xl mx-0 mt-2 mb-4 p-4 shadow-xl animate-slide-down">
             {navLinks.map(link => (
               <Link
                 key={link.label}
                 to={link.href}
-                className="flex items-center gap-2.5 px-4 py-2.5 min-h-[44px] text-[#6B6E8C] hover:text-[#22243A] dark:text-[#A6A8C4] dark:hover:text-[#F4F4FA] hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl transition-all text-sm font-medium"
+                className="flex items-center gap-2.5 px-4 py-2.5 min-h-[44px] text-text-secondary hover:text-text-primary hover:bg-surface-alt rounded-xl transition-all text-sm font-medium"
                 onClick={() => setIsMobileOpen(false)}
               >
                 {link.label}
               </Link>
             ))}
-            <div className="sm:hidden flex items-center justify-between px-4 py-2 mt-1 border-t border-[#E7E7F2] dark:border-[#2E2F4A] pt-3">
-              <span className="text-sm font-medium text-[#6B6E8C] dark:text-[#A6A8C4]">Theme</span>
+            <div className="sm:hidden flex items-center justify-between px-4 py-2 mt-1 border-t border-border-subtle pt-3">
+              <span className="text-sm font-medium text-text-secondary">Theme</span>
               <ThemeToggle showLabel />
             </div>
-            {COURSES_ENABLED && <div className="pt-3 border-t border-[#E7E7F2] dark:border-[#2E2F4A] mt-2">
+            {COURSES_ENABLED && <div className="pt-3 border-t border-border-subtle mt-2">
               <form onSubmit={handleSearch} className="flex gap-2">
                 <input
                   type="text"
@@ -254,17 +254,17 @@ const Navbar: React.FC = () => {
             </div>}
 
             {!user && (
-              <div className="flex items-center gap-2 pt-3 border-t border-[#E7E7F2] dark:border-[#2E2F4A] mt-2">
+              <div className="flex items-center gap-2 pt-3 border-t border-border-subtle mt-2">
                 <Link
                   to="/login"
-                  className="flex-1 text-center text-sm font-medium text-[#6B6E8C] hover:text-[#22243A] dark:text-[#A6A8C4] dark:hover:text-[#F4F4FA] px-3.5 py-2.5 hover:bg-[#F1F1FA] dark:hover:bg-[#242540] rounded-xl transition-all"
+                  className="flex-1 text-center text-sm font-medium text-text-secondary hover:text-text-primary px-3.5 py-2.5 hover:bg-surface-alt rounded-xl transition-all"
                   onClick={() => setIsMobileOpen(false)}
                 >
                   Log In
                 </Link>
                 <Link
                   to="/register"
-                  className="flex-1 btn-primary text-sm py-2.5 px-4 text-center shadow-sm"
+                  className="flex-1 btn-primary text-sm py-2.5 px-4 text-center"
                   onClick={() => setIsMobileOpen(false)}
                 >
                   Get Started

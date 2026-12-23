@@ -50,7 +50,7 @@ test('the standard page offers Std 1-10 and then "Others"; choosing it saves 99 
   await expect(page).toHaveURL(/\/student$/);
   expect(sent).toEqual([{ standard: OTHERS }]);
   await expect(page.getByText('Others selected!')).toBeVisible();
-  await expect(page.getByText(/^Others •/)).toBeVisible(); // dashboard greeting line
+  await expect(page.getByTestId('fact-standard')).toContainText('Others'); // dashboard facts bar
   await noStd99(page);
 });
 
@@ -62,12 +62,12 @@ test('an "Others" student can change to a numbered standard and back (edit)', as
   await expect(page.getByTestId('standard-option-others')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('standard-option-5').click();
   await expect(page).toHaveURL(/\/student$/);
-  await expect(page.getByTestId('sidebar-standard')).toHaveText('Std 5');
+  await expect(page.getByTestId('fact-standard')).toContainText('Std 5');
   await page.goto('/student/standard');
   await expect(page.getByText('Currently: Standard 5. You can change anytime.')).toBeVisible();
   await page.getByTestId('standard-option-others').click();
   await expect(page).toHaveURL(/\/student$/);
-  await expect(page.getByTestId('sidebar-standard')).toHaveText('Others');
+  await expect(page.getByTestId('fact-standard')).toContainText('Others');
   expect(sent).toEqual([{ standard: 5 }, { standard: OTHERS }]);
   await noStd99(page);
 });
@@ -78,7 +78,7 @@ test('an "Others" student keeps the dashboard (counts as chosen) and sees "Other
   await page.goto('/student');
   await expect(page).toHaveURL(/\/student$/); // not sent back to /student/standard
   await page.goto('/student/exams');
-  await expect(page.getByText('Others', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Exams for Others/).first()).toBeVisible();
   await noStd99(page);
 });
 

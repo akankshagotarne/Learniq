@@ -3,50 +3,35 @@ import { Link } from 'react-router-dom';
 import { BrandLockup } from '../ui/Logo';
 import { SOCIETY } from '../../constants/organization';
 import { Mail, Phone, MapPin } from 'lucide-react';
-import { LinkedinIcon, TwitterIcon, InstagramIcon, YoutubeIcon } from '../ui/SocialIcons';
 import { COURSES_ENABLED } from '../../constants/features';
 
 const Footer: React.FC = () => {
   return (
-    <footer className="bg-surface border-t border-border-subtle pt-16 pb-8 transition-colors duration-200">
+    <footer className="bg-surface border-t border-border-subtle pt-12 pb-8 transition-colors duration-200">
       <div className="page-container">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
           {/* Brand */}
           <div className="lg:col-span-2">
             <BrandLockup size="md" />
             <p className="text-text-secondary text-sm leading-relaxed mt-4 max-w-sm">
-              Learniq connects passionate teachers with eager students through live classes, recorded lectures,
-              interactive quizzes, and personalized learning experiences. Learn Smarter. Grow Better.
+              Online Olympiad exams, teacher interviews, live classes and verified certificates for Standard 1 to 10.
             </p>
-            <div className="flex items-center gap-4 mt-6">
-              {[
-                { icon: LinkedinIcon, href: '#', label: 'LinkedIn' },
-                { icon: TwitterIcon, href: '#', label: 'Twitter' },
-                { icon: InstagramIcon, href: '#', label: 'Instagram' },
-                { icon: YoutubeIcon, href: '#', label: 'YouTube' },
-              ].map(({ icon: Icon, href, label }) => (
-                <a key={label} href={href} aria-label={label}
-                  className="p-2.5 bg-surface-alt border border-border-subtle rounded-xl text-text-secondary hover:text-brand-primary hover:bg-surface hover:border-brand-primary/30 transition-all duration-200 shadow-sm">
-                  <Icon className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-heading font-semibold text-text-primary mb-4 text-base">Quick Links</h4>
-            <ul className="space-y-2.5">
+            <h2 className="font-heading font-semibold text-text-primary mb-4 text-base">Quick Links</h2>
+            <ul className="space-y-1">
               {[
                 { label: 'Home', href: '/' },
                 { label: 'Courses', href: '/courses' },
                 { label: 'Live Classes', href: '/live-sessions' },
-                { label: 'About Learniq', href: '/about' },
+                { label: 'About LearnIQ', href: '/about' },
                 { label: `About ${SOCIETY.name}`, href: '/about#virat-education-society' },
                 { label: 'Contact', href: '/contact' },
               ].filter(link => COURSES_ENABLED || link.href !== '/courses').map(link => (
                 <li key={link.label}>
-                  <Link to={link.href} className="text-text-secondary hover:text-brand-primary text-sm transition-colors">
+                  <Link to={link.href} className="text-text-secondary hover:text-brand-primary text-sm inline-flex items-center min-h-[36px]">
                     {link.label}
                   </Link>
                 </li>
@@ -56,32 +41,17 @@ const Footer: React.FC = () => {
 
           {/* Support & Contact */}
           <div>
-            <h4 className="font-heading font-semibold text-text-primary mb-4 text-base">Support</h4>
-            <ul className="space-y-2.5 mb-6">
-              {[
-                { label: 'Help Center', href: '#' },
-                { label: 'Privacy Policy', href: '#' },
-                { label: 'Terms of Service', href: '#' },
-                { label: 'Refund Policy', href: '#' },
-              ].map(link => (
-                <li key={link.label}>
-                  <a href={link.href} className="text-text-secondary hover:text-brand-primary text-sm transition-colors">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-
+            <h2 className="font-heading font-semibold text-text-primary mb-4 text-base">Support</h2>
             <div className="space-y-2">
-              <p className="text-text-primary text-xs font-semibold">LearnIQ Support</p>
-              <a href="mailto:learniq.admin@gmail.com" className="flex items-center gap-2 text-text-secondary hover:text-brand-primary text-xs transition-colors">
+              <p className="text-text-secondary text-sm font-semibold">LearnIQ Support</p>
+              <a href="mailto:learniq.admin@gmail.com" className="flex items-center gap-2 text-text-secondary hover:text-brand-primary text-sm min-h-[32px]">
                 <Mail className="w-3.5 h-3.5 text-brand-primary" /> learniq.admin@gmail.com
               </a>
-              <a href="tel:+919552441233" className="flex items-center gap-2 text-text-secondary hover:text-brand-primary text-xs transition-colors">
-                <Phone className="w-3.5 h-3.5 text-accent-mint" /> +91 95524 41233
+              <a href="tel:+919552441233" className="flex items-center gap-2 text-text-secondary hover:text-brand-primary text-sm min-h-[32px]">
+                <Phone className="w-3.5 h-3.5 text-brand-primary" /> +91 95524 41233
               </a>
               <p className="flex items-start gap-2 text-text-muted text-xs">
-                <MapPin className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-brand-secondary" /> Baner, Pune, Maharashtra
+                <MapPin className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-brand-primary" /> Baner, Pune, Maharashtra
               </p>
             </div>
           </div>
@@ -112,15 +82,7 @@ const Footer: React.FC = () => {
           </p>
         </div>
 
-        {/* Copyright */}
-        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-text-muted text-xs">
-            © 2024 Learniq Technologies Pvt. Ltd. All rights reserved.
-          </p>
-          <p className="text-text-muted text-xs">
-            Made with ❤️ for India's students
-          </p>
-        </div>
+        <p className="pt-2 text-text-muted text-xs text-center sm:text-left">© {new Date().getFullYear()} LearnIQ. All rights reserved.</p>
       </div>
     </footer>
   );

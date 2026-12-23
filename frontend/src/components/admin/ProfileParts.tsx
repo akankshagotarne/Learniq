@@ -7,10 +7,10 @@ import { AlertTriangle, ArrowLeft, KeyRound, Loader2, RefreshCw, ShieldCheck } f
 
 export type Tone = 'violet' | 'green' | 'amber' | 'pink' | 'gray';
 const TONES: Record<Tone, string> = {
-  violet: 'bg-[#EDE9FE] text-[#6C63F2]',
-  green: 'bg-[#DCFCE7] text-[#16A34A]',
-  amber: 'bg-[#FEF3C7] text-[#D97706]',
-  pink: 'bg-[#FFE4EC] text-[#E1447A]',
+  violet: 'bg-brand-soft text-brand-primary',
+  green: 'bg-success-soft text-success',
+  amber: 'bg-warning-soft text-warning',
+  pink: 'bg-danger-soft text-danger',
   gray: 'bg-surface-alt text-text-secondary',
 };
 
@@ -35,14 +35,8 @@ export const InfoRow: React.FC<{ label: string; children: React.ReactNode }> = (
   </div>
 );
 
-export const Stat: React.FC<{ label: string; value: React.ReactNode; icon: React.ReactNode; tone?: Tone }> = ({ label, value, icon, tone = 'violet' }) => (
-  <div className="card-soft p-4 flex flex-col justify-between">
-    <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${TONES[tone]}`}>{icon}</div>
-    <div>
-      <p className="text-xl md:text-2xl font-bold font-heading text-text-primary">{value}</p>
-      <p className="text-text-secondary text-xs mt-1 font-medium">{label}</p>
-    </div>
-  </div>
+export const Stat: React.FC<{ label: string; value: React.ReactNode; }> = ({ label, value, }) => (
+  <div className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary break-words">{value}</p></div>
 );
 
 export const Tabs = <T extends string>({ tabs, active, onChange }: { tabs: Array<{ id: T; label: string; count?: number }>; active: T; onChange: (id: T) => void }) => (
@@ -51,7 +45,7 @@ export const Tabs = <T extends string>({ tabs, active, onChange }: { tabs: Array
       <button
         key={t.id} role="tab" aria-selected={active === t.id} onClick={() => onChange(t.id)}
         className={`px-4 py-2 rounded-xl text-sm font-medium border whitespace-nowrap transition-all ${
-          active === t.id ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'
+          active === t.id ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface text-text-secondary border-border-subtle hover:bg-surface-alt'
         }`}
       >
         {t.label}{t.count !== undefined ? ` (${t.count})` : ''}
@@ -68,7 +62,7 @@ export const EmptyState: React.FC<{ icon: React.ReactNode; text: string }> = ({ 
 );
 
 export const BackButton: React.FC<{ label: string; onClick: () => void }> = ({ label, onClick }) => (
-  <button onClick={onClick} className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary mb-4">
+  <button onClick={onClick} className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-secondary hover:text-text-primary mb-1">
     <ArrowLeft className="w-4 h-4" /> {label}
   </button>
 );
@@ -83,7 +77,7 @@ export const ProfileSkeleton: React.FC = () => (
 
 export const ProfileError: React.FC<{ message: string; onRetry: () => void; onBack: () => void; backLabel: string }> = ({ message, onRetry, onBack, backLabel }) => (
   <div className="card-soft p-12 text-center rounded-2xl" role="alert">
-    <AlertTriangle className="w-12 h-12 text-[#E1447A] mx-auto mb-3" />
+    <AlertTriangle className="w-12 h-12 text-danger mx-auto mb-3" />
     <p className="text-text-primary font-semibold mb-1">{message}</p>
     <p className="text-text-secondary text-sm mb-5">Nothing was changed.</p>
     <div className="flex justify-center gap-2">
@@ -168,10 +162,10 @@ export const ConfirmDialog: React.FC<{
     >
       <div
         ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descId}
-        className="relative w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 shadow-2xl"
+        className="relative w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6"
       >
         <div className="flex items-start gap-3">
-          <span className={`mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${danger ? 'bg-[#FFE4EC] text-[#E1447A]' : 'bg-[#EDE9FE] text-[#6C63F2]'}`}>
+          <span className={`mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${danger ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand-primary'}`}>
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -195,8 +189,8 @@ export const ConfirmDialog: React.FC<{
           </button>
           <button
             type="button" onClick={onConfirm} disabled={busy || confirmDisabled} aria-busy={busy}
-            className={`inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-60 ${
-              danger ? 'bg-[#E1447A] hover:bg-[#C93A6C] focus-visible:ring-[#E1447A]/60' : 'bg-brand-primary hover:bg-brand-primary-hover focus-visible:ring-[var(--brand-primary)]'
+            className={`inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-60 ${
+              danger ? 'bg-danger-fill hover:bg-[#C93A6C] focus-visible:ring-danger/60' : 'bg-brand-primary hover:bg-brand-primary-hover focus-visible:ring-[var(--brand-primary)]'
             }`}
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

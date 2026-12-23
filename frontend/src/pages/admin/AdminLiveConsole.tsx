@@ -38,7 +38,7 @@ const AuditTrail: React.FC<{ code: string; refreshKey: number }> = ({ code, refr
       {rows.map((r) => (
         <li key={r.id} className="px-4 py-2.5 text-sm">
           <div className="flex items-center justify-between gap-2"><span className="font-medium text-text-primary">{ACTION_LABEL[r.action] || r.action}{r.targetName ? ` — ${r.targetName}` : ''}</span>
-            <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 ${r.outcome === 'SUCCESS' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{r.outcome === 'SUCCESS' ? 'Done' : r.outcome === 'REJECTED' ? 'Refused' : 'Failed'}</span></div>
+            <span className={`text-xs font-semibold rounded-full px-2 py-0.5 ${r.outcome === 'SUCCESS' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{r.outcome === 'SUCCESS' ? 'Done' : r.outcome === 'REJECTED' ? 'Refused' : 'Failed'}</span></div>
           <p className="text-xs text-text-muted">{r.actorName} ({r.actorRole}) · {new Date(r.at).toLocaleString('en-IN')}{r.reason ? ` · ${r.reason}` : ''}</p>
         </li>
       ))}
@@ -73,8 +73,8 @@ const AdminLiveConsole: React.FC = () => {
   const shell = (inner: React.ReactNode) => (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-3 sm:p-6 lg:p-8 max-w-6xl mx-auto" data-testid="admin-console">{inner}</div>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-6xl mx-auto" data-testid="admin-console">{inner}</div>
       </main>
     </div>
   );
@@ -107,8 +107,8 @@ const AdminLiveConsole: React.FC = () => {
       {c.stale && <div role="status" className="mb-3 rounded-xl bg-amber-100 text-amber-900 text-sm px-3 py-2" data-testid="console-stale">Nobody is in this class right now. If the teacher is not coming back, you can end it below.</div>}
       <div className="card-soft p-4 mb-4">
         <div className="flex flex-wrap items-start gap-3 justify-between">
-          <div className="min-w-0"><p className="text-brand-primary text-xs font-semibold tracking-wide uppercase">Moderation console</p>
-            <h1 className="font-heading font-bold text-xl text-text-primary break-words">{c.title || code}</h1>
+          <div className="min-w-0"><p className="text-brand-primary text-xs font-semibold">Moderation console</p>
+            <h1 className="page-title break-words">{c.title || code}</h1>
             <p className="text-xs text-text-secondary mt-1 flex items-center gap-1.5"><Eye className="w-3.5 h-3.5" />You are overseeing this class without joining it. You do not appear to participants and nothing is recorded from the class. To hear and see the class, use <b>Join Live Meeting</b>.</p>
             <p className="text-xs text-text-muted mt-1">{c.counts.hostPresent ? 'Teacher is in the class' : 'Teacher is not in the class'} · {c.counts.students} student{c.counts.students === 1 ? '' : 's'} · {c.counts.waiting} waiting · {summarize(c.config)}</p></div>
           <div className="flex flex-wrap gap-2">
@@ -125,7 +125,7 @@ const AdminLiveConsole: React.FC = () => {
 
       <div role="tablist" className="flex gap-1 overflow-x-auto mb-3 -mx-1 px-1">
         {TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); if (t.id === 'audit') setAuditKey((k) => k + 1); }}
-          className={`flex-shrink-0 min-h-[44px] px-3 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 border ${tab === t.id ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface text-text-secondary border-border-subtle'}`}>{t.icon}{t.label}</button>)}
+          className={`flex-shrink-0 min-h-[44px] px-3 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 border ${tab === t.id ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'bg-surface text-text-secondary border-border-subtle'}`}>{t.icon}{t.label}</button>)}
       </div>
 
       <div className="card-soft overflow-hidden" role="tabpanel">

@@ -337,17 +337,17 @@ const OlympiadTakerPage: React.FC = () => {
 
   const remainingCeil = Math.ceil(remaining);
   const timerTone = remainingCeil <= 60
-    ? 'bg-[#E1447A]/10 text-[#E1447A] border-[#E1447A]/40'
+    ? 'bg-danger-soft text-danger border-danger/40'
     : remainingCeil <= 300
-    ? 'bg-[#FFC24B]/15 text-[#B7791F] dark:text-[#FFC24B] border-[#FFC24B]/40'
+    ? 'bg-warning-soft text-warning border-warning/40'
     : 'bg-surface-alt text-text-primary border-border-subtle';
 
   // ── screens ──────────────────────────────────────────────
   if (terminated) {
     return (
       <div className="min-h-screen bg-page flex items-center justify-center p-6">
-        <div role="alertdialog" aria-modal="true" aria-labelledby="term-title" className="card-soft p-8 text-center max-w-md border border-[#E1447A]/40" data-testid="olympiad-terminated">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#E1447A]/10 text-[#E1447A] flex items-center justify-center mb-4"><AlertTriangle className="w-7 h-7" /></div>
+        <div role="alertdialog" aria-modal="true" aria-labelledby="term-title" className="card-soft p-8 text-center max-w-md border border-danger/40" data-testid="olympiad-terminated">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-danger-soft text-danger flex items-center justify-center mb-4"><AlertTriangle className="w-7 h-7" /></div>
           <h2 id="term-title" className="font-heading font-bold text-lg text-text-primary mb-1">Your examination has been submitted automatically.</h2>
           <p className="text-sm text-text-secondary">Reason: {terminated.terminationText || 'Examination rule violation.'}</p>
           <p className="text-xs text-text-muted mt-2">Your saved answers were evaluated. The recorded events will be reviewed.</p>
@@ -386,7 +386,7 @@ const OlympiadTakerPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-page flex items-center justify-center p-6">
         <div className="card-soft p-10 text-center max-w-md">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#E1447A]/10 text-[#E1447A] flex items-center justify-center mb-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-danger-soft text-danger flex items-center justify-center mb-4">
             <AlertTriangle className="w-7 h-7" />
           </div>
           <h2 className="font-heading font-bold text-lg text-text-primary mb-1">Unable to open the examination</h2>
@@ -412,33 +412,33 @@ const OlympiadTakerPage: React.FC = () => {
     const isMarked = !!r?.marked;
     const isCurrent = item.idx === current;
     let tone = 'bg-surface-alt border-border-subtle text-text-secondary hover:border-brand-primary';
-    if (isMarked) tone = 'bg-[#FFC24B] border-[#FFC24B] text-white';
-    else if (isAnswered) tone = 'bg-[#4ADE9A] border-[#4ADE9A] text-white';
+    if (isMarked) tone = 'bg-accent-amber border-warning text-white';
+    else if (isAnswered) tone = 'bg-accent-mint border-success text-white';
     return (
       <button
         key={item.q._id}
         type="button"
         onClick={() => { setCurrent(item.idx); setShowPalette(false); }}
         aria-label={`Question ${item.idx + 1}${isAnswered ? ', answered' : ', not answered'}${isMarked ? ', marked for review' : ''}`}
-        className={`relative h-10 w-10 sm:h-9 sm:w-9 rounded-lg border text-xs font-bold transition-all ${tone} ${isCurrent ? 'ring-2 ring-offset-1 ring-[#6C63F2]' : ''}`}
+        className={`relative h-10 w-10 sm:h-9 sm:w-9 rounded-lg border text-xs font-bold transition-all ${tone} ${isCurrent ? 'ring-2 ring-offset-1 ring-brand-primary' : ''}`}
       >
         {item.q.questionNumber}
-        {isMarked && isAnswered && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#4ADE9A] border border-white" />}
+        {isMarked && isAnswered && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-accent-mint border border-white" />}
       </button>
     );
   };
 
   const palette = (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-2 text-[11px] text-text-secondary">
-        <span className="flex items-center gap-1.5"><i className="w-3.5 h-3.5 rounded bg-[#4ADE9A] inline-block" /> Answered</span>
+      <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary">
+        <span className="flex items-center gap-1.5"><i className="w-3.5 h-3.5 rounded bg-accent-mint inline-block" /> Answered</span>
         <span className="flex items-center gap-1.5"><i className="w-3.5 h-3.5 rounded bg-surface-alt border border-border-subtle inline-block" /> Not Answered</span>
-        <span className="flex items-center gap-1.5"><i className="w-3.5 h-3.5 rounded bg-[#FFC24B] inline-block" /> Marked for Review</span>
-        <span className="flex items-center gap-1.5"><i className="w-3.5 h-3.5 rounded ring-2 ring-[#6C63F2] bg-surface inline-block" /> Current</span>
+        <span className="flex items-center gap-1.5"><i className="w-3.5 h-3.5 rounded bg-accent-amber inline-block" /> Marked for Review</span>
+        <span className="flex items-center gap-1.5"><i className="w-3.5 h-3.5 rounded ring-2 ring-brand-primary bg-surface inline-block" /> Current</span>
       </div>
       {groups.map(([subject, items]) => (
         <div key={subject}>
-          <p className="text-[11px] font-bold uppercase tracking-wide text-text-muted mb-2">{subject}</p>
+          <p className="text-xs font-bold text-text-muted mb-2">{subject}</p>
           <div className="flex flex-wrap gap-1.5">{items.map(paletteButton)}</div>
         </div>
       ))}
@@ -453,7 +453,7 @@ const OlympiadTakerPage: React.FC = () => {
           <Logo size="sm" />
           <div className="hidden md:block min-w-0 border-l border-border-subtle pl-3">
             <p className="text-xs font-bold text-text-primary truncate max-w-[340px]">{data.exam.title}</p>
-            <p className="text-[11px] text-text-muted flex items-center gap-1 truncate">
+            <p className="text-xs text-text-muted flex items-center gap-1 truncate">
               <UserIcon className="w-3 h-3" /> {user?.name}
             </p>
           </div>
@@ -464,9 +464,9 @@ const OlympiadTakerPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <span className={`hidden sm:flex items-center gap-1 text-[11px] ${saveState === 'error' ? 'text-[#E1447A]' : 'text-text-muted'}`}>
+          <span className={`hidden sm:flex items-center gap-1 text-xs ${saveState === 'error' ? 'text-danger' : 'text-text-muted'}`}>
             {saveState === 'saving' && <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving…</>}
-            {saveState === 'saved' && <><Cloud className="w-3.5 h-3.5 text-[#4ADE9A]" /> Saved</>}
+            {saveState === 'saved' && <><Cloud className="w-3.5 h-3.5 text-success" /> Saved</>}
             {saveState === 'error' && <><CloudOff className="w-3.5 h-3.5" /> Not saved — retrying</>}
           </span>
           <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-heading font-bold text-sm tabular-nums ${timerTone}`} aria-label="Time remaining">
@@ -496,13 +496,13 @@ const OlympiadTakerPage: React.FC = () => {
         <section className="card-soft rounded-2xl p-4 sm:p-6 flex flex-col">
           <div className="flex items-start justify-between gap-2 mb-4">
             <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#6C63F2]/10 text-[#6C63F2]">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-soft text-brand-primary">
                 Question {current + 1} of {questions.length}
               </span>
-              {q.subject && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-surface-alt border border-border-subtle text-text-secondary">{q.subject}{q.sectionMr && <span lang="mr" style={{ fontFamily: DEVANAGARI_FONT }}> · {q.sectionMr}</span>}</span>}
-              {resp.marked && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FFC24B]/15 text-[#B7791F] dark:text-[#FFC24B]">Marked for review</span>}
+              {q.subject && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface-alt border border-border-subtle text-text-secondary">{q.subject}{q.sectionMr && <span lang="mr" style={{ fontFamily: DEVANAGARI_FONT }}> · {q.sectionMr}</span>}</span>}
+              {resp.marked && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning-soft text-warning">Marked for review</span>}
             </div>
-            <span className="text-[11px] text-text-muted whitespace-nowrap">{q.marks} {q.marks === 1 ? 'mark' : 'marks'}</span>
+            <span className="text-xs text-text-muted whitespace-nowrap">{q.marks} {q.marks === 1 ? 'mark' : 'marks'}</span>
           </div>
 
           <QuestionBody number={q.questionNumber} text={q.questionText} textMr={q.questionTextMr} visual={q.visual} image={q.image} />
@@ -520,12 +520,12 @@ const OlympiadTakerPage: React.FC = () => {
                   onClick={() => updateResponse(q, { selectedOption: selected ? null : i })}
                   className={`w-full text-left flex items-start gap-3 p-3.5 rounded-xl border-2 transition-all ${
                     selected
-                      ? 'border-[#6C63F2] bg-[#6C63F2]/10'
-                      : 'border-border-subtle bg-surface hover:border-[#6C63F2]/50 hover:bg-surface-alt'
+                      ? 'border-brand-primary bg-brand-soft'
+                      : 'border-border-subtle bg-surface hover:border-brand-primary/50 hover:bg-surface-alt'
                   }`}
                 >
                   <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                    selected ? 'bg-[#6C63F2] text-white' : 'bg-surface-alt border border-border-subtle text-text-secondary'
+                    selected ? 'bg-brand-fill text-white' : 'bg-surface-alt border border-border-subtle text-text-secondary'
                   }`}>
                     {LETTERS[i]}
                   </span>
@@ -552,7 +552,7 @@ const OlympiadTakerPage: React.FC = () => {
                 aria-pressed={resp.marked}
                 className={`flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-xl border text-xs font-semibold ${
                   resp.marked
-                    ? 'border-[#FFC24B] bg-[#FFC24B]/15 text-[#B7791F] dark:text-[#FFC24B]'
+                    ? 'border-warning bg-warning-soft text-warning'
                     : 'border-border-subtle bg-surface-alt text-text-primary'
                 }`}
               >
@@ -594,7 +594,7 @@ const OlympiadTakerPage: React.FC = () => {
           <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
             <div className="hidden lg:flex lg:flex-col card-soft rounded-2xl p-5 min-h-[10rem] lg:flex-shrink" data-testid="question-palette">
               <h2 className="font-heading font-bold text-sm text-text-primary mb-1">Question Palette</h2>
-              <p className="text-[11px] text-text-muted mb-4">
+              <p className="text-xs text-text-muted mb-4">
                 {stats.answered} answered · {stats.notAnswered} not answered · {stats.marked} marked
               </p>
               <div className="min-h-0 overflow-y-auto -m-1 p-1">{palette}</div>
@@ -618,7 +618,7 @@ const OlympiadTakerPage: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-[11px] text-text-muted mb-4">
+            <p className="text-xs text-text-muted mb-4">
               {stats.answered} answered · {stats.notAnswered} not answered · {stats.marked} marked
             </p>
             {palette}
@@ -630,7 +630,7 @@ const OlympiadTakerPage: React.FC = () => {
       {showSubmit && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="bg-surface rounded-2xl p-5 sm:p-6 w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl border border-border-subtle" role="dialog" aria-modal="true" aria-labelledby="oly-submit-title">
-            <div className="w-12 h-12 rounded-2xl bg-[#6C63F2]/10 text-[#6C63F2] flex items-center justify-center mb-3">
+            <div className="w-12 h-12 rounded-2xl bg-brand-soft text-brand-primary flex items-center justify-center mb-3">
               <Send className="w-6 h-6" />
             </div>
             <h3 id="oly-submit-title" className="font-heading font-bold text-lg text-text-primary">Submit Examination?</h3>
@@ -639,28 +639,28 @@ const OlympiadTakerPage: React.FC = () => {
             </p>
 
             <div className="grid grid-cols-3 gap-2 mb-4 text-center">
-              <div className="p-3 rounded-xl bg-[#4ADE9A]/10 border border-[#4ADE9A]/30">
+              <div className="p-3 rounded-xl bg-success-soft border border-success/30">
                 <p className="font-heading font-bold text-xl text-text-primary">{stats.answered}</p>
-                <p className="text-[11px] text-text-secondary">Answered</p>
+                <p className="text-xs text-text-secondary">Answered</p>
               </div>
               <div className="p-3 rounded-xl bg-surface-alt border border-border-subtle">
                 <p className="font-heading font-bold text-xl text-text-primary">{stats.notAnswered}</p>
-                <p className="text-[11px] text-text-secondary">Not Answered</p>
+                <p className="text-xs text-text-secondary">Not Answered</p>
               </div>
-              <div className="p-3 rounded-xl bg-[#FFC24B]/10 border border-[#FFC24B]/30">
+              <div className="p-3 rounded-xl bg-warning-soft border border-warning/30">
                 <p className="font-heading font-bold text-xl text-text-primary">{stats.marked}</p>
-                <p className="text-[11px] text-text-secondary">Marked</p>
+                <p className="text-xs text-text-secondary">Marked</p>
               </div>
             </div>
 
             {stats.notAnswered > 0 && (
-              <p className="text-xs text-[#B7791F] dark:text-[#FFC24B] flex items-start gap-1.5 mb-4">
+              <p className="text-xs text-warning flex items-start gap-1.5 mb-4">
                 <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
                 {stats.notAnswered} question{stats.notAnswered > 1 ? 's are' : ' is'} still unanswered.
               </p>
             )}
             {submitError && (
-              <p className="text-xs text-[#E1447A] flex items-start gap-1.5 mb-4" role="alert">
+              <p className="text-xs text-danger flex items-start gap-1.5 mb-4" role="alert">
                 <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" /> {submitError}
               </p>
             )}

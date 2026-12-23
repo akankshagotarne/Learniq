@@ -48,31 +48,22 @@ const AdminCourses: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-8">
-            <p className="text-brand-primary text-xs font-semibold tracking-wide uppercase mb-1">Admin</p>
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">All Courses</h1>
-            <p className="text-text-secondary text-sm mt-1">Every course uploaded across the platform</p>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title">All Courses</h1>
+            <p className="text-text-secondary text-sm mt-0.5">Every course uploaded across the platform</p>
           </div>
 
           {/* Stat cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             {[
-              { label: 'Total Courses', value: courses.length, icon: BookOpen, iconBg: 'bg-[#EDE9FE] text-[#6C63F2]' },
-              { label: 'Active', value: activeCount, icon: Layers, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
-              { label: 'Total Enrolled', value: totalEnrolled, icon: Users, iconBg: 'bg-[#E0F2FE] text-[#0284C7]' },
-              { label: 'Flagged', value: flaggedCount, icon: Flag, iconBg: 'bg-[#FFE4EC] text-[#E1447A]' },
+              { label: 'Total Courses', value: courses.length, icon: BookOpen, iconBg: 'bg-brand-soft text-brand-primary' },
+              { label: 'Active', value: activeCount, icon: Layers, iconBg: 'bg-success-soft text-success' },
+              { label: 'Total Enrolled', value: totalEnrolled, icon: Users, iconBg: 'bg-brand-soft text-brand-primary' },
+              { label: 'Flagged', value: flaggedCount, icon: Flag, iconBg: 'bg-danger-soft text-danger' },
             ].map(({ label, value, icon: Icon, iconBg }) => (
-              <div key={label} className="card-soft p-4 flex flex-col justify-between">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${iconBg}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xl md:text-2xl font-bold font-heading text-text-primary">{loading ? '...' : value}</p>
-                  <p className="text-text-secondary text-xs mt-1 font-medium">{label}</p>
-                </div>
-              </div>
+              <div key={label} className="card-soft px-3.5 py-3"><p className="text-sm text-text-secondary leading-tight">{label}</p><p className="font-heading text-[1.375rem] leading-snug font-semibold text-text-primary">{loading ? '...' : value}</p></div>
             ))}
           </div>
 
@@ -117,13 +108,13 @@ const AdminCourses: React.FC = () => {
                     <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-alt text-text-secondary">Std {course.standard}</span>
                     {course.isFree ? <span className="badge-free">Free</span> : <span className="badge-paid">₹{course.price}</span>}
                     {!course.isActive && <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-alt text-text-muted">Archived</span>}
-                    {course.isFlagged && <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FFE4EC] text-[#E1447A] flex items-center gap-1"><Flag className="w-3 h-3" /> Flagged</span>}
+                    {course.isFlagged && <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-soft text-danger flex items-center gap-1"><Flag className="w-3 h-3" /> Flagged</span>}
                   </div>
                   <h3 className="text-text-primary font-semibold text-base font-heading mb-1">{course.title}</h3>
                   <p className="text-text-secondary text-sm mb-3 line-clamp-2">{course.description}</p>
                   <div className="flex items-center gap-2 mb-3 p-2 bg-surface-alt rounded-xl border border-border-subtle">
                     <img
-                      src={(course.teacher as any)?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent((course.teacher as any)?.name || 'T')}&background=6C63F2&color=fff&size=32`}
+                      src={(course.teacher as any)?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent((course.teacher as any)?.name || 'T')}&background=ECEEFA&color=2E3A8C&size=32`}
                       alt={(course.teacher as any)?.name}
                       className="w-7 h-7 rounded-full object-cover"
                     />
@@ -142,7 +133,7 @@ const AdminCourses: React.FC = () => {
                       <p className="text-text-muted text-xs">Enrolled</p>
                     </div>
                     <div className="p-2 bg-surface-alt rounded-xl border border-border-subtle flex flex-col items-center">
-                      <p className="text-text-primary text-sm font-bold font-heading flex items-center gap-0.5"><Star className="w-3.5 h-3.5 text-[#FFC24B] fill-[#FFC24B]" />{course.rating?.toFixed(1) || '0.0'}</p>
+                      <p className="text-text-primary text-sm font-bold font-heading flex items-center gap-0.5"><Star className="w-3.5 h-3.5 text-warning fill-[#FFC24B]" />{course.rating?.toFixed(1) || '0.0'}</p>
                       <p className="text-text-muted text-xs">Rating</p>
                     </div>
                   </div>

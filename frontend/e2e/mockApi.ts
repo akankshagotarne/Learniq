@@ -6,6 +6,7 @@
  * names and long dates so layout problems show up. Nothing here is used by the production app.
  */
 import type { Page, Route } from '@playwright/test';
+import { moreFixtures } from './moreFixtures';
 
 export type Role = 'guest' | 'student' | 'teacher' | 'admin';
 
@@ -179,7 +180,7 @@ const coursePayments = [
   { _id: 'p3', source: 'olympiad', type: 'olympiad', student: { name: 'MONU BALRAM RAJBHAR', email: 'rajbharmonu789@gmail.com' }, exam: { _id: 'oly-pay', title: LONG_EXAM_TITLE, standard: 10 }, amount: 1, currency: 'INR', status: 'failed', createdAt: iso(NOW - 5 * day) },
 ];
 
-const paymentStats = { totalRevenue: 1, completedCount: 1, pendingCount: 1, failedCount: 1, refundedCount: 0, unconfirmedCount: 0, historyCount: 2, totalCount: 3, currency: 'INR' };
+const paymentStats = { bySource: { subscription: { revenue: 198, completedCount: 2, oneTime: { count: 1, revenue: 99 }, recurring: { successfulCount: 1, revenue: 99, failedRenewalCount: 0 }, activeAutoRenewals: 1 } }, totalRevenue: 1, completedCount: 1, pendingCount: 1, failedCount: 1, refundedCount: 0, unconfirmedCount: 0, historyCount: 2, totalCount: 3, currency: 'INR' };
 
 export const adminStudentProfile = {
   user: { ...students[0], avatar: null, lastActiveDate: iso(NOW), lastLogin: iso(NOW - 3600e3) },
@@ -329,7 +330,7 @@ const respond = (method: string, path: string, role: Role): Json | null => {
   if (path === '/teacher/students') return { success: true, students: [] };
   if (path === '/teacher/doubts') return { success: true, doubts: [] };
 
-  return null;
+  return moreFixtures(method, path);
 };
 
 /** Generic answer for anything without a fixture: an empty, successful list. */

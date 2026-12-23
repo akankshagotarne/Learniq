@@ -15,10 +15,10 @@ export const istDate = (iso?: string | null, withYear = true): string => {
 export const rupees = (n: number) => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 export const daysLabel = (n: number) => (n <= 0 ? 'Expires today' : `${n} day${n === 1 ? '' : 's'} remaining`);
 
-const OK = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-const WARN = 'bg-orange-500/15 text-orange-700 dark:text-orange-300';
-const BAD = 'bg-red-500/15 text-red-700 dark:text-red-300';
-const GREY = 'bg-gray-500/15 text-gray-600 dark:text-gray-300';
+const OK = 'bg-emerald-500/15 text-success';
+const WARN = 'bg-orange-500/15 text-warning';
+const BAD = 'bg-red-500/15 text-danger';
+const GREY = 'bg-gray-500/15 text-text-secondary dark:text-gray-300';
 /** One badge, chosen only from the stored state: never "Active" once the entitlement is over, never "Auto-renew ON" before Razorpay confirmed it. */
 export const badgeOf = (sub: SubscriptionView): { text: string; cls: string } => {
   if (sub.status === 'expired') return { text: 'Expired', cls: GREY };

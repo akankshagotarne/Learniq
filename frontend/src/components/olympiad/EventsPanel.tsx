@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { BarChart2, Eye, Loader2, Plus, Search, Trash2 } from 'lucide-react';
+import { FilterPanel } from '../ui/page';
 import { Modal } from '../engineering/ui';
 import { olympiadErrorMessage } from '../../services/olympiad';
 import { CreateEventPayload, eventsApi, EventStatus, OlympiadEventRow, STATUS_CLS, STATUS_LABEL } from '../../services/olympiadEvents';
@@ -10,15 +11,15 @@ import PaperImportDialog from './PaperImportDialog';
 import ExaminationConfiguration, { ExaminationMode } from './ExaminationConfiguration';
 
 const inputCls = 'w-full text-sm rounded-xl border border-border-subtle bg-surface px-3 py-2 text-text-primary';
-const labelCls = 'block text-[11px] font-semibold text-text-muted mb-1';
-const errCls = 'text-xs text-red-600 mt-1';
+const labelCls = 'block text-xs font-semibold text-text-muted mb-1';
+const errCls = 'text-xs text-danger mt-1';
 
 export const ModeBadge: React.FC<{ interviewEnabled?: boolean }> = ({ interviewEnabled }) => (
-  <span data-testid="event-mode" className={`inline-block text-[11px] font-bold tracking-wide px-2 py-0.5 rounded-full whitespace-nowrap ${interviewEnabled === false ? 'bg-slate-100 text-slate-700' : 'bg-violet-50 text-violet-700'}`}>{interviewEnabled === false ? 'EXAM ONLY' : 'EXAM + INTERVIEW'}</span>
+  <span data-testid="event-mode" className={`whitespace-nowrap ${interviewEnabled === false ? 'badge-neutral' : 'badge-primary'}`}>{interviewEnabled === false ? 'Exam Only' : 'Exam + Interview'}</span>
 );
 
 export const EventBadge: React.FC<{ status: EventStatus }> = ({ status }) => (
-  <span data-testid="event-status" className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${STATUS_CLS[status]}`}>{STATUS_LABEL[status]}</span>
+  <span data-testid="event-status" className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${STATUS_CLS[status]}`}>{STATUS_LABEL[status]}</span>
 );
 
 const errorsOf = (err: any): Record<string, string> => err?.response?.data?.errors || {};
@@ -101,7 +102,7 @@ const CreateDialog: React.FC<{ events: OlympiadEventRow[]; onClose: () => void; 
           <label className="block min-w-0 sm:col-span-2"><span className={labelCls}>Exam opens (IST)</span><input type="datetime-local" className={inputCls} value={start} onChange={e => setStart(e.target.value)} data-testid="ev-start" />{errors.startDate && <p className={errCls}>{errors.startDate}</p>}</label>
           <label className="block min-w-0 sm:col-span-2"><span className={labelCls}>Exam closes (IST)</span><input type="datetime-local" className={inputCls} value={end} onChange={e => setEnd(e.target.value)} data-testid="ev-end" />{errors.endDate && <p className={errCls}>{errors.endDate}</p>}</label>
           <label className="block min-w-0"><span className={labelCls}>Duration (min)</span><input inputMode="numeric" className={inputCls} value={duration} onChange={e => setDuration(e.target.value)} />{errors.durationMinutes && <p className={errCls}>{errors.durationMinutes}</p>}</label>
-          <label className="block min-w-0"><span className={labelCls}>Fee (₹)</span><input inputMode="numeric" className={inputCls} value={fee} onChange={e => setFee(e.target.value)} data-testid="ev-fee" />{Number(fee) === 0 && fee.trim() !== '' && !errors.fee && <p className="mt-1 text-xs text-emerald-600" data-testid="ev-free-note">Fee 0 - this exam will be free for all students.</p>}{errors.fee && <p className={errCls}>{errors.fee}</p>}</label>
+          <label className="block min-w-0"><span className={labelCls}>Fee (₹)</span><input inputMode="numeric" className={inputCls} value={fee} onChange={e => setFee(e.target.value)} data-testid="ev-fee" />{Number(fee) === 0 && fee.trim() !== '' && !errors.fee && <p className="mt-1 text-xs text-success" data-testid="ev-free-note">Fee 0 - this exam will be free for all students.</p>}{errors.fee && <p className={errCls}>{errors.fee}</p>}</label>
           <label className="block min-w-0 sm:col-span-2"><span className={labelCls}>Registration opens (optional)</span><input type="datetime-local" className={inputCls} value={regOpen} onChange={e => setRegOpen(e.target.value)} /></label>
           <label className="block min-w-0 sm:col-span-2"><span className={labelCls}>Registration closes (optional)</span><input type="datetime-local" className={inputCls} value={regClose} onChange={e => setRegClose(e.target.value)} />{errors.registrationClosesAt && <p className={errCls}>{errors.registrationClosesAt}</p>}</label>
         </div>
@@ -121,7 +122,7 @@ const CreateDialog: React.FC<{ events: OlympiadEventRow[]; onClose: () => void; 
               <option value="">Start empty</option>{events.map(e => <option key={e._id} value={e._id}>{e.name}</option>)}</select></label>
           {copyFrom && <label className="flex items-center gap-2 text-sm min-h-[40px]"><input type="checkbox" className="w-5 h-5" checked={copyQuestions} onChange={e => setCopyQuestions(e.target.checked)} /> Also copy the question bank (questions and answers only, never student records)</label>}
         </div>
-        {formError && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="create-error">{formError}</div>}
+        {formError && <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft p-3 text-sm text-danger" data-testid="create-error">{formError}</div>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="btn-secondary text-sm px-4 py-2 min-h-[44px]">Cancel</button>
           <button type="button" onClick={() => submit(false)} disabled={saving} className="btn-secondary text-sm px-5 py-2 min-h-[44px] disabled:opacity-50" data-testid="ev-create">{saving ? <span className="inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Creating…</span> : 'Save as Draft'}</button>
@@ -221,7 +222,7 @@ const DetailDialog: React.FC<{ id: string; editable: boolean; onClose: () => voi
             {ev.interviewEnabled !== false && (<><dt className="text-text-muted">Interview eligible</dt><dd>{String(ev.interviewEligible ?? '—')}</dd></>)}
           </dl>)}
           {impact && (
-            <div role="alertdialog" aria-labelledby="impact-title" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 space-y-2" data-testid="impact-confirm">
+            <div role="alertdialog" aria-labelledby="impact-title" className="rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm text-warning space-y-2" data-testid="impact-confirm">
               <p id="impact-title" className="font-semibold">Confirm this change</p>
               <p>{impact.message}</p>
               <ul className="text-xs list-disc pl-4">
@@ -233,12 +234,12 @@ const DetailDialog: React.FC<{ id: string; editable: boolean; onClose: () => voi
               </div>
             </div>
           )}
-          {err && <div role="alert" className="text-red-600 text-sm">{err}</div>}
+          {err && <div role="alert" className="text-danger text-sm">{err}</div>}
           {editable && !locked && !impact && <div className="flex justify-end gap-2"><button type="button" className="btn-secondary text-sm px-4 py-2" onClick={onClose}>Cancel</button><button type="button" className="btn-primary text-sm px-5 py-2 disabled:opacity-50" disabled={saving} onClick={() => save()}>{saving ? 'Saving…' : 'Save changes'}</button></div>}
           {locked && <p className="text-xs text-text-muted">A cancelled event cannot be edited. Its records are kept.</p>}
         </div>
       )}
-      {!ev && err && <div role="alert" className="text-red-600 text-sm">{err}</div>}
+      {!ev && err && <div role="alert" className="text-danger text-sm">{err}</div>}
     </Modal>
   );
 };
@@ -273,9 +274,9 @@ const ConfirmDialog: React.FC<{ pending: NonNullable<Pending>; onClose: () => vo
       <div className="space-y-3 text-sm" data-testid="confirm-dialog">
         <p>{text}</p>
         {kind === 'cancel' && <label className="block"><span className={labelCls}>Reason (shown to admins)</span><input className={inputCls} value={reason} onChange={e => setReason(e.target.value)} maxLength={300} data-testid="cancel-reason" /></label>}
-        {err && <div role="alert" className="text-red-600">{err}</div>}
+        {err && <div role="alert" className="text-danger">{err}</div>}
         {review.length > 0 && (
-          <label className="flex items-start gap-2 text-xs rounded-xl border border-amber-300 bg-amber-50 p-3" data-testid="ack-review">
+          <label className="flex items-start gap-2 text-xs rounded-xl border border-warning/40 bg-warning-soft p-3" data-testid="ack-review">
             <input type="checkbox" className="mt-0.5" checked={ack} onChange={e => setAck(e.target.checked)} />
             <span>I understand that {review.map(u => `Standard ${u.standard} (question ${u.review.map(r => r.question).join(', ')})`).join('; ')} is incomplete in the source paper and will be missing for students.</span>
           </label>)}
@@ -310,19 +311,19 @@ const EventsPanel: React.FC<{ selectedId: string; onSelect: (id: string) => void
         <h2 className="font-heading font-bold text-lg text-text-primary">Olympiad events</h2>
         <button type="button" onClick={() => setCreating(true)} className="btn-primary text-sm px-4 py-2 min-h-[44px] inline-flex items-center gap-2" data-testid="create-event-btn"><Plus className="w-4 h-4" /> Create New Olympiad Exam</button>
       </div>
-      <div className="card-soft p-3 rounded-2xl grid gap-3 sm:grid-cols-3 mb-3">
+      <FilterPanel className="mb-3"><div className="grid gap-3 sm:grid-cols-3">
         <label className="block min-w-0"><span className={labelCls}>Search</span><span className="relative block"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden /><input className={`${inputCls} pl-9`} placeholder="Event name" value={search} onChange={e => setSearch(e.target.value)} /></span></label>
         <label className="block min-w-0"><span className={labelCls}>Status</span><select className={inputCls} value={status} onChange={e => setStatus(e.target.value)}>
           <option value="all">All statuses</option>{(Object.keys(STATUS_LABEL) as EventStatus[]).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
         <label className="block min-w-0"><span className={labelCls}>Standard</span><select className={inputCls} value={standard} onChange={e => setStandard(e.target.value)}>
           <option value="all">All standards</option>{Array.from({ length: 10 }, (_, i) => <option key={i + 1} value={String(i + 1)}>Standard {i + 1}</option>)}</select></label>
-      </div>
-      {error && <div role="alert" className="text-sm text-red-600 mb-2">{error} <button type="button" className="underline" onClick={() => void load()}>Retry</button></div>}
+      </div></FilterPanel>
+      {error && <div role="alert" className="text-sm text-danger mb-2">{error} <button type="button" className="underline" onClick={() => void load()}>Retry</button></div>}
       {loading && !events.length && <div className="flex items-center gap-2 text-sm text-text-secondary py-6 justify-center"><Loader2 className="w-4 h-4 animate-spin" /> Loading events…</div>}
       {!loading && !events.length && !error && <p className="text-sm text-text-secondary py-6 text-center" data-testid="no-events">No Olympiad events match. Use “Create New Olympiad Exam” to add one.</p>}
       <div className="space-y-3">
         {events.map(e => (
-          <div key={e._id} className={`card-soft p-4 rounded-2xl text-sm border ${selectedId === e._id ? 'border-brand-primary' : 'border-transparent'}`} data-testid="event-row">
+          <div key={e._id} className={`card-soft p-4 rounded-2xl text-sm border ${selectedId === e._id ? 'border-brand-primary' : 'border-border-subtle'}`} data-testid="event-row">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0"><p className="font-heading font-bold text-text-primary break-words">{e.name}</p>
                 <p className="text-xs text-text-muted">{e.examDateIST} · Std {e.standards.join(', ')}{e.isLegacy ? ' · original event' : ''}</p></div>
@@ -345,11 +346,11 @@ const EventsPanel: React.FC<{ selectedId: string; onSelect: (id: string) => void
               <span className="relative">
                 <button type="button" className="btn-secondary text-xs px-3 py-2 min-h-[40px]" aria-haspopup="menu" onClick={() => setOpenMenu(openMenu === e._id ? null : e._id)}>More</button>
                 {openMenu === e._id && (
-                  <div role="menu" className="absolute z-20 right-0 mt-1 w-48 rounded-xl border border-border-subtle bg-surface shadow-lg p-1 text-left">
+                  <div role="menu" className="absolute z-20 right-0 mt-1 w-48 rounded-xl border border-border-subtle bg-surface p-1 text-left">
                     {e.state === 'draft' && <button role="menuitem" type="button" className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-surface-alt" data-testid="act-publish" onClick={() => { setOpenMenu(null); setPending({ kind: 'publish', event: e }); }}>Publish</button>}
                     {e.state === 'published' && !e.isLegacy && <button role="menuitem" type="button" className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-surface-alt" onClick={() => { setOpenMenu(null); setPending({ kind: 'unpublish', event: e }); }}>Move back to draft</button>}
-                    {e.state !== 'cancelled' && <button role="menuitem" type="button" className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-surface-alt text-amber-800" data-testid="act-cancel" onClick={() => { setOpenMenu(null); setPending({ kind: 'cancel', event: e }); }}>Cancel event</button>}
-                    {e.state === 'draft' && !e.isLegacy && <button role="menuitem" type="button" className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-surface-alt text-red-700 inline-flex items-center gap-1.5" data-testid="act-delete" onClick={() => { setOpenMenu(null); setPending({ kind: 'delete', event: e }); }}><Trash2 className="w-3 h-3" /> Delete draft</button>}
+                    {e.state !== 'cancelled' && <button role="menuitem" type="button" className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-surface-alt text-warning" data-testid="act-cancel" onClick={() => { setOpenMenu(null); setPending({ kind: 'cancel', event: e }); }}>Cancel event</button>}
+                    {e.state === 'draft' && !e.isLegacy && <button role="menuitem" type="button" className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-surface-alt text-danger inline-flex items-center gap-1.5" data-testid="act-delete" onClick={() => { setOpenMenu(null); setPending({ kind: 'delete', event: e }); }}><Trash2 className="w-3 h-3" /> Delete draft</button>}
                   </div>)}
               </span>
             </div>

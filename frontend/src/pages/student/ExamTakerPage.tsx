@@ -1,10 +1,8 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  Clock, AlertTriangle, CheckCircle, XCircle, HelpCircle,
-  Award, ShieldAlert, Maximize2, ArrowLeft, ArrowRight,
-  Send, RefreshCw, ChevronLeft, ChevronRight, Check, Sparkles,
-  RotateCcw, BookOpen, AlertCircle
+  Clock, CheckCircle, XCircle, HelpCircle, Award, ShieldAlert, Maximize2, ArrowLeft, ArrowRight, Send, RefreshCw, ChevronLeft,
+  Check, BookOpen, AlertCircle,
 } from 'lucide-react';
 import api from '../../services/api';
 import { Exam, ExamQuestion, ExamResult, ExamQuestionReview } from '../../types';
@@ -109,7 +107,7 @@ const ExamTakerPage: React.FC = () => {
           setAnswers(restoreAnswers(data, attempt));
           setServerTime(attempt.remainingSeconds ?? data.durationMinutes * 60);
           setStep('taking');
-          toast('Resuming your in-progress exam attempt.', { icon: '🔄' });
+          toast('Resuming your in-progress exam attempt.', { icon: 'ℹ️' });
         }
       }
     } catch (err: any) {
@@ -304,7 +302,7 @@ const ExamTakerPage: React.FC = () => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         setIntegrityViolations(v => v + 1);
-        toast.error('⚠️ Warning: Tab switch detected! This event has been logged.', { duration: 4000 });
+        toast.error('Warning: Tab switch detected! This event has been logged.', { duration: 4000 });
         api.post(`/exams/${id}/integrity`, {
           attemptId,
           type: 'tab-switch',
@@ -315,7 +313,7 @@ const ExamTakerPage: React.FC = () => {
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) {
         setIntegrityViolations(v => v + 1);
-        toast('⚠️ You exited fullscreen mode. Please return to fullscreen.', { icon: '🛡️', duration: 4000 });
+        toast('You exited fullscreen mode. Please return to fullscreen.', { duration: 4000 });
         api.post(`/exams/${id}/integrity`, {
           attemptId,
           type: 'fullscreen-exit',
@@ -394,17 +392,17 @@ const ExamTakerPage: React.FC = () => {
         <div className="max-w-2xl w-full card-soft p-5 sm:p-8 rounded-2xl shadow-xl border border-border-subtle">
           <Link
             to="/student/exams"
-            className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text-primary mb-6 transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-muted hover:text-text-primary mb-1"
           >
             <ChevronLeft className="w-4 h-4" /> Back to Exams
           </Link>
 
           <div className="flex flex-col items-start gap-3 mb-4 sm:flex-row sm:items-center">
-            <span className="p-2.5 rounded-2xl bg-[#6C63F2]/15 text-brand-primary flex-shrink-0">
+            <span className="p-2.5 rounded-2xl bg-brand-soft text-brand-primary flex-shrink-0">
               <BookOpen className="w-6 h-6" />
             </span>
             <div className="min-w-0">
-              <span className="badge-primary text-[10px] py-0 px-2 uppercase tracking-wide">
+              <span className="badge-primary text-xs py-0 px-2">
                 Standard {exam.standard} • {exam.subject}
               </span>
               <h1 className="font-heading font-bold text-xl sm:text-2xl leading-snug text-text-primary mt-1 break-words">
@@ -424,39 +422,39 @@ const ExamTakerPage: React.FC = () => {
             <div className="p-3.5 rounded-xl bg-surface-alt border border-border-subtle text-center">
               <Clock className="w-4 h-4 text-brand-primary mx-auto mb-1" />
               <p className="text-base font-bold text-text-primary">{exam.durationMinutes} Mins</p>
-              <p className="text-[10px] text-text-muted">Total Time</p>
+              <p className="text-xs text-text-muted">Total Time</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-surface-alt border border-border-subtle text-center">
-              <HelpCircle className="w-4 h-4 text-[#5AC8FA] mx-auto mb-1" />
+              <HelpCircle className="w-4 h-4 text-brand-primary mx-auto mb-1" />
               <p className="text-base font-bold text-text-primary">{questions.length}</p>
-              <p className="text-[10px] text-text-muted">Questions</p>
+              <p className="text-xs text-text-muted">Questions</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-surface-alt border border-border-subtle text-center">
-              <Award className="w-4 h-4 text-[#FFC24B] mx-auto mb-1" />
+              <Award className="w-4 h-4 text-warning mx-auto mb-1" />
               <p className="text-base font-bold text-text-primary">{exam.totalMarks}</p>
-              <p className="text-[10px] text-text-muted">Total Marks</p>
+              <p className="text-xs text-text-muted">Total Marks</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-surface-alt border border-border-subtle text-center">
-              <AlertCircle className={`w-4 h-4 ${exam.negativeMarking ? 'text-[#E1447A]' : 'text-[#4ADE9A]'} mx-auto mb-1`} />
+              <AlertCircle className={`w-4 h-4 ${exam.negativeMarking ? 'text-danger' : 'text-success'} mx-auto mb-1`} />
               <p className="text-base font-bold text-text-primary">
                 {exam.negativeMarking ? `-${exam.negativeMarkValue}` : 'None'}
               </p>
-              <p className="text-[10px] text-text-muted">Neg. Marking</p>
+              <p className="text-xs text-text-muted">Neg. Marking</p>
             </div>
           </div>
 
           {/* Instructions Box */}
           <div className="p-4 rounded-xl bg-surface-alt border border-border-subtle mb-6 text-xs space-y-2 text-text-secondary">
-            <h4 className="font-bold text-text-primary text-xs uppercase tracking-wide">
+            <h4 className="font-bold text-text-primary text-xs">
               Examination Instructions:
             </h4>
             <ul className="list-disc pl-4 space-y-1">
               <li>Each question has 4 options. Choose the most appropriate answer.</li>
               {exam.negativeMarking ? (
-                <li className="text-[#E1447A] font-semibold">
+                <li className="text-danger font-semibold">
                   Negative marking is enabled: Wrong answers will deduct {exam.negativeMarkValue} marks. Unanswered questions do not deduct marks.
                 </li>
               ) : (
@@ -468,8 +466,8 @@ const ExamTakerPage: React.FC = () => {
           </div>
 
           {/* Security & Integrity Warning */}
-          <div className="p-4 rounded-xl bg-[#FFC24B]/10 border border-[#FFC24B]/30 flex items-start gap-3 mb-8">
-            <ShieldAlert className="w-5 h-5 text-[#FFC24B] flex-shrink-0 mt-0.5" />
+          <div className="p-4 rounded-xl bg-warning-soft border border-warning/30 flex items-start gap-3 mb-8">
+            <ShieldAlert className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
             <div className="text-xs">
               <p className="font-bold text-text-primary mb-0.5">Integrity & Proctoring Notice</p>
               <p className="text-text-secondary leading-relaxed">
@@ -481,7 +479,7 @@ const ExamTakerPage: React.FC = () => {
           {/* Start CTA */}
           <button
             onClick={handleStartExam}
-            className="btn-primary w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-primary/20"
+            className="btn-primary w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2"
           >
             <Maximize2 className="w-4 h-4" /> Enter Fullscreen & Begin Exam
           </button>
@@ -499,14 +497,14 @@ const ExamTakerPage: React.FC = () => {
         <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6">
           {/* Header Scorecard Card */}
           <div className="card-soft p-5 sm:p-8 rounded-2xl shadow-xl border border-border-subtle text-center relative overflow-hidden bg-surface">
-            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-brand-primary via-[#5AC8FA] to-[#4ADE9A]" />
+            <div className="absolute top-0 left-0 right-0 h-2 bg-brand-primary" />
 
-            <div className="w-16 h-16 mx-auto rounded-3xl bg-[#4ADE9A]/15 text-[#4ADE9A] flex items-center justify-center mb-3">
+            <div className="w-16 h-16 mx-auto rounded-3xl bg-success-soft text-success flex items-center justify-center mb-3">
               <Award className="w-8 h-8" />
             </div>
 
             {autoSubmitReason && (
-              <div role="alert" className="mb-4 text-left p-3 rounded-xl border border-[#E1447A]/40 bg-[#FFE4EC] dark:bg-[#3D1825] text-sm text-[#9F1D4F] dark:text-[#FF8FA3]" data-testid="auto-submit-reason">
+              <div role="alert" className="mb-4 text-left p-3 rounded-xl border border-danger/40 bg-danger-soft text-sm text-danger" data-testid="auto-submit-reason">
                 <p className="font-bold">Your examination has been submitted automatically.</p>
                 <p>Reason: {autoSubmitReason}</p>
                 <p className="text-xs mt-1 opacity-80">Your saved answers were graded. Your teacher can review what was recorded.</p>
@@ -534,7 +532,7 @@ const ExamTakerPage: React.FC = () => {
 
               <div className="p-3 rounded-xl bg-surface-alt border border-border-subtle">
                 <p className="text-xs text-text-muted">Percentile</p>
-                <p className="text-lg font-bold text-[#6C63F2]">{examResult.percentile}th</p>
+                <p className="text-lg font-bold text-brand-primary">{examResult.percentile}th</p>
               </div>
 
               <div className="p-3 rounded-xl bg-surface-alt border border-border-subtle">
@@ -544,7 +542,7 @@ const ExamTakerPage: React.FC = () => {
 
               <div className="p-3 rounded-xl bg-surface-alt border border-border-subtle">
                 <p className="text-xs text-text-muted">Integrity Events</p>
-                <p className={`text-lg font-bold ${integrityViolations > 0 ? 'text-[#E1447A]' : 'text-[#4ADE9A]'}`}>
+                <p className={`text-lg font-bold ${integrityViolations > 0 ? 'text-danger' : 'text-success'}`}>
                   {integrityViolations}
                 </p>
               </div>
@@ -577,10 +575,10 @@ const ExamTakerPage: React.FC = () => {
                     key={q.questionId || idx}
                     className={`p-5 rounded-2xl border ${
                       q.isCorrect
-                        ? 'border-[#4ADE9A]/30 bg-[#4ADE9A]/5'
+                        ? 'border-success/30 bg-success-soft'
                         : isSkipped
                         ? 'border-border-subtle bg-surface-alt'
-                        : 'border-[#E1447A]/30 bg-[#E1447A]/5'
+                        : 'border-danger/30 bg-danger-soft'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-3">
@@ -592,15 +590,15 @@ const ExamTakerPage: React.FC = () => {
                       </div>
 
                       {q.isCorrect ? (
-                        <span className="badge-success text-[11px] py-0.5 px-2.5 flex items-center gap-1 font-semibold">
+                        <span className="badge-success text-xs py-0.5 px-2.5 flex items-center gap-1 font-semibold">
                           <CheckCircle className="w-3.5 h-3.5" /> Correct (+{q.marks})
                         </span>
                       ) : isSkipped ? (
-                        <span className="badge-warning text-[11px] py-0.5 px-2.5 flex items-center gap-1 font-semibold">
+                        <span className="badge-warning text-xs py-0.5 px-2.5 flex items-center gap-1 font-semibold">
                           <AlertCircle className="w-3.5 h-3.5" /> Unanswered (0)
                         </span>
                       ) : (
-                        <span className="badge-error text-[11px] py-0.5 px-2.5 flex items-center gap-1 font-semibold">
+                        <span className="badge-error text-xs py-0.5 px-2.5 flex items-center gap-1 font-semibold">
                           <XCircle className="w-3.5 h-3.5" /> Incorrect {exam.negativeMarking ? `(-${exam.negativeMarkValue})` : '(0)'}
                         </span>
                       )}
@@ -618,9 +616,9 @@ const ExamTakerPage: React.FC = () => {
 
                         let styleClass = 'border-border-subtle bg-surface text-text-primary';
                         if (isTheCorrectAnswer) {
-                          styleClass = 'border-[#4ADE9A] bg-[#4ADE9A]/15 text-[#16A34A] dark:text-[#4ADE9A] font-semibold';
+                          styleClass = 'border-success bg-success-soft text-success font-semibold';
                         } else if (isStudentChoice && !q.isCorrect) {
-                          styleClass = 'border-[#E1447A] bg-[#E1447A]/15 text-[#E1447A] font-semibold';
+                          styleClass = 'border-danger bg-danger-soft text-danger font-semibold';
                         }
 
                         return (
@@ -629,7 +627,7 @@ const ExamTakerPage: React.FC = () => {
                             className={`p-3 rounded-xl border flex items-center justify-between text-xs transition-all ${styleClass}`}
                           >
                             <div className="flex items-center gap-2.5">
-                              <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center font-bold text-[10px]">
+                              <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center font-bold text-xs">
                                 {String.fromCharCode(65 + optIdx)}
                               </span>
                               <span>{opt}</span>
@@ -637,12 +635,12 @@ const ExamTakerPage: React.FC = () => {
 
                             <div className="flex items-center gap-1.5">
                               {isStudentChoice && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface text-text-secondary border border-border-subtle">
+                                <span className="text-xs px-1.5 py-0.5 rounded bg-surface text-text-secondary border border-border-subtle">
                                   Your Choice
                                 </span>
                               )}
                               {isTheCorrectAnswer && (
-                                <span className="text-[10px] font-bold text-[#16A34A] dark:text-[#4ADE9A] flex items-center gap-0.5">
+                                <span className="text-xs font-bold text-success flex items-center gap-0.5">
                                   <Check className="w-3.5 h-3.5" /> Correct Answer
                                 </span>
                               )}
@@ -678,16 +676,16 @@ const ExamTakerPage: React.FC = () => {
       className="min-h-screen bg-page flex flex-col select-none transition-colors"
     >
       {/* Top Bar: Title, Timer, Submitting, Answer count */}
-      <header className="h-16 border-b border-border-subtle bg-surface sticky top-0 z-30 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 shadow-sm">
+      <header className="h-16 border-b border-border-subtle bg-surface sticky top-0 z-30 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <span className="hidden sm:flex w-9 h-9 flex-shrink-0 rounded-xl bg-[#6C63F2]/10 text-brand-primary items-center justify-center font-bold">
+          <span className="hidden sm:flex w-9 h-9 flex-shrink-0 rounded-xl bg-brand-soft text-brand-primary items-center justify-center font-bold">
             Q
           </span>
           <div className="min-w-0">
             <h2 className="font-heading font-bold text-sm sm:text-base text-text-primary truncate sm:max-w-md">
               {exam.title}
             </h2>
-            <p className="text-[10px] text-text-muted">
+            <p className="text-xs text-text-muted">
               {answeredCount} of {questions.length} Answered
             </p>
           </div>
@@ -699,7 +697,7 @@ const ExamTakerPage: React.FC = () => {
             aria-label="Time remaining"
             className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-xl border font-mono font-bold text-sm tabular-nums ${
               isTimeCritical
-                ? 'bg-[#E1447A]/15 border-[#E1447A] text-[#E1447A] animate-pulse'
+                ? 'bg-danger-soft border-danger text-danger animate-pulse'
                 : 'bg-surface-alt border-border-subtle text-text-primary'
             }`}
           >
@@ -710,7 +708,7 @@ const ExamTakerPage: React.FC = () => {
           {/* Submit Exam Button */}
           <button
             onClick={() => setShowSubmitConfirm(true)}
-            className="btn-primary text-xs min-h-[40px] py-2 px-3 sm:px-4 rounded-xl flex items-center gap-1.5 font-bold shadow-sm"
+            className="btn-primary text-xs min-h-[40px] py-2 px-3 sm:px-4 rounded-xl flex items-center gap-1.5 font-bold"
           >
             <Send className="w-3.5 h-3.5" /> Submit
           </button>
@@ -722,7 +720,7 @@ const ExamTakerPage: React.FC = () => {
         {/* Left / Center 3 Columns: Current Question */}
         <div className="lg:col-span-3 space-y-4">
           {currentQ ? (
-            <div className="card-soft p-4 sm:p-8 rounded-2xl border border-border-subtle bg-surface flex flex-col justify-between sm:min-h-[460px] shadow-sm">
+            <div className="card-soft p-4 sm:p-8 rounded-2xl border border-border-subtle bg-surface flex flex-col justify-between sm:min-h-[460px]">
               <div>
                 {/* Question metadata header */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4 mb-5 sm:mb-6">
@@ -738,7 +736,7 @@ const ExamTakerPage: React.FC = () => {
                   {currentAnswer !== null && currentAnswer !== undefined ? (
                     <button
                       onClick={() => handleSelectOption(currentQId, null)}
-                      className="min-h-[36px] px-2 -mr-2 text-[11px] text-text-muted hover:text-[#E1447A] transition-colors"
+                      className="min-h-[36px] px-2 -mr-2 text-xs text-text-muted hover:text-danger transition-colors"
                     >
                       Clear Selection
                     </button>
@@ -762,7 +760,7 @@ const ExamTakerPage: React.FC = () => {
                         onClick={() => handleSelectOption(currentQId, optIndex)}
                         className={`w-full p-3.5 sm:p-4 rounded-2xl border text-left flex items-center justify-between gap-2 text-sm transition-all ${
                           isSelected
-                            ? 'border-brand-primary bg-brand-primary/10 text-text-primary shadow-sm ring-1 ring-brand-primary'
+                            ? 'border-brand-primary bg-brand-primary/10 text-text-primary ring-1 ring-brand-primary'
                             : 'border-border-subtle bg-surface hover:bg-surface-alt text-text-primary'
                         }`}
                       >
@@ -810,7 +808,7 @@ const ExamTakerPage: React.FC = () => {
                 ) : (
                   <button
                     onClick={() => setShowSubmitConfirm(true)}
-                    className="btn-primary text-xs min-h-[44px] py-2.5 px-5 rounded-xl flex items-center gap-1.5 font-bold shadow-md shadow-brand-primary/20"
+                    className="btn-primary text-xs min-h-[44px] py-2.5 px-5 rounded-xl flex items-center gap-1.5 font-bold shadow-brand-primary/20"
                   >
                     <Send className="w-4 h-4" /> Review & Submit
                   </button>
@@ -830,7 +828,7 @@ const ExamTakerPage: React.FC = () => {
             </h3>
 
             {/* Status Legend */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-text-muted mb-4 pb-3 border-b border-border-subtle">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted mb-4 pb-3 border-b border-border-subtle">
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-md bg-brand-primary" /> Answered
               </div>
@@ -900,16 +898,16 @@ const ExamTakerPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-text-muted">Answered:</span>
-                <span className="font-bold text-[#4ADE9A]">{answeredCount}</span>
+                <span className="font-bold text-success">{answeredCount}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-muted">Unanswered:</span>
-                <span className={`font-bold ${questions.length - answeredCount > 0 ? 'text-[#E1447A]' : 'text-text-muted'}`}>
+                <span className={`font-bold ${questions.length - answeredCount > 0 ? 'text-danger' : 'text-text-muted'}`}>
                   {questions.length - answeredCount}
                 </span>
               </div>
               {exam.negativeMarking && questions.length - answeredCount > 0 && (
-                <p className="text-[11px] text-[#4ADE9A] pt-1 border-t border-border-subtle">
+                <p className="text-xs text-success pt-1 border-t border-border-subtle">
                   ✓ Unanswered questions will not carry negative marking penalties.
                 </p>
               )}

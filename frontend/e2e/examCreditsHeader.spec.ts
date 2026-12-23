@@ -30,7 +30,7 @@ for (const [credits, label] of [[0, 'zero'], [1, 'one'], [2, 'two'], [12, 'large
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto('/student');
     const b = await visibleBtn(page);
-    await expect(b).toContainText('Exam Credits');
+    await expect(b).toContainText(/exam credits/i);
     await expect(b.getByTestId('header-exam-credits-count')).toHaveText(String(credits));
     await expect(b).toHaveAttribute('aria-label', `Available exam credits: ${credits}. Open Refer & Earn`);
     await b.click();
@@ -40,18 +40,19 @@ for (const [credits, label] of [[0, 'zero'], [1, 'one'], [2, 'two'], [12, 'large
 }
 
 for (const width of [320, 360, 375, 390, 768, 1280]) {
-  test(`header layout at ${width}px: logo, Exam Credits button and menu are visible, do not overlap, no horizontal scroll`, async ({ page }) => {
+  test(`header layout at ${width}px: logo, Exam Credits button and notifications are visible, do not overlap, no horizontal scroll`, async ({ page }) => {
     await mockApi(page, 'student', api(() => 12));
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/student');
+    await page.goto('/student/exams'); // the dashboard shows the count in its facts bar; every other page in the header
     const b = await visibleBtn(page);
-    await expect(b).toContainText('Exam Credits'); await expect(b.getByTestId('header-exam-credits-count')).toHaveText('12');
+    if (width >= 430) await expect(b).toContainText('Exam Credits');
+    await expect(b.getByTestId('header-exam-credits-count')).toHaveText('12');
     const box = await b.boundingBox(); expect(box).not.toBeNull();
     expect(box!.height).toBeGreaterThanOrEqual(36);
     if (width < 1024) {
-      const bar = page.locator('div.fixed.top-0.h-14').first();
-      const logo = bar.locator('a[href="/"]').first();
-      const menu = page.getByRole('button', { name: 'Open menu' });
+      const bar = page.getByTestId('app-header');
+      const logo = bar.locator('a[href="/student"]').first();
+      const menu = bar.getByRole('button', { name: /^Notifications/ });
       await expect(logo).toBeVisible(); await expect(menu).toBeVisible();
       const [l, m] = [await logo.boundingBox(), await menu.boundingBox()];
       expect(l!.x + l!.width).toBeLessThanOrEqual(box!.x + 0.5);
@@ -95,7 +96,7 @@ test('when the balance cannot be loaded the button shows a dash (never a made-up
   await page.goto('/student');
   const b = await visibleBtn(page);
   await expect(b.getByTestId('header-exam-credits-count')).toHaveText('–');
-  await expect(b).toContainText('Exam Credits');
+  await expect(b).toContainText(/exam credits/i);
   await b.click();
   await expect(page).toHaveURL(/\/student\/refer$/);
 });
@@ -105,9 +106,9 @@ test('keyboard: the button is a link reachable with Tab and shows a visible focu
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/student');
   const b = await visibleBtn(page);
-  await b.focus();
+  await page.keyboard.press('Tab'); await b.focus();
   await expect(b).toBeFocused();
-  expect(await b.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none');
+  expect(await b.evaluate(el => getComputedStyle(el).outlineStyle !== 'none' || getComputedStyle(el).boxShadow !== 'none')).toBe(true);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/student\/refer$/);
 });

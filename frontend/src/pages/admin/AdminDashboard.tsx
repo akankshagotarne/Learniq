@@ -1,27 +1,42 @@
-import { avatarSrc } from '../../utils/avatar';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, BookOpen, Radio, CreditCard, TrendingUp, Award, BarChart2, ChevronRight, UserCheck, UserX, Trophy } from 'lucide-react';
-import { COURSES_ENABLED } from '../../constants/features';
-import Sidebar from '../../components/layout/Sidebar';
-import api from '../../services/api';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
 import toast from 'react-hot-toast';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CheckCircle, LifeBuoy, Plus, Radio, Trophy, UserCheck, Users, UserX } from 'lucide-react';
+import Sidebar from '../../components/layout/Sidebar';
+import { EmptyRow, PageHeader, RowLink, Section, SkeletonRows, StatRow } from '../../components/ui/page';
+import api from '../../services/api';
+import { eventsApi, type OlympiadEventRow } from '../../services/olympiadEvents';
+import { COURSES_ENABLED } from '../../constants/features';
 import { standardShortLabel } from '../../constants/standards';
+import { avatarSrc } from '../../utils/avatar';
 
+const inr = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const axis = { fill: 'rgb(var(--c-ink-3))', fontSize: 12 };
+const EVENT_STATUS: Record<string, [string, string]> = {
+  live: ['Live now', 'badge-live'], registration_open: ['Registration open', 'badge-success'], upcoming: ['Upcoming', 'badge-primary'], registration_closed: ['Registration closed', 'badge-neutral'], draft: ['Draft', 'badge-neutral'],
+};
+
+/** Admin home. Every figure comes from the server (GET /admin/stats and the lists behind each page); nothing is estimated in the browser. */
 const AdminDashboard: React.FC = () => {
   const [stats, setStats] = useState<any>(null);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [pendingTeachers, setPendingTeachers] = useState<any[]>([]);
+  const [events, setEvents] = useState<OlympiadEventRow[]>([]);
+  const [liveNow, setLiveNow] = useState(0);
+  const [openTickets, setOpenTickets] = useState(0);
 
   useEffect(() => {
-    Promise.all([
-      api.get('/admin/stats'),
-      api.get('/admin/users?role=teacher'),
-    ]).then(([s, u]) => {
-      setStats(s.data.stats);
-      setPendingTeachers(u.data.users?.filter((t: any) => !t.isApproved) || []);
-    }).catch(() => {}).finally(() => setLoading(false));
+    let on = true;
+    Promise.allSettled([
+      api.get('/admin/stats').then(r => { if (on) setStats(r.data.stats); }).catch(() => { if (on) setFailed(true); }),
+      api.get('/admin/users?role=teacher').then(r => { if (on) setPendingTeachers(r.data.users?.filter((t: any) => !t.isApproved) || []); }),
+      eventsApi.list({}).then(r => { if (on) setEvents((r.events || []).filter(e => e.status in EVENT_STATUS).sort((a, b) => new Date(a.examDate).getTime() - new Date(b.examDate).getTime())); }),
+      api.get('/admin/live-classes', { params: { status: 'live', limit: 100 } }).then(r => { if (on) setLiveNow((r.data.classes || []).filter((c: any) => c.status === 'live' && !c.stale).length); }),
+      api.get('/admin/support/tickets', { params: { status: 'open' } }).then(r => { if (on) setOpenTickets((r.data.tickets || []).length); }),
+    ]).finally(() => { if (on) setLoading(false); });
+    return () => { on = false; };
   }, []);
 
   const approveTeacher = async (id: string, approve: boolean) => {
@@ -32,188 +47,85 @@ const AdminDashboard: React.FC = () => {
     } catch { toast.error('Failed to update.'); }
   };
 
-  const statCards = [
-    { label: 'Total Students', value: stats?.students || 0, icon: Users, iconBg: 'bg-[#EDE9FE] text-[#6C63F2]' },
-    { label: 'Total Teachers', value: stats?.teachers || 0, icon: Award, iconBg: 'bg-[#DCFCE7] text-[#16A34A]' },
-    { label: 'Total Courses', value: stats?.courses || 0, icon: BookOpen, iconBg: 'bg-[#FEF3C7] text-[#D97706]', courses: true },
-    { label: 'Live Sessions', value: stats?.sessions || 0, icon: Radio, iconBg: 'bg-[#FFE4EC] text-[#E1447A]' },
-    { label: 'Total Lectures', value: stats?.lectures || 0, icon: BarChart2, iconBg: 'bg-[#E0F2FE] text-[#0284C7]', courses: true },
-    // totalRevenue is already in rupees (server: services/paymentStats.js) — do not divide by 100
-    { label: 'Revenue', value: `₹${Number(stats?.totalRevenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`, icon: CreditCard, iconBg: 'bg-[#F3E8FF] text-[#9333EA]' },
-  ].filter(card => COURSES_ENABLED || !card.courses); // course counters are hidden while courses are switched off
-
-  const chartData = [
-    { name: 'Std 1-2', students: 120, courses: 8 },
-    { name: 'Std 3-4', students: 180, courses: 10 },
-    { name: 'Std 5-6', students: 250, courses: 12 },
-    { name: 'Std 7-8', students: 310, courses: 14 },
-    { name: 'Std 9-10', students: 420, courses: 16 },
-  ];
-
-  const pieData = [
-    { name: 'Mathematics', value: 32, color: '#6C63F2' },
-    { name: 'Science', value: 26, color: '#4ADE9A' },
-    { name: 'English', value: 18, color: '#5AC8FA' },
-    { name: 'GK', value: 14, color: '#FFC24B' },
-    { name: 'Computer', value: 10, color: '#B69CF2' },
-  ];
-
-  // verified revenue per month (rupees), from the same server-side calculation as the Revenue card
-  const revenueData: { month: string; revenue: number }[] =
-    (stats?.revenueTrend || []).map((p: { month: string; revenue: number }) => ({ month: p.month, revenue: p.revenue }));
+  const show = (v: React.ReactNode) => (loading ? '…' : stats ? v : '–');
+  const sub = stats?.paymentStats?.bySource?.subscription;
+  // verified revenue per month (rupees), from the same server-side calculation as the Payments page
+  const revenueData: { month: string; revenue: number }[] = (stats?.revenueTrend || []).map((p: { month: string; revenue: number }) => ({ month: p.month, revenue: p.revenue }));
 
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">Admin Dashboard</h1>
-            <p className="text-text-secondary text-sm mt-1">Platform overview and management</p>
-          </div>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-7xl mx-auto">
+          <PageHeader title="Dashboard" description={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+            actions={<Link to="/admin/olympiad/exam-management" className="btn-primary"><Plus className="w-4 h-4" aria-hidden /> Manage events</Link>} />
+          {failed && <p role="alert" className="mb-3 text-sm text-danger">The totals could not be loaded. Reload the page to try again.</p>}
 
-          {/* Stats Grid */}
-          <div className={`grid grid-cols-2 md:grid-cols-3 ${COURSES_ENABLED ? 'lg:grid-cols-6' : 'md:grid-cols-4 lg:grid-cols-4'} gap-4 mb-8`}>
-            {statCards.map(({ label, value, icon: Icon, iconBg }) => (
-              <div key={label} className="card-soft p-4 flex flex-col justify-between">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${iconBg}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xl md:text-2xl font-bold font-heading text-text-primary">{loading ? '...' : value}</p>
-                  <p className="text-text-secondary text-xs mt-1 font-medium">{label}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <StatRow items={[
+            { label: 'Students', value: show(Number(stats?.students || 0).toLocaleString('en-IN')), to: '/admin/students' },
+            { label: 'Teachers', value: show(stats?.teachers || 0), to: '/admin/teachers' },
+            { label: 'Total revenue', value: show(inr(stats?.totalRevenue)), to: '/admin/payments', hint: stats ? `${stats.payments || 0} completed payments` : undefined },
+            sub ? { label: 'Subscription revenue', value: show(inr(sub.revenue)), to: '/admin/payments?type=subscription', hint: `${sub.completedCount || 0} payments, auto-renew on: ${sub.activeAutoRenewals ?? 0}` } : { label: 'Live classes held', value: show(stats?.sessions || 0), to: '/admin/live' },
+          ]} />
+          {COURSES_ENABLED && <StatRow className="mt-2.5" items={[{ label: 'Courses', value: show(stats?.courses || 0), to: '/admin/courses' }, { label: 'Lectures', value: show(stats?.lectures || 0) }]} />}
 
-          {/* Pending Teachers */}
-          {pendingTeachers.length > 0 && (
-            <div className="card-soft p-5 mb-6 border-amber-300/60 bg-[#FEF3C7]/30">
-              <h3 className="text-[#D97706] font-semibold mb-3 flex items-center gap-2 font-heading">
-                ⚠️ Pending Teacher Approvals ({pendingTeachers.length})
-              </h3>
-              <div className="space-y-2">
-                {pendingTeachers.map(teacher => (
-                  <div key={teacher._id} className="flex flex-wrap items-center gap-3 p-3 bg-surface rounded-xl border border-border-subtle">
-                    <img src={avatarSrc(teacher.name, teacher.avatar, 40)}
-                      alt={teacher.name} className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
-                    {/* the name keeps at least 10rem; on a narrow phone the buttons move to their own line */}
-                    <div className="flex-1 min-w-[10rem]">
-                      <p className="text-text-primary text-sm font-semibold font-heading break-words">{teacher.name}</p>
-                      <p className="text-text-secondary text-xs [overflow-wrap:anywhere]">{teacher.email}</p>
-                    </div>
-                    <div className="flex gap-2 w-full sm:w-auto justify-end">
-                      <button onClick={() => approveTeacher(teacher._id, true)}
-                        className="flex items-center gap-1 px-3 py-1.5 min-h-[36px] bg-[#DCFCE7] text-[#16A34A] border border-[#DCFCE7] rounded-lg text-xs font-medium hover:bg-[#DCFCE7]/80 transition-all">
-                        <UserCheck className="w-3.5 h-3.5" /> Approve
-                      </button>
-                      <button onClick={() => approveTeacher(teacher._id, false)}
-                        className="flex items-center gap-1 px-3 py-1.5 min-h-[36px] bg-[#FFE4EC] text-[#E1447A] border border-[#FFE4EC] rounded-lg text-xs font-medium hover:bg-[#FFE4EC]/80 transition-all">
-                        <UserX className="w-3.5 h-3.5" /> Reject
-                      </button>
-                    </div>
+          <div className="lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-9">
+            <div className="min-w-0">
+              <Section title="Needs attention">
+                {loading ? <SkeletonRows /> : pendingTeachers.length + openTickets + liveNow === 0 ? <EmptyRow icon={CheckCircle} title="Nothing needs attention" text="Teacher approvals and support requests appear here." /> : (
+                  <div className="row-list">
+                    {liveNow > 0 && <RowLink to="/admin/live" icon={Radio} live title={`${liveNow} live ${liveNow === 1 ? 'class' : 'classes'} right now`} detail="Open live classes" />}
+                    {pendingTeachers.slice(0, 4).map(t => (
+                      <div key={t._id} className="list-row flex-wrap" data-testid="pending-teacher">
+                        <img src={avatarSrc(t.name, t.avatar, 40)} alt="" className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
+                        <span className="flex-1 min-w-[10rem]"><span className="block text-[0.9375rem] font-semibold break-words">Approve {t.name}</span><span className="block text-sm text-text-secondary [overflow-wrap:anywhere]">New teacher, {t.email}</span></span>
+                        <span className="flex gap-2">
+                          <button type="button" onClick={() => approveTeacher(t._id, true)} className="btn-primary"><UserCheck className="w-4 h-4" aria-hidden /> Approve</button>
+                          <button type="button" onClick={() => approveTeacher(t._id, false)} className="btn-danger"><UserX className="w-4 h-4" aria-hidden /> Reject</button>
+                        </span>
+                      </div>
+                    ))}
+                    {pendingTeachers.length > 4 && <RowLink to="/admin/teachers" icon={UserCheck} title={`${pendingTeachers.length - 4} more teachers waiting for approval`} detail="Open teachers" />}
+                    {openTickets > 0 && <RowLink to="/admin/support" icon={LifeBuoy} title={`${openTickets} open support ${openTickets === 1 ? 'request' : 'requests'}`} detail="Reply to students and teachers" />}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {/* Students by Standard */}
-            <div className="card-soft p-5">
-              <h3 className="text-text-primary font-semibold mb-4 font-heading">Students by Standard Group</h3>
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E7E7F2" />
-                  <XAxis dataKey="name" tick={{ fill: '#6B6E8C', fontSize: 11 }} axisLine={false} />
-                  <YAxis tick={{ fill: '#6B6E8C', fontSize: 11 }} axisLine={false} />
-                  <Tooltip contentStyle={{ background: '#FFFFFF', border: '1px solid #E7E7F2', borderRadius: 12, color: '#22243A', fontSize: 12, boxShadow: '0 4px 20px rgba(34,36,58,0.06)' }} />
-                  <Bar dataKey="students" fill="#6C63F2" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Revenue */}
-            <div className="card-soft p-5">
-              <h3 className="text-text-primary font-semibold mb-4 font-heading">Revenue Trend (₹)</h3>
-              <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E7E7F2" />
-                  <XAxis dataKey="month" tick={{ fill: '#6B6E8C', fontSize: 11 }} axisLine={false} />
-                  <YAxis tick={{ fill: '#6B6E8C', fontSize: 11 }} axisLine={false} />
-                  <Tooltip contentStyle={{ background: '#FFFFFF', border: '1px solid #E7E7F2', borderRadius: 12, color: '#22243A', fontSize: 12, boxShadow: '0 4px 20px rgba(34,36,58,0.06)' }} formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`} />
-                  <Line type="monotone" dataKey="revenue" stroke="#FF8FA3" strokeWidth={3} dot={{ fill: '#FF8FA3', r: 4 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Subject Distribution */}
-            <div className="card-soft p-5">
-              <h3 className="text-text-primary font-semibold mb-4 font-heading">Popular Subjects</h3>
-              <div className="flex items-center gap-6">
-                <PieChart width={140} height={140}>
-                  <Pie data={pieData} cx={65} cy={65} innerRadius={40} outerRadius={65} dataKey="value">
-                    {pieData.map((e, i) => <Cell key={i} fill={e.color} />)}
-                  </Pie>
-                </PieChart>
-                <div className="flex-1 space-y-2">
-                  {pieData.map(({ name, value, color }) => (
-                    <div key={name} className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
-                      <span className="text-text-secondary text-xs flex-1 font-medium">{name}</span>
-                      <span className="text-text-primary text-xs font-semibold">{value}%</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Recent Users */}
-            <div className="card-soft p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-text-primary font-semibold font-heading">Recent Registrations</h3>
-                <Link to="/admin/students" className="text-brand-primary text-xs font-medium hover:text-brand-primary-hover">View All</Link>
-              </div>
-              <div className="space-y-2">
-                {stats?.recentStudents?.map((s: any) => (
-                  <div key={s._id} className="flex items-center gap-3 p-2.5 bg-surface-alt border border-border-subtle rounded-xl">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-primary to-brand-secondary flex items-center justify-center text-xs font-bold text-white shadow-sm">
-                      {s.name?.[0] || 'S'}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-text-primary text-xs font-semibold truncate font-heading">{s.name}</p>
-                      <p className="text-text-secondary text-xs">{standardShortLabel(s.currentStandard, 'No standard yet')}</p>
-                    </div>
-                    <p className="text-text-muted text-xs">{new Date(s.createdAt).toLocaleDateString('en-IN')}</p>
-                  </div>
-                ))}
-                {(!stats?.recentStudents || stats.recentStudents.length === 0) && (
-                  <p className="text-text-muted text-sm text-center py-4">No recent students</p>
                 )}
-              </div>
-            </div>
-          </div>
+              </Section>
 
-          {/* Quick Links */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-            {[
-              { label: 'Manage Students', href: '/admin/students', icon: Users },
-              { label: 'Manage Teachers', href: '/admin/teachers', icon: Award },
-              COURSES_ENABLED ? { label: 'All Courses', href: '/admin/courses', icon: BookOpen } : { label: 'Olympiad', href: '/admin/olympiad', icon: Trophy },
-              { label: 'Payments', href: '/admin/payments', icon: CreditCard },
-            ].map(({ label, href, icon: Icon }) => (
-              <Link key={label} to={href} className="card-soft p-4 flex items-center gap-3 group hover:-translate-y-0.5 transition-all">
-                <div className="w-8 h-8 rounded-xl bg-[#EDE9FE] flex items-center justify-center text-brand-primary group-hover:scale-105 transition-transform">
-                  <Icon className="w-4 h-4" />
+              <Section title="Revenue, last 6 months" linkTo="/admin/payments" linkLabel="Open payments">
+                <div className="card-soft p-4">
+                  {revenueData.length === 0 ? <p className="text-sm text-text-secondary py-4">{loading ? 'Loading…' : 'No verified payments in this period.'}</p> : (
+                    <ResponsiveContainer width="100%" height={210}>
+                      <BarChart data={revenueData} margin={{ left: -12, right: 4, top: 6 }}>
+                        <CartesianGrid vertical={false} stroke="rgb(var(--c-line))" />
+                        <XAxis dataKey="month" tick={axis} axisLine={false} tickLine={false} />
+                        <YAxis tick={axis} axisLine={false} tickLine={false} />
+                        <Tooltip cursor={{ fill: 'rgb(var(--c-brand-soft))' }} contentStyle={{ background: 'rgb(var(--c-surface))', border: '1px solid rgb(var(--c-line))', borderRadius: 10, color: 'rgb(var(--c-ink))', fontSize: 13 }} formatter={v => [inr(Number(v)), 'Revenue']} />
+                        <Bar dataKey="revenue" fill="rgb(var(--c-brand-fill))" radius={[4, 4, 0, 0]} maxBarSize={44} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
-                <span className="text-text-primary text-sm font-medium">{label}</span>
-                <ChevronRight className="w-4 h-4 text-text-muted ml-auto group-hover:text-brand-primary group-hover:translate-x-0.5 transition-all" />
-              </Link>
-            ))}
+              </Section>
+            </div>
+
+            <div className="min-w-0">
+              <Section title="Olympiad events" linkTo="/admin/olympiad/exam-management">
+                {loading ? <SkeletonRows rows={2} /> : events.length === 0 ? <EmptyRow icon={Trophy} title="No upcoming events" text="Create an event to start registration." /> : (
+                  <div className="row-list">
+                    {events.slice(0, 4).map(e => <RowLink key={e._id} to="/admin/olympiad/exam-management" icon={Trophy} title={e.name} detail={`${e.examDateIST}, ${e.interviewEnabled === false ? 'Exam Only' : 'Exam + Interview'}`} right={<span className={EVENT_STATUS[e.status][1]}>{EVENT_STATUS[e.status][0]}</span>} />)}
+                  </div>
+                )}
+              </Section>
+              <Section title="New students" linkTo="/admin/students">
+                {loading ? <SkeletonRows rows={2} /> : !stats?.recentStudents?.length ? <EmptyRow icon={Users} title="No students yet" text="They appear here when they register." /> : (
+                  <div className="row-list">
+                    {stats.recentStudents.map((s: any) => (
+                      <RowLink key={s._id} to={`/admin/students/${s._id}`} icon={Users} title={s.name} detail={`${standardShortLabel(s.currentStandard, 'No standard')}, joined ${new Date(s.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`} />
+                    ))}
+                  </div>
+                )}
+              </Section>
+            </div>
           </div>
         </div>
       </main>

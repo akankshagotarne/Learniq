@@ -12,7 +12,7 @@ const Row: React.FC<{ label: string; children: React.ReactNode; testId?: string 
 );
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <section className="border-t border-border-subtle pt-4 mt-4 first:border-0 first:pt-0 first:mt-0">
-    <h3 className="text-[11px] font-bold uppercase tracking-wide text-text-muted mb-1">{title}</h3>
+    <h3 className="text-xs font-bold text-text-muted mb-1">{title}</h3>
     <dl>{children}</dl>
   </section>
 );
@@ -84,7 +84,7 @@ const StudentDetailsDrawer: React.FC<Props> = ({ studentId, examId, studentName,
               <Row label="Score" testId="detail-exam-score">{data.submission.score != null && data.submission.totalMarks != null ? `${data.submission.score}/${data.submission.totalMarks}${data.submission.percentage != null ? ` (${data.submission.percentage}%)` : ''}` : 'Not available'}</Row>
             </Section>
             <Section title="Interview">
-              <Row label="Request status"><span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusTone(iv.status)}`}>{staffStatusLabel(iv.status)}</span></Row>
+              <Row label="Request status"><span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusTone(iv.status)}`}>{staffStatusLabel(iv.status)}</span></Row>
               <Row label="Assigned teacher">{iv.assignedTeacher ? (iv.assignedToMe ? 'You' : iv.assignedTeacher.name) : 'Not assigned'}</Row>
               <Row label="Interview completed">{iv.completed ? 'Yes' : 'No'}</Row>
               <Row label="Interview marks" testId="detail-marks">{iv.marks && iv.marks.state === 'SUBMITTED' ? `${iv.marks.totalMarks}/${iv.marks.maxMarks} (${iv.marks.percentage}%)` : 'Not evaluated yet'}</Row>

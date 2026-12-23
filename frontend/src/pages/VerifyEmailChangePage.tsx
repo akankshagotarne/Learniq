@@ -18,8 +18,8 @@ const VerifyEmailChangePage: React.FC = () => {
     <div className="flex min-h-screen items-center justify-center bg-page p-4">
       <div className="card-soft w-full max-w-md p-8 text-center" role="status">
         {state.phase === 'working' && <Loader2 className="mx-auto mb-3 h-10 w-10 animate-spin text-brand-primary" aria-hidden="true" />}
-        {state.phase === 'ok' && <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-[#16A34A]" aria-hidden="true" />}
-        {state.phase === 'fail' && <XCircle className="mx-auto mb-3 h-10 w-10 text-[#E1447A]" aria-hidden="true" />}
+        {state.phase === 'ok' && <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-success" aria-hidden="true" />}
+        {state.phase === 'fail' && <XCircle className="mx-auto mb-3 h-10 w-10 text-danger" aria-hidden="true" />}
         <h1 className="font-heading text-xl font-bold text-text-primary">{state.phase === 'working' ? 'Confirming your e-mail…' : state.phase === 'ok' ? 'E-mail updated' : 'Could not confirm'}</h1>
         {state.message && <p className="mt-2 text-sm text-text-secondary">{state.message}</p>}
         {state.phase !== 'working' && <Link to="/login" className="mt-6 inline-block rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-bold text-white">Go to login</Link>}

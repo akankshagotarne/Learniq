@@ -34,7 +34,7 @@ test('Results page: sidebar entry, cards, pending interview is not shown as 0, f
   const calls = await setup(page);
   await page.goto('/admin/olympiad/results');
   await expect(page.getByTestId('page-title')).toContainText('Olympiad Results & Rankings');
-  await expect(page.getByRole('link', { name: 'Results', exact: true }).first()).toBeVisible();
+  await expect(page.locator('aside').getByRole('link', { name: 'Results and ranks' })).toBeVisible();
   await expect(page.getByTestId('card-registered-value')).toHaveText('5');
   await expect(page.getByTestId('card-average-value')).toHaveText('90%');
   const rws = page.getByTestId('result-row');

@@ -44,8 +44,8 @@ const StudentInterviewPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto">
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-4xl mx-auto">
           <Link to="/student/exams" className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-brand-primary mb-4 min-h-[44px]">
             <ArrowLeft className="w-4 h-4" /> Back to Exams
           </Link>
@@ -59,8 +59,8 @@ const StudentInterviewPage: React.FC = () => {
           {data && (
             <div className="space-y-5">
               <div>
-                <h1 className="font-heading font-bold text-2xl text-text-primary">Teacher Interview</h1>
-                <p className="text-text-secondary text-sm mt-1">{data.exam?.title}</p>
+                <h1 className="page-title">Teacher Interview</h1>
+                <p className="text-text-secondary text-sm mt-0.5">{data.exam?.title}</p>
               </div>
 
               <div className="card-soft p-5 rounded-2xl border border-border-subtle" data-testid="interview-status-card">
@@ -86,10 +86,10 @@ const StudentInterviewPage: React.FC = () => {
                     <XCircle className="w-4 h-4" /> Cancel request
                   </button>
                 )}
-                {(status === 'REQUESTED' || status === 'WAITING_FOR_APPROVAL') && <p className="text-[11px] text-text-muted mt-3 flex items-center gap-1"><Clock className="w-3 h-3" /> This page updates by itself.</p>}
+                {(status === 'REQUESTED' || status === 'WAITING_FOR_APPROVAL') && <p className="text-xs text-text-muted mt-3 flex items-center gap-1"><Clock className="w-3 h-3" /> This page updates by itself.</p>}
                 {status === 'COMPLETED' && outcome?.released && (
                   <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <p className="text-sm text-[#15803D] dark:text-[#4ADE9A] flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Interview completed.</p>
+                    <p className="text-sm text-success flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Interview completed.</p>
                     <Link to="/student/interview-results" className="btn-primary min-h-[44px] px-5 rounded-xl text-sm font-bold inline-flex items-center gap-2" data-testid="view-results">View Interview Results</Link>
                   </div>
                 )}

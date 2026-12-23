@@ -58,7 +58,7 @@ const PhotoEditor: React.FC<{
             <Camera className="h-4 w-4" aria-hidden="true" /> {avatar ? 'Change photo' : 'Upload photo'}
           </button>
           {avatar && (
-            <button type="button" disabled={busy} onClick={drop} className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-2 text-xs font-semibold text-[#E1447A] hover:bg-surface-alt disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={drop} className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-2 text-xs font-semibold text-danger hover:bg-surface-alt disabled:opacity-60">
               <Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
             </button>
           )}
@@ -68,7 +68,7 @@ const PhotoEditor: React.FC<{
           <div className="mt-2 h-1.5 w-40 overflow-hidden rounded-full bg-surface-alt" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full bg-brand-primary transition-all" style={{ width: `${progress}%` }} />
           </div>
-        ) : <p className="mt-1.5 text-[11px] text-text-muted">JPEG, PNG or WebP. It is resized automatically.</p>}
+        ) : <p className="mt-1.5 text-xs text-text-muted">JPEG, PNG or WebP. It is resized automatically.</p>}
       </div>
     </div>
   );

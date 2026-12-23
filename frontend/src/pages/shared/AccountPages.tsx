@@ -19,16 +19,16 @@ const Shell: React.FC<{ title: string; subtitle: string; children: React.ReactNo
   return (
     <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <main className="flex-1 min-w-0 ml-0 lg:ml-[var(--sidebar-w,16rem)] pt-14 lg:pt-0 transition-all duration-300">
-        <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto">
-          <div className="mb-6">
-            <h1 className="font-heading font-bold text-2xl md:text-3xl text-text-primary">{title}</h1>
-            <p className="text-text-secondary text-sm mt-1">{subtitle}</p>
+      <main className="app-main">
+        <div className="p-4 lg:px-8 lg:py-6 max-w-3xl mx-auto">
+          <div className="mb-4">
+            <h1 className="page-title">{title}</h1>
+            <p className="text-text-secondary text-sm mt-0.5">{subtitle}</p>
           </div>
           <nav className="mb-6 flex gap-2" aria-label="Account sections">
             {[{ href: `${base}/profile`, label: 'Profile' }, { href: `${base}/settings`, label: 'Settings' }].map((t) => (
               <Link key={t.href} to={t.href} aria-current={path === t.href ? 'page' : undefined}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${path === t.href ? 'border-brand-primary bg-brand-primary text-white' : 'border-border-subtle bg-surface text-text-secondary hover:bg-surface-alt'}`}>
+                className={`rounded-xl border px-3 min-h-[44px] inline-flex items-center text-sm font-semibold ${path === t.href ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'border-border-subtle bg-surface text-text-secondary hover:bg-surface-alt'}`}>
                 {t.label}
               </Link>
             ))}
@@ -44,7 +44,7 @@ const Field: React.FC<{ label: string; error?: string; hint?: string; children: 
   <div>
     <label htmlFor={htmlFor} className="mb-1 block text-xs font-semibold text-text-secondary">{label}</label>
     {children}
-    {error ? <p role="alert" className="mt-1 text-xs text-[#E1447A]">{error}</p> : hint ? <p className="mt-1 text-[11px] text-text-muted">{hint}</p> : null}
+    {error ? <p role="alert" className="mt-1 text-xs text-danger">{error}</p> : hint ? <p className="mt-1 text-xs text-text-muted">{hint}</p> : null}
   </div>
 );
 
@@ -133,8 +133,8 @@ export const ProfilePage: React.FC = () => {
               <Field label="Subjects" htmlFor="pf-s" hint="Separate with commas" error={errors.subjects}><input id="pf-s" className="input-field" value={form.subjects} onChange={(e) => setForm({ ...form, subjects: e.target.value })} /></Field>
               <fieldset><legend className="mb-1 text-xs font-semibold text-text-secondary">Standards you teach</legend>
                 <div className="flex flex-wrap gap-2">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                  <button key={n} type="button" aria-pressed={form.standards.includes(n)} onClick={() => toggleStd(n)} className={`h-9 min-w-[2.25rem] rounded-lg border text-xs font-semibold ${form.standards.includes(n) ? 'border-brand-primary bg-brand-primary text-white' : 'border-border-subtle bg-surface text-text-secondary'}`}>{n}</button>))}</div>
-                {errors.standards && <p role="alert" className="mt-1 text-xs text-[#E1447A]">{errors.standards}</p>}
+                  <button key={n} type="button" aria-pressed={form.standards.includes(n)} onClick={() => toggleStd(n)} className={`h-9 min-w-[2.25rem] rounded-lg border text-xs font-semibold ${form.standards.includes(n) ? 'border-brand-primary bg-brand-soft text-brand-primary' : 'border-border-subtle bg-surface text-text-secondary'}`}>{n}</button>))}</div>
+                {errors.standards && <p role="alert" className="mt-1 text-xs text-danger">{errors.standards}</p>}
               </fieldset>
               <Field label="About you" htmlFor="pf-b" error={errors.bio} hint={`${form.bio.length}/1000`}><textarea id="pf-b" rows={4} maxLength={1000} className="input-field" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></Field>
             </>
@@ -190,8 +190,8 @@ export const SettingsPage: React.FC = () => {
           <h4 className="text-sm font-bold text-text-primary">Change e-mail address</h4>
           <Field label="New e-mail" htmlFor="st-mail" error={mailErr.newEmail}><input id="st-mail" type="email" autoComplete="email" className="input-field" value={mail.newEmail} onChange={(e) => setMail({ ...mail, newEmail: e.target.value })} required /></Field>
           <Field label="Current password" htmlFor="st-mailpw" error={mailErr.currentPassword}><input id="st-mailpw" type="password" autoComplete="current-password" className="input-field" value={mail.currentPassword} onChange={(e) => setMail({ ...mail, currentPassword: e.target.value })} required /></Field>
-          <p className="flex items-start gap-1.5 text-[11px] text-text-muted"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" /> We send a confirmation link to the new address. Your e-mail changes only after you open it.</p>
-          {mailNote && <p role="status" className="rounded-lg bg-[#DCFCE7] px-3 py-2 text-xs text-[#166534]">{mailNote}</p>}
+          <p className="flex items-start gap-1.5 text-xs text-text-muted"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" /> We send a confirmation link to the new address. Your e-mail changes only after you open it.</p>
+          {mailNote && <p role="status" className="rounded-lg bg-success-soft px-3 py-2 text-xs text-success">{mailNote}</p>}
           <button type="submit" disabled={mailBusy} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{mailBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} Send confirmation link</button>
         </form>
       </section>
@@ -202,7 +202,7 @@ export const SettingsPage: React.FC = () => {
           <Field label="Current password" htmlFor="pw-cur" error={pwErr.currentPassword}><input id="pw-cur" type="password" autoComplete="current-password" className="input-field" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required /></Field>
           <Field label="New password" htmlFor="pw-new" error={pwErr.newPassword} hint="At least 8 characters"><input id="pw-new" type="password" autoComplete="new-password" className="input-field" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required /></Field>
           <Field label="Confirm new password" htmlFor="pw-conf" error={pwErr.confirm}><input id="pw-conf" type="password" autoComplete="new-password" className="input-field" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} required /></Field>
-          <p className="text-[11px] text-text-muted">Changing your password signs you out on your other devices.</p>
+          <p className="text-xs text-text-muted">Changing your password signs you out on your other devices.</p>
           <button type="submit" disabled={pwBusy} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{pwBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} Update password</button>
         </form>
       </section>

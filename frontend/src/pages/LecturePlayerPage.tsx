@@ -1,11 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import {
-  Play, Pause, Volume2, VolumeX, Maximize, RotateCcw,
-  CheckCircle, ChevronLeft, ChevronRight, BookOpen,
-  FileText, HelpCircle, Award, Sparkles, Clock, Download,
-  ExternalLink, Layers, ArrowRight, Share2, Check, Star
-} from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Maximize, RotateCcw, CheckCircle, ChevronLeft, ChevronRight, BookOpen, FileText, HelpCircle, Sparkles, Clock, Download, Layers, Check } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import api from '../services/api';
 import { Course, Lecture, Quiz } from '../types';
@@ -698,7 +693,7 @@ const LecturePlayerPage: React.FC = () => {
                       </div>
 
                       <div className="text-center text-[11px] text-text-muted font-medium">
-                        Learniq Smart Flashcards
+                        LearnIQ Smart Flashcards
                       </div>
                     </div>
                   </div>
