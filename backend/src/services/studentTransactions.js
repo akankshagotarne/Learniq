@@ -371,13 +371,13 @@ const ensureReceipt = async (user, p, exam) => {
   if (p.receiptNumber) return p;
   await captureMethod(OlympiadPayment, p);
   const year = istParts(p.verifiedAt).y;
-  const counter = await Counter.findOneAndUpdate({ _id: `receipt:${year}` }, { $inc: { seq: 1 } }, { upsert: true, new: true });
+  const counter = await Counter.findOneAndUpdate({ _id: `receipt:${year}` }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: 'after' });
   const number = `LQ-REC-${year}-${pad(counter.seq, 6)}`;
   const snapshot = await studentFacts(user, exam);
   const won = await OlympiadPayment.findOneAndUpdate(
     { _id: p._id, receiptNumber: { $in: [null, undefined] } },
     { $set: { receiptNumber: number, receiptIssuedAt: new Date(), receiptSnapshot: snapshot } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (won) return won;
   return OlympiadPayment.findById(p._id); // a concurrent request assigned it first: use that number

@@ -108,7 +108,7 @@ const submitRequest = handler(async (req, res) => {
       const updated = await EngineeringRequest.findOneAndUpdate(
         { _id: existing._id, status: 'REJECTED', allowResubmit: true },
         { $set: { ...fields, status: 'PENDING', requestedAt: now, allowResubmit: false, rejectionReason: null, reviewedAt: null, reviewedBy: null }, $push: { history: { action: 'RESUBMITTED', by: req.user._id, at: now } } },
-        { new: true },
+        { returnDocument: 'after' },
       );
       if (updated) return res.status(200).json({ success: true, request: requestView(updated) });
     }
@@ -295,7 +295,7 @@ const decide = async (exam, admin, id, action, reason) => {
   const updated = await EngineeringRequest.findOneAndUpdate(
     { _id: id, exam: exam._id, status: { $in: from } }, // atomic: a request already decided (or concurrently decided) is not changed
     { $set: set, $push: { history: { action: to, by: admin._id, at, reason: reason || undefined } } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   return updated;
 };
@@ -335,7 +335,7 @@ const adminAllowResubmit = handler(async (req, res) => {
   const r = await EngineeringRequest.findOneAndUpdate(
     { _id: id, exam: exam._id, status: 'REJECTED' },
     { $set: { allowResubmit: true }, $push: { history: { action: 'REOPENED', by: req.user._id, at: new Date() } } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!r) throw new EngineeringError(409, 'Only a rejected request can be reopened.', 'NOT_REJECTED');
   await svc.audit(exam, req.user, 'REQUEST_REOPENED', { target: r._id });

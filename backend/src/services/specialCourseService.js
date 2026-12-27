@@ -220,7 +220,7 @@ const isLate = (row, c, paymentMadeAt, now = new Date()) => {
 
 const nextReceiptNumber = async (at) => {
   const year = ymdIST(at || new Date()).slice(0, 4);
-  const c = await Counter.findOneAndUpdate({ _id: `spcreceipt:${year}` }, { $inc: { seq: 1 } }, { upsert: true, new: true });
+  const c = await Counter.findOneAndUpdate({ _id: `spcreceipt:${year}` }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: 'after' });
   return `LIQ-SC-${year}-${String(c.seq).padStart(6, '0')}`;
 };
 
@@ -259,7 +259,7 @@ const createOrder = async (user, body = {}, now = new Date()) => {
   try {
     order = await rzp.orders.create({ amount: c.pricePaise, currency: c.currency, receipt: `spc_${idStr(row)}`, notes: { purpose: 'special_course', course: c.id, studentId: idStr(user._id), standard: String(elig.standard) } });
   } catch (err) { await SpecialCoursePayment.deleteOne({ _id: row._id }); throw gatewayFail('order create', err); }
-  const saved = await SpecialCoursePayment.findOneAndUpdate({ _id: row._id }, { $set: { razorpayOrderId: order.id } }, { new: true });
+  const saved = await SpecialCoursePayment.findOneAndUpdate({ _id: row._id }, { $set: { razorpayOrderId: order.id } }, { returnDocument: 'after' });
   return checkoutOf(saved, c, fresh, now);
 };
 
@@ -272,7 +272,7 @@ const recordPayment = async (rowIn, o, now = new Date()) => {
   const set = { razorpayPaymentId: o.paymentId, ...(o.signature ? { razorpaySignature: o.signature } : {}), ...(o.method ? { method: o.method } : {}), ...(o.paymentMadeAt ? { paymentMadeAt: o.paymentMadeAt } : {}), paidAt: now, verifiedVia: o.via };
 
   if (isLate(rowIn, c, o.paymentMadeAt, now)) {
-    const won = await SpecialCoursePayment.findOneAndUpdate({ _id: rowIn._id, status: { $in: ['created', 'failed'] } }, { $set: { ...set, status: 'refund_due', refundReason: 'LATE_PAYMENT' } }, { new: true });
+    const won = await SpecialCoursePayment.findOneAndUpdate({ _id: rowIn._id, status: { $in: ['created', 'failed'] } }, { $set: { ...set, status: 'refund_due', refundReason: 'LATE_PAYMENT' } }, { returnDocument: 'after' });
     const row = won || (await SpecialCoursePayment.findById(rowIn._id));
     if (won) {
       await notifyOnce(`pay:${idStr(row)}:late`, row.student, row.course, 'late_payment', {
@@ -287,7 +287,7 @@ const recordPayment = async (rowIn, o, now = new Date()) => {
     return { outcome: row.refundReason === 'ALREADY_ENROLLED' ? 'refund_due' : 'late', row };
   }
 
-  const claimed = await SpecialCoursePayment.findOneAndUpdate({ _id: rowIn._id, status: { $in: ['created', 'failed'] } }, { $set: { ...set, status: 'paid' }, $unset: { failureReason: 1 } }, { new: true });
+  const claimed = await SpecialCoursePayment.findOneAndUpdate({ _id: rowIn._id, status: { $in: ['created', 'failed'] } }, { $set: { ...set, status: 'paid' }, $unset: { failureReason: 1 } }, { returnDocument: 'after' });
   let row = claimed || (await SpecialCoursePayment.findById(rowIn._id));
   if (!row) throw new SpecialCourseError(404, 'PAYMENT_NOT_FOUND', 'Payment record not found.');
   if (row.status === 'refund_due' || row.status === 'refunded') return { outcome: row.refundReason === 'LATE_PAYMENT' ? 'late' : 'refund_due', row };
@@ -307,7 +307,7 @@ const recordPayment = async (rowIn, o, now = new Date()) => {
   if (!enr) throw new SpecialCourseError(409, 'ENROLMENT_CONFLICT', 'Your enrolment is being updated. Please refresh in a moment.');
   if (idStr(enr.payment) !== idStr(row)) {
     // a second, separate payment for a course the student already has: never a second enrolment - flagged for a refund
-    const flagged = await SpecialCoursePayment.findOneAndUpdate({ _id: row._id, status: 'paid', enrollment: null }, { $set: { status: 'refund_due', refundReason: 'ALREADY_ENROLLED' } }, { new: true });
+    const flagged = await SpecialCoursePayment.findOneAndUpdate({ _id: row._id, status: 'paid', enrollment: null }, { $set: { status: 'refund_due', refundReason: 'ALREADY_ENROLLED' } }, { returnDocument: 'after' });
     row = flagged || (await SpecialCoursePayment.findById(row._id));
     if (flagged) {
       await notifyOnce(`pay:${idStr(row)}:dup`, row.student, row.course, 'duplicate_payment', {
@@ -317,10 +317,10 @@ const recordPayment = async (rowIn, o, now = new Date()) => {
     }
     return { outcome: 'already_enrolled', row, enrollment: enr };
   }
-  if (!row.enrollment) row = (await SpecialCoursePayment.findOneAndUpdate({ _id: row._id, enrollment: null }, { $set: { enrollment: enr._id } }, { new: true })) || (await SpecialCoursePayment.findById(row._id));
+  if (!row.enrollment) row = (await SpecialCoursePayment.findOneAndUpdate({ _id: row._id, enrollment: null }, { $set: { enrollment: enr._id } }, { returnDocument: 'after' })) || (await SpecialCoursePayment.findById(row._id));
   if (!row.receiptNumber) {
     const n = await nextReceiptNumber(row.paidAt || now);
-    row = (await SpecialCoursePayment.findOneAndUpdate({ _id: row._id, receiptNumber: null }, { $set: { receiptNumber: n } }, { new: true })) || (await SpecialCoursePayment.findById(row._id));
+    row = (await SpecialCoursePayment.findOneAndUpdate({ _id: row._id, receiptNumber: null }, { $set: { receiptNumber: n } }, { returnDocument: 'after' })) || (await SpecialCoursePayment.findById(row._id));
   }
   await sendEnrolmentNotices(enr, row, c);
   return { outcome: 'enrolled', row, enrollment: enr, duplicate: !claimed && !created };
@@ -630,7 +630,7 @@ const adminUpdateCourse = async (admin, courseId, body = {}) => {
   }
   if (!Object.keys(set).length && !Object.keys(unset).length) throw bad('Nothing to change.');
   set.updatedBy = admin._id;
-  await SpecialCourseSetting.findOneAndUpdate({ course: base.id }, { $set: set, ...(Object.keys(unset).length ? { $unset: unset } : {}) }, { upsert: true, new: true });
+  await SpecialCourseSetting.findOneAndUpdate({ course: base.id }, { $set: set, ...(Object.keys(unset).length ? { $unset: unset } : {}) }, { upsert: true, returnDocument: 'after' });
   console.log(`[special-courses] settings for ${base.id} changed by admin ${idStr(admin._id)}: ${Object.keys({ ...set, ...unset }).filter((k) => k !== 'updatedBy').join(', ')}`); // field names only, never values
   return { course: adminCourseView(await effectiveCourse(base.id)) };
 };
@@ -698,7 +698,7 @@ const adminCorrectStandard = async (admin, enrollmentId, body = {}) => {
   const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 200) : '';
   if (std === enr.standard) throw new SpecialCourseError(400, 'NO_CHANGE', 'The enrolment already has this standard.');
   const updated = await SpecialCourseEnrollment.findOneAndUpdate({ _id: enr._id, standard: enr.standard },
-    { $set: { standard: std, group }, $push: { standardCorrections: { from: enr.standard, to: std, by: admin._id, at: new Date(), reason } } }, { new: true });
+    { $set: { standard: std, group }, $push: { standardCorrections: { from: enr.standard, to: std, by: admin._id, at: new Date(), reason } } }, { returnDocument: 'after' });
   if (!updated) throw new SpecialCourseError(409, 'CONFLICT', 'The enrolment changed meanwhile. Please reload.');
   if (group !== enr.group) {
     const c = await effectiveCourse(enr.course);
@@ -710,7 +710,7 @@ const adminCorrectStandard = async (admin, enrollmentId, body = {}) => {
 /** refund_due -> refunded, after the administrator refunded the payment in the Razorpay dashboard. */
 const adminMarkRefunded = async (admin, paymentRowId) => {
   if (!isOid(paymentRowId)) throw new SpecialCourseError(404, 'PAYMENT_NOT_FOUND', 'Payment not found.');
-  const row = await SpecialCoursePayment.findOneAndUpdate({ _id: paymentRowId, status: 'refund_due' }, { $set: { status: 'refunded', refundedAt: new Date(), refundedBy: admin._id } }, { new: true });
+  const row = await SpecialCoursePayment.findOneAndUpdate({ _id: paymentRowId, status: 'refund_due' }, { $set: { status: 'refunded', refundedAt: new Date(), refundedBy: admin._id } }, { returnDocument: 'after' });
   if (!row) throw new SpecialCourseError(409, 'NOT_REFUNDABLE', 'Only a payment marked "refund due" can be marked refunded.');
   return { payment: { id: idStr(row), status: row.status } };
 };

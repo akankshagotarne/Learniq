@@ -242,7 +242,7 @@ const ensureEvaluated = async (attempt) => {
   const updated = await OlympiadAttempt.findOneAndUpdate(
     { _id: attempt._id, evaluatedAt: { $exists: false } },
     { $set: result },
-    { new: true }
+    { returnDocument: 'after' }
   );
   // The official result is now stored. Certificates are NOT created at submission: both (result + participation) are created for every
   // submitted attempt, at any score, at or after the official release (services/certificateRelease.js sweeper, or on demand once released).
@@ -581,7 +581,7 @@ const markPaymentSuccess = async (paymentDoc, { razorpayPaymentId, razorpaySigna
         },
         $unset: { failureReason: 1 },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (updated) {
       Notification.create({
@@ -770,7 +770,7 @@ const createOrder = handler(async (req, res) => {
     payment = (await OlympiadPayment.findOneAndUpdate(
       { _id: payment._id, razorpayOrderId: { $exists: false } },
       { $set: { razorpayOrderId: order.id } },
-      { new: true }
+      { returnDocument: 'after' }
     )) || (await OlympiadPayment.findById(payment._id));
   }
 

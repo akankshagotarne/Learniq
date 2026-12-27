@@ -168,7 +168,7 @@ const takeover = async (rawToken, req, checkUser) => {
   const t = await SessionTakeover.findOneAndUpdate(
     { tokenHash: sha256(rawToken), usedAt: null, expiresAt: { $gt: now } },
     { $set: { usedAt: now } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!t) throw new AuthError(401, 'TAKEOVER_EXPIRED', MESSAGES.TAKEOVER_EXPIRED);
   if (t.uaHash !== uaHash(req)) throw new AuthError(401, 'TAKEOVER_INVALID', MESSAGES.TAKEOVER_INVALID);

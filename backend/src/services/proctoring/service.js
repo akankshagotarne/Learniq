@@ -205,7 +205,7 @@ const terminate = async (session, reason, kindAdapter) => {
   const done = await ProctoringSession.findOneAndUpdate(
     { _id: session._id, status: 'ACTIVE' },
     { $set: { status: 'COMPLETED', terminationReason: reason, terminatedAt: new Date(), proctoringStatus: 'AUTO_SUBMITTED' } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!done) return ProctoringSession.findById(session._id); // another request already ended it - first rule wins
   await serverEvent(done, 'AUTO_SUBMISSION', { severity: 'critical', metadata: { reason } });
@@ -265,7 +265,7 @@ const recordEvents = async ({ user, sessionId, events, answersSnapshot }) => {
       const updated = await ProctoringSession.findOneAndUpdate(
         { _id: session._id, status: 'ACTIVE', $or: [{ [cooldownKey]: { $exists: false } }, { [cooldownKey]: { $lte: since } }] },
         { $inc: { [field]: 1 }, $set: { [cooldownKey]: now } },
-        { new: true },
+        { returnDocument: 'after' },
       );
       if (!updated) {
         const fresh = await ProctoringSession.findById(session._id);
@@ -279,7 +279,7 @@ const recordEvents = async ({ user, sessionId, events, answersSnapshot }) => {
       await ProctoringEvent.updateOne({ _id: doc._id }, { $set: { counted: true, warningNumber: n, maxWarnings: max } });
       const status = deriveStatus(session);
       if (status !== session.proctoringStatus) {
-        session = await ProctoringSession.findOneAndUpdate({ _id: session._id, status: 'ACTIVE' }, { $set: { proctoringStatus: status } }, { new: true }) || session;
+        session = await ProctoringSession.findOneAndUpdate({ _id: session._id, status: 'ACTIVE' }, { $set: { proctoringStatus: status } }, { returnDocument: 'after' }) || session;
       }
       termination = terminationFor(ev.type, session, n);
     } else {
@@ -309,7 +309,7 @@ const heartbeat = async ({ user, sessionId }) => {
   const gap = session.lastHeartbeatAt ? now.getTime() - new Date(session.lastHeartbeatAt).getTime() : 0;
   const update = { $set: { lastHeartbeatAt: now } };
   if (gap > HEARTBEAT_GAP_MS) update.$inc = { 'counts.network': 1 };
-  session = await ProctoringSession.findOneAndUpdate({ _id: session._id, status: 'ACTIVE' }, update, { new: true }) || await ProctoringSession.findById(session._id);
+  session = await ProctoringSession.findOneAndUpdate({ _id: session._id, status: 'ACTIVE' }, update, { returnDocument: 'after' }) || await ProctoringSession.findById(session._id);
   if (gap > HEARTBEAT_GAP_MS) {
     // recorded as a technical event - a lost connection is NOT treated as misconduct
     await serverEvent(session, 'NETWORK_INTERRUPTION', { severity: 'info', counted: true, metadata: { durationMs: gap } });
@@ -326,7 +326,7 @@ const closeForAttempt = async (kind, attemptId, reason) => {
   const s = await ProctoringSession.findOneAndUpdate(
     { examKind: kind, attempt: attemptId, status: 'ACTIVE' },
     { $set: { status: 'COMPLETED', terminationReason: reason, terminatedAt: new Date() } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!s) return null;
   await serverEvent(s, reason === 'MANUAL_SUBMISSION' ? 'MANUAL_SUBMISSION' : 'EXAM_TIMEOUT');
@@ -433,7 +433,7 @@ const submitReview = async (user, sessionId, body = {}) => {
       $set: { review: { outcome, note, reviewedBy: user._id, reviewedAt: at }, proctoringStatus: 'REVIEWED' },
       $push: { reviewHistory: { by: user._id, byRole: user.role, at, outcome, note } }, // append-only audit trail
     },
-    { new: true },
+    { returnDocument: 'after' },
   );
   return summaryOf(updated);
 };

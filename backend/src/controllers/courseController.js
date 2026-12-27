@@ -85,7 +85,7 @@ const updateCourse = async (req, res) => {
     const updates = req.body;
     if (req.file) updates.thumbnail = `/uploads/videos/${req.file.filename}`;
 
-    const updated = await Course.findByIdAndUpdate(req.params.id, updates, { new: true });
+    const updated = await Course.findByIdAndUpdate(req.params.id, updates, { returnDocument: 'after' });
     res.json({ success: true, course: updated });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error.' });

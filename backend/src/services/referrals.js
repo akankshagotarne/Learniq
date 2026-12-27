@@ -102,7 +102,7 @@ const rewardReferral = async (referralId) => {
   const updated = await Referral.findOneAndUpdate(
     { _id: ref._id, rewardStatus: { $ne: 'REWARDED' } },
     { $set: { rewardStatus: 'REWARDED', credits: amount, rewardTransaction: r.tx._id, rewardedAt: new Date() }, ...push('REWARDED', null, `${amount} exam credit${amount === 1 ? '' : 's'} awarded`) },
-    { new: true },
+    { returnDocument: 'after' },
   );
   // the student is told only after the referral record AND the ledger / balance are committed (and only by the call that made the transition)
   if (updated) {
@@ -193,7 +193,7 @@ const qualifyOnPayment = async (paymentOrId) => {
         { _id: ref._id, rewardPolicy: 'ON_FIRST_PAYMENT', qualifiedAt: null, status: { $ne: 'REJECTED' } },
         { $set: { qualifiedAt: new Date(), qualifyingPayment: payment._id, qualifyingComponent: payment.component, qualifyingAmount: payment.amount, qualifyingCurrency: payment.currency || 'INR', qualifyingVerifiedAt: payment.verifiedAt, qualifyingGatewayRef: payment.razorpayPaymentId || undefined },
           ...push('QUALIFIED', null, `First successful ${payment.component === 'INTERVIEW' ? 'interview' : 'exam'} payment verified`) },
-        { new: true },
+        { returnDocument: 'after' },
       );
     }
     // issue (or finish issuing) the reward; a no-op when it already exists

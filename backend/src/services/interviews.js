@@ -75,7 +75,7 @@ const setResultsMode = async (admin, mode) => {
   await InterviewSetting.findOneAndUpdate(
     { key: 'global' },
     { $set: { resultsMode: mode, updatedBy: admin._id }, $push: { resultsAudit: { at: new Date(), by: admin._id, mode } } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
   console.log(`[interviews] results mode -> ${mode} by ${admin._id}`);
   return getSettings();
@@ -84,7 +84,7 @@ const setRequestsEnabled = async (admin, enabled) => {
   await InterviewSetting.findOneAndUpdate(
     { key: 'global' },
     { $set: { requestsEnabled: !!enabled, updatedBy: admin._id } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
   return getSettings();
 };
@@ -203,7 +203,7 @@ const transition = (filter, set, auditEntry, extraUnset) => TeacherInterview.fin
     ...(extraUnset ? { $unset: extraUnset } : {}),
     $push: { audit: auditEntry },
   },
-  { new: true }
+  { returnDocument: 'after' }
 );
 
 // ── student ──────────────────────────────────────────────────────────────────────────────────
@@ -460,7 +460,7 @@ const saveEvaluationDraft = async (teacher, id, body) => {
   const doc = await InterviewEvaluation.findOneAndUpdate(
     { interview: iv._id, state: { $ne: 'SUBMITTED' } },
     { $set: { student: iv.student, teacher: teacher._id, exam: iv.exam, attempt: iv.attempt, scores: merged, ...totals(merged), ...feedbackOf(body), state: 'DRAFT' } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
   return { evaluation: evaluationView(doc), interviewStatus: iv.status };
 };
@@ -502,7 +502,7 @@ const submitEvaluation = async (teacher, id, body) => {
     ev = await InterviewEvaluation.findOneAndUpdate(
       { interview: iv._id, state: { $ne: 'SUBMITTED' } },
       { $set: { student: iv.student, teacher: teacher._id, exam: iv.exam, attempt: iv.attempt, scores, ...totals(scores), ...feedbackOf(body), state: 'SUBMITTED', submittedAt: new Date() } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
   } catch (e) {
     if (!isDup(e)) throw e;
@@ -532,7 +532,7 @@ const adminCorrectEvaluation = async (admin, id, body) => {
   const next = await InterviewEvaluation.findOneAndUpdate(
     { _id: ev._id, state: 'SUBMITTED' },
     { $set: set, $push: { revisions: { at: new Date(), by: admin._id, reason, previous } } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!next) throw new InterviewError(409, 'Could not apply the correction. Please try again.', 'INVALID_STATE');
   await TeacherInterview.updateOne({ _id: iv._id }, { $push: { audit: note(admin._id, 'admin', 'EVALUATION_CORRECTED', reason) } });
@@ -672,7 +672,7 @@ const roomAccess = async (user, id) => {
 /** presence + status progression driven by the socket layer (all atomic, scoped to this interview id) */
 const setPresence = async (id, role, present) => {
   const field = role === 'teacher' ? 'teacherPresent' : 'studentPresent';
-  let next = await TeacherInterview.findOneAndUpdate({ _id: id, status: { $in: ACTIVE } }, { $set: { [field]: !!present, lastActivityAt: new Date() } }, { new: true });
+  let next = await TeacherInterview.findOneAndUpdate({ _id: id, status: { $in: ACTIVE } }, { $set: { [field]: !!present, lastActivityAt: new Date() } }, { returnDocument: 'after' });
   if (next && present && role === 'student' && next.status === 'APPROVED') {
     next = (await transition({ _id: id, status: 'APPROVED' }, { status: 'CONNECTING', ...flagsFor('CONNECTING') }, note(next.student, 'student', 'ENTERED_ROOM'))) || next;
   }

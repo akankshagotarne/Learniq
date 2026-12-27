@@ -163,7 +163,7 @@ const updateTicketStatusAdmin = async (req, res) => {
     if (!['open', 'in-progress', 'resolved'].includes(status)) {
       return res.status(400).json({ success: false, message: 'Invalid status.' });
     }
-    const ticket = await SupportTicket.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    const ticket = await SupportTicket.findByIdAndUpdate(req.params.id, { status }, { returnDocument: 'after' });
     if (!ticket) return res.status(404).json({ success: false, message: 'Ticket not found.' });
 
     res.json({ success: true, ticket });

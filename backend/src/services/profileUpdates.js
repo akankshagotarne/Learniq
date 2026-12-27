@@ -141,7 +141,7 @@ const apply = async (user, p) => {
   if (Object.keys(p.$unset).length) update.$unset = p.$unset;
   if (!Object.keys(update).length) return user;
   try {
-    return await User.findByIdAndUpdate(user._id, update, { new: true, runValidators: true });
+    return await User.findByIdAndUpdate(user._id, update, { returnDocument: 'after', runValidators: true });
   } catch (error) {
     const raced = identity.conflictsFromDuplicateKeyError(error);
     if (raced) { const b = identity.conflictBody(raced); throw new ProfileError(409, b.code, b.message, { field: b.field, errors: b.errors }); }

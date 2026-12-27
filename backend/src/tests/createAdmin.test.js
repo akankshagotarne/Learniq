@@ -154,7 +154,7 @@ test('9. the REAL User model hashes the password (bcrypt, never plaintext) and n
   const RealUser = originalLoad.call(Module, path.join(SRC, 'models', 'User.js'), module, false);
   const d = new RealUser({ name: 'TPO', email: 'tpo.sit@sinhgad.edu', password: INPUT.password, role: 'admin', phone: '9765550636' });
   await d.validate();
-  await new Promise((res, rej) => RealUser.schema.s.hooks.execPre('save', d, [], (e) => (e ? rej(e) : res())));
+  await RealUser.schema.s.hooks.execPre('save', d, []);
   assert.match(d.password, /^\$2[aby]\$12\$/); assert.notEqual(d.password, INPUT.password); assert.equal(d.password.includes(INPUT.password), false);
   assert.equal(await d.comparePassword(INPUT.password), true); assert.equal(await d.comparePassword('nope-nope-1'), false);
   assert.equal(d.phoneNormalized, '+919765550636');

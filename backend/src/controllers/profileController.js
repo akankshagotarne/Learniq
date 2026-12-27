@@ -147,14 +147,14 @@ const savePhoto = async (userId, file) => {
   if (!file || !file.buffer) throw new ProfileError(400, 'NO_FILE', 'Please choose a photo (JPEG, PNG or WebP).', { field: 'photo' });
   const type = detectType(file.buffer);
   if (!type) throw new ProfileError(400, 'INVALID_IMAGE', 'This file is not a valid JPEG, PNG or WebP image.', { field: 'photo' }); // the real bytes decide, not the file name
-  await ProfilePhoto.findOneAndUpdate({ user: userId }, { $set: { contentType: type, data: file.buffer, size: file.buffer.length } }, { upsert: true, new: true });
+  await ProfilePhoto.findOneAndUpdate({ user: userId }, { $set: { contentType: type, data: file.buffer, size: file.buffer.length } }, { upsert: true, returnDocument: 'after' });
   const url = `/api/profile-photos/${userId}?v=${Date.now()}`;
-  const updated = await User.findByIdAndUpdate(userId, { $set: { avatar: url } }, { new: true });
+  const updated = await User.findByIdAndUpdate(userId, { $set: { avatar: url } }, { returnDocument: 'after' });
   return updated;
 };
 const dropPhoto = async (userId) => {
   await ProfilePhoto.deleteOne({ user: userId });
-  return User.findByIdAndUpdate(userId, { $set: { avatar: null } }, { new: true });
+  return User.findByIdAndUpdate(userId, { $set: { avatar: null } }, { returnDocument: 'after' });
 };
 
 const uploadOwnPhoto = async (req, res) => {
