@@ -1,0 +1,72 @@
+{
+  "description": "Backend tests that ALREADY fail on main. The CI gate (backend/scripts/ci-regression-gate.js) fails on ANY failing test that is not listed here, so a new regression turns CI red. Remove an entry as soon as its test is fixed.",
+  "recordedAt": "2026-12-28",
+  "baselineCommit": "5ce6e26",
+  "known": [
+    {
+      "file": "adminOlympiadPayments.test.js",
+      "name": "10. Frontend: field names match the API, All Standards is offered, and failed loads clear stale rows"
+    },
+    {
+      "file": "aiInterviewOpenAiStt.test.js",
+      "name": "page: an ACCOUNT problem at the speech provider (no credit / quota / bad key) stops the interview with the real reason; a one-off failed turn does not",
+      "note": "Only runs when frontend/node_modules is installed next to the backend (skipped in CI)."
+    },
+    {
+      "file": "certificateRelease.test.js",
+      "name": "F — before the official release nothing is available and every endpoint is blocked"
+    },
+    {
+      "file": "engineering.test.js",
+      "name": "2. configuration: title, category, Others, 40 marks, 45 min, free, no negative marking, deadline 14 Oct 2026 6 PM IST"
+    },
+    {
+      "file": "engineering.test.js",
+      "name": "5. a student who selected \"Others\" sees the exam, FREE, with state \"request\"; a Std 9 student is not eligible"
+    },
+    {
+      "file": "engineering.test.js",
+      "name": "12. non-admins (student, teacher) and anonymous callers cannot use ANY admin endpoint"
+    },
+    {
+      "file": "engineering.test.js",
+      "name": "26. the admin changes the deadline: validated, audited, effective at once for everyone, running attempts follow it"
+    },
+    {
+      "file": "engineering.test.js",
+      "name": "28. proctoring is ON for this exam; answers need a proctoring session; consent + camera/face + full-screen precheck are enforced"
+    },
+    {
+      "file": "engineering.test.js",
+      "name": "35. report PDF: valid A4 PDF, correct filename, logo embedded, summary + rows from the stored data, admin only"
+    },
+    {
+      "file": "engineeringSettings.test.js",
+      "name": "13. no hard-coded 2-second / 0.3 / 0.25 limits remain in the proctoring flow"
+    },
+    {
+      "file": "interviewSchedule.test.js",
+      "name": "next-day schedule: exact congratulation text from the spec"
+    },
+    {
+      "file": "interviewSchedule.test.js",
+      "name": "a later date is not called \"tomorrow\"; a past date is not a promise"
+    },
+    {
+      "file": "olympiad.test.js",
+      "name": "auto-seed creates the Std 1-10 exams on an empty database and each student sees only their own"
+    },
+    {
+      "file": "olympiadEvents.test.js",
+      "name": "creation input is validated: required fields, unknown keys, standards, schedule order, registration window, publish rule"
+    },
+    {
+      "file": "olympiadEvents.test.js",
+      "name": "H. the interview schedule is per event: an event never inherits another event's schedule, and \"all exams\" stays inside the selected event"
+    },
+    {
+      "file": "unconfirmedSchema.test.js",
+      "name": "the signature stays hidden and the unique-success index does NOT cover UNCONFIRMED (a real payment can still be recorded)"
+    }
+  ]
+}

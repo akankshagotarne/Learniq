@@ -13,7 +13,7 @@ const vm = require('vm');
 
 const FE = path.join(__dirname, '..', '..', '..', 'frontend');
 const HOOKS = path.join(FE, 'src', 'hooks');
-const tsPath = path.join(FE, 'node_modules', 'typescript');
+const tsPath = path.join(FE, 'node_modules', 'typescript-api'); // TypeScript 7 has no JavaScript API: these tests compile with version 6
 const can = fs.existsSync(path.join(HOOKS, 'useOpenAITranscription.ts')) && fs.existsSync(tsPath);
 const opts = { skip: can ? false : 'frontend sources / node_modules are not next to the backend in this checkout' };
 
