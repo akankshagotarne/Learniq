@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const { validateEnv } = require('./config/validateEnv');
 // Production must not boot with a missing/placeholder JWT secret (values are never printed)
 if (!validateEnv().ok) process.exit(1);
@@ -48,6 +48,7 @@ const server = http.createServer(app);
 // Render sits behind a reverse proxy: trust an exact number of hops (1) — never `true` — so req.ip is the real client
 // address and express-rate-limit can key on it. Must be set before any middleware that reads req.ip (see config/trustProxy.js).
 app.set('trust proxy', getTrustProxySetting());
+app.set('query parser', 'extended'); // Express 5 changed the default; keep the query-string format the API always accepted
 
 // Allowed browser origins: CLIENT_URL (+ CORS_EXTRA_ORIGINS, + localhost when not in production) — see config/cors.js
 // Socket.IO
@@ -81,6 +82,8 @@ app.use('/api/proctoring', express.json({ limit: '64kb' })); // events + an answ
 // rawBody is kept so the Razorpay webhook signature can be verified against the exact bytes received
 app.use(express.json({ limit: '50mb', verify: (req, res, buf) => { req.rawBody = buf; } }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+// Express 5 leaves req.body undefined when a request has no body; the controllers expect an empty object (as Express 4 gave them)
+app.use((req, res, next) => { if (req.body === undefined) req.body = {}; next(); });
 
 // Logging
 if (process.env.NODE_ENV !== 'production') app.use(morgan('dev'));
