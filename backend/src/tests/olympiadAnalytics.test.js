@@ -65,7 +65,7 @@ const attempt = (s, e, status, extra = {}) => fake.OlympiadAttempt.create({
 });
 
 test.before(async () => {
-  const app = express(); app.use(express.json()); app.use('/api/olympiad', olympiadRouter);
+  const app = express(); app.set('query parser', 'extended'); /* as in server.js */ app.use(express.json()); app.use('/api/olympiad', olympiadRouter);
   server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
   BASE = `http://127.0.0.1:${server.address().port}`;
 
