@@ -11,6 +11,11 @@ updates:
     directory: /frontend
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    # Held back on purpose: test on real devices / the real service before updating
+    ignore:
+      - { dependency-name: tailwindcss, update-types: ["version-update:semver-major"] }      # 4.x drops older phone browsers
+      - { dependency-name: "@mediapipe/tasks-vision", update-types: ["version-update:semver-minor", "version-update:semver-major"] } # 1.5 removes the build older phones need for proctored exams
+      - { dependency-name: "@heygen/liveavatar-web-sdk", update-types: ["version-update:semver-patch", "version-update:semver-minor"] } # needs a test against the paid avatar service
     groups:
       minor-and-patch: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
