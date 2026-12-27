@@ -11,8 +11,9 @@ const perUser = (max, windowMs = 60 * 1000) => rateLimit({
 });
 
 // student
-router.get('/:kind(exam|olympiad)/:examId/eligibility', protect, perUser(30), ctrl.eligibility);
-router.post('/:kind(exam|olympiad)/:examId/session', protect, perUser(20), ctrl.startSession);
+const onlyKnownKinds = (req, res, next) => next(['exam', 'olympiad'].includes(req.params.kind) ? undefined : 'route'); // anything else: 404, as before
+router.get('/:kind/:examId/eligibility', onlyKnownKinds, protect, perUser(30), ctrl.eligibility);
+router.post('/:kind/:examId/session', onlyKnownKinds, protect, perUser(20), ctrl.startSession);
 router.post('/sessions/:id/events', protect, perUser(120), ctrl.recordEvents);
 router.post('/sessions/:id/heartbeat', protect, perUser(30), ctrl.heartbeat);
 

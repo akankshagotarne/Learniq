@@ -92,7 +92,7 @@ const snapshot = () => JSON.stringify({
 });
 
 test.before(async () => {
-  const app = express();
+  const app = express(); app.set('query parser', 'extended'); /* as in server.js */
   app.use(express.json());
   app.use('/api/admin', adminRouter);
   app.use('/api/olympiad', olympiadRouter);
