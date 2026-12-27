@@ -13,6 +13,7 @@ updates:
     open-pull-requests-limit: 5
     # Held back on purpose: test on real devices / the real service before updating
     ignore:
+      - { dependency-name: "@playwright/test" } # test tool: 1.66 changes tablet emulation and breaks 3 layout tests
       - { dependency-name: tailwindcss, update-types: ["version-update:semver-major"] }      # 4.x drops older phone browsers
       - { dependency-name: "@mediapipe/tasks-vision", update-types: ["version-update:semver-minor", "version-update:semver-major"] } # 1.5 removes the build older phones need for proctored exams
       - { dependency-name: "@heygen/liveavatar-web-sdk", update-types: ["version-update:semver-patch", "version-update:semver-minor"] } # needs a test against the paid avatar service
