@@ -56,7 +56,7 @@
     "mongoose": "^9.13.7",
     "morgan": "^1.10.0",
     "multer": "^2.5.0",
-    "nodemailer": "^10.0.13",
+    "nodemailer": "^11.1.0",
     "pdfkit": "^0.21.0",
     "qrcode": "^1.5.4",
     "razorpay": "^2.9.9",
