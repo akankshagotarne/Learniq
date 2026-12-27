@@ -61,11 +61,10 @@ const examSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Auto-compute totalMarks before saving
-examSchema.pre('save', function (next) {
+examSchema.pre('save', function () {
   if (this.questions && this.questions.length > 0) {
     this.totalMarks = this.questions.reduce((sum, q) => sum + (q.marks || 0), 0);
   }
-  next();
 });
 
 // ──────────────────────────────────────────────

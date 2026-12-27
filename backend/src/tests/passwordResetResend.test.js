@@ -268,7 +268,7 @@ test('11. the existing hashing is reused (the model hook hashes with bcrypt) and
     // the real model hook: bcrypt, cost 12, verifiable with comparePassword
     const RealUser = originalLoad.call(Module, path.join(SRC, 'models/User.js'), module, false);
     const d = new RealUser({ name: 'A', password: 'N3wPassword9', role: 'student' });
-    await new Promise((res, rej) => RealUser.schema.s.hooks.execPre('save', d, [], (e) => (e ? rej(e) : res())));
+    await RealUser.schema.s.hooks.execPre('save', d, []);
     assert.match(d.password, /^\$2[aby]\$12\$/); assert.equal(await d.comparePassword('N3wPassword9'), true); assert.equal(await d.comparePassword('OldPassw0rd'), false);
   } finally { server.close(); }
 });
