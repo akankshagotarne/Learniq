@@ -50,7 +50,7 @@
     "express": "^5.3.0",
     "express-rate-limit": "^7.3.1",
     "express-validator": "^7.1.0",
-    "helmet": "^8.3.1",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
     "libphonenumber-js": "^1.13.19",
     "mongoose": "^9.13.7",
