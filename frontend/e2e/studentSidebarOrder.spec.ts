@@ -7,9 +7,9 @@ const labels = async (page: Page) => {
   return (await page.locator('aside nav a').allInnerTexts()).map(t => t.trim()).filter(Boolean);
 };
 const EXPECTED = {
-  student: ['Home', 'My exams', 'Interviews', 'Live classes', 'My results', 'Downloads', 'Subscription', 'Payments', 'Credits, Refer & Earn', 'Profile', 'Settings', 'Help & support'],
+  student: ['Home', '2-Week Courses', 'My exams', 'Interviews', 'Live classes', 'My results', 'Downloads', 'Courses & Plans', 'Payments', 'Credits, Refer & Earn', 'Profile', 'Settings', 'Help & support'],
   teacher: ['Dashboard', 'Live classes', 'Interviews', 'Students', 'Exams', 'Student questions', 'Mentor referrals', 'Profile', 'Settings', 'Help & support'],
-  admin: ['Dashboard', 'Student analytics', 'Events and exams', 'Olympiad records', 'Results and ranks', 'Engineering test', 'Students', 'Teachers', 'Support requests', 'Live classes', 'Interviews', 'Interview schedule', 'Payments', 'Subscriptions', 'Credits and referrals', 'Send notification', 'About page'],
+  admin: ['Dashboard', 'Student analytics', 'Events and exams', 'Olympiad records', 'Results and ranks', 'Engineering test', 'Special courses', 'Students', 'Teachers', 'Support requests', 'Live classes', 'Interviews', 'Interview schedule', 'Payments', 'Subscriptions', 'Credits and referrals', 'Send notification', 'About page'],
 } as const;
 
 for (const role of ['student', 'teacher', 'admin'] as const) {

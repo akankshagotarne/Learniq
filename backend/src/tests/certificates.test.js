@@ -422,8 +422,15 @@ test('admin — list, search by number / name, filter by standard / exam / grade
   assert.equal((await q({ standard: '3' })).body.total, 0);
   assert.equal((await q({ exam: String(S.exam._id) })).body.total, fake.Certificate.docs.length);
   assert.equal((await q({ exam: 'a'.repeat(24) })).body.total, 0);
-  const today = new Date().toISOString().slice(0, 10);
+  // the filter dates are INDIAN calendar days: the UTC date is still "yesterday" between 00:00 and 05:30 IST
+  const istDay = (d) => new Date(d.getTime() + 330 * 60e3).toISOString().slice(0, 10);
+  const today = istDay(new Date());
   assert.equal((await q({ from: today, to: today })).body.total, fake.Certificate.docs.length);
+  const late = fake.Certificate.docs[0]; const issued = late.issueDate;
+  late.issueDate = new Date('2025-03-10T19:00:00Z'); // 11 March 2025, 12:30 AM IST
+  assert.equal((await q({ from: '2025-03-11', to: '2025-03-11' })).body.total, 1, 'issued just after midnight IST belongs to the new Indian day');
+  assert.equal((await q({ from: '2025-03-10', to: '2025-03-10' })).body.total, 0, 'and not to the UTC day');
+  late.issueDate = issued;
   assert.equal((await q({ from: '2020-01-01', to: '2020-12-31' })).body.total, 0);
   const paged = await q({ limit: '3', page: '2' });
   assert.equal(paged.body.certificates.length, 3);
