@@ -122,7 +122,7 @@ router.get('/company', async (req, res) => {
 
 router.put('/company', ...adminAuth, async (req, res) => {
   try {
-    const company = await Company.findOneAndUpdate({}, req.body, { new: true, upsert: true });
+    const company = await Company.findOneAndUpdate({}, req.body, { returnDocument: 'after', upsert: true });
     res.json({ success: true, company });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Server error.' });

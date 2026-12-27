@@ -47,7 +47,7 @@ const publishDue = async (now = new Date()) => {
     const won = await OlympiadExam.findOneAndUpdate(
       { _id: exam._id, resultsPublishedAt: null, resultsPublishAt: { $lte: now } },
       { $set: { resultsPublishedAt: exam.resultsPublishAt }, $push: { resultsAudit: { at: now, action: 'PUBLISHED' } } },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (won) published.push(won);
   }

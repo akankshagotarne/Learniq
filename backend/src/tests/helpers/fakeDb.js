@@ -227,7 +227,7 @@ class FakeModel {
         Object.entries(filter).forEach(([k, v]) => { if (!k.startsWith('$') && (v === null || typeof v !== 'object' || v instanceof ObjectId)) base[k] = v; });
         const fresh = { ...this.defaults(), ...base };
         applyUpdate(fresh, update, { inserting: true });
-        return opts.new ? this.create(fresh) : (await this.create(fresh), null);
+        return opts.new || opts.returnDocument === 'after' ? this.create(fresh) : (await this.create(fresh), null);
       }
       return null;
     }
@@ -237,7 +237,7 @@ class FakeModel {
     this.checkUnique(next);
     Object.keys(doc).forEach((k) => delete doc[k]);
     Object.assign(doc, next);
-    return opts.new ? this.project(doc, null) : before;
+    return opts.new || opts.returnDocument === 'after' ? this.project(doc, null) : before;
   }
 
   async updateOne(filter, update, opts = {}) {

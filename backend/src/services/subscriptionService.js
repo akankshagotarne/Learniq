@@ -86,14 +86,14 @@ const maybeRemind = async (sub, now) => {
   if (!dates.isActive(sub.endsAt, now)) {
     // the paid period is over: tell the student once (not while an authorised renewal is still being collected)
     if (sub.endsAt && !dates.hasAccessNow(sub, now) && !(sub.expiryNotifiedFor && new Date(sub.expiryNotifiedFor).getTime() === new Date(sub.endsAt).getTime())) {
-      const won = await Subscription.findOneAndUpdate({ _id: sub._id, expiryNotifiedFor: { $ne: sub.endsAt } }, { $set: { expiryNotifiedFor: sub.endsAt } }, { new: true });
+      const won = await Subscription.findOneAndUpdate({ _id: sub._id, expiryNotifiedFor: { $ne: sub.endsAt } }, { $set: { expiryNotifiedFor: sub.endsAt } }, { returnDocument: 'after' });
       if (won) await notify(sub.student, 'Subscription expired', salesOpen() ? `Your Std ${sub.standard} plan ended on ${dates.validTill(sub.endsAt)}. Renew to keep unlimited exams and interviews.` : `Your Std ${sub.standard} plan ended on ${dates.validTill(sub.endsAt)}.`, 'warning');
     }
     return;
   }
   const left = dates.daysRemaining(sub.endsAt, now);
   if (left <= 3) {
-    const won = await Subscription.findOneAndUpdate({ _id: sub._id, reminderForEndsAt: { $ne: sub.endsAt } }, { $set: { reminderSentAt: now, reminderForEndsAt: sub.endsAt } }, { new: true });
+    const won = await Subscription.findOneAndUpdate({ _id: sub._id, reminderForEndsAt: { $ne: sub.endsAt } }, { $set: { reminderSentAt: now, reminderForEndsAt: sub.endsAt } }, { returnDocument: 'after' });
     if (won) {
       const on = sub.autoRenew === true;
       const when = dates.formatIst(on ? (sub.nextChargeAt || sub.endsAt) : sub.endsAt);
@@ -106,7 +106,7 @@ const maybeRemind = async (sub, now) => {
     const at = sub.nextChargeAt || sub.endsAt;
     const ms = new Date(at).getTime() - new Date(now).getTime();
     if (ms > 0 && ms <= dates.DAY_MS) {
-      const won = await Subscription.findOneAndUpdate({ _id: sub._id, preDebitNotifiedFor: { $ne: at } }, { $set: { preDebitNotifiedFor: at } }, { new: true });
+      const won = await Subscription.findOneAndUpdate({ _id: sub._id, preDebitNotifiedFor: { $ne: at } }, { $set: { preDebitNotifiedFor: at } }, { returnDocument: 'after' });
       if (won) await notify(sub.student, 'Auto-renew charge tomorrow', `${rupees(PLAN.amountPaise)} will be charged for your Std ${sub.standard} plan on ${dates.formatIst(at)}. You can turn auto-renew off in My Subscription.`, 'warning');
     }
   }
@@ -134,7 +134,7 @@ const summary = async (studentId, now = new Date(), { remind = true } = {}) => {
 // ── invoice / counters ───────────────────────────────────────────────────────────────────────
 const nextInvoiceNumber = async (at) => {
   const year = new Date(new Date(at).getTime() + dates.IST_OFFSET_MS).getUTCFullYear();
-  const c = await Counter.findOneAndUpdate({ _id: `subinvoice:${year}` }, { $inc: { seq: 1 } }, { upsert: true, new: true });
+  const c = await Counter.findOneAndUpdate({ _id: `subinvoice:${year}` }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: 'after' });
   return `LIQ-${year}-${String(c.seq).padStart(6, '0')}`;
 };
 
@@ -151,7 +151,7 @@ const recordCharge = async (o) => {
     row = await SubscriptionPayment.findOneAndUpdate(
       { _id: o.orderRow._id, status: { $in: ['created', 'failed'] } },
       { $set: { status: 'paid', razorpayPaymentId: o.paymentId, ...(o.signature ? { razorpaySignature: o.signature } : {}), ...(o.method ? { method: o.method } : {}), paidAt: now, verifiedVia: o.via }, $unset: { failureReason: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!row) { row = await SubscriptionPayment.findById(o.orderRow._id); duplicate = true; }
   } else {
@@ -180,7 +180,7 @@ const recordCharge = async (o) => {
     const p = dates.nextPeriod(row.paidAt || now, sub.endsAt, { anchorToEnd: row.kind === 'AUTOPAY_CHARGE' });
     const set = { endsAt: p.endsAt, lastPaymentId: row.razorpayPaymentId, plan: 'monthly' };
     if (!sub.startsAt) set.startsAt = p.startsAt;
-    const won = await Subscription.findOneAndUpdate({ _id: sub._id, endsAt: sub.endsAt || null }, { $set: set }, { new: true });
+    const won = await Subscription.findOneAndUpdate({ _id: sub._id, endsAt: sub.endsAt || null }, { $set: set }, { returnDocument: 'after' });
     if (won) { wasRenewal = !!sub.endsAt; period = { startsAt: p.startsAt, endsAt: p.endsAt }; sub = won; firstApply = true; break; }
   }
   if (!period) throw new SubscriptionError(409, 'ACTIVATION_CONFLICT', 'Your subscription is being updated. Please refresh in a moment.');
@@ -189,7 +189,7 @@ const recordCharge = async (o) => {
   const done = await SubscriptionPayment.findOneAndUpdate(
     { _id: row._id, applied: { $ne: true } },
     { $set: { applied: true, periodStart: period.startsAt, periodEnd: period.endsAt, invoiceNumber, subscription: sub._id } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   row = done || (await SubscriptionPayment.findById(row._id));
   if (firstApply) {
@@ -303,7 +303,7 @@ const markAutoRenewOn = async (studentId, standard, rzpSubscriptionId, status, c
   return after;
 };
 
-const setAutoRenewState = (studentId, standard, fields) => Subscription.findOneAndUpdate({ student: studentId, standard }, { $set: { ...fields, autoRenewChangedAt: new Date() } }, { new: true });
+const setAutoRenewState = (studentId, standard, fields) => Subscription.findOneAndUpdate({ student: studentId, standard }, { $set: { ...fields, autoRenewChangedAt: new Date() } }, { returnDocument: 'after' });
 
 /** POST /verify  { razorpay_order_id | razorpay_subscription_id, razorpay_payment_id, razorpay_signature } */
 const verify = async (user, body = {}) => {

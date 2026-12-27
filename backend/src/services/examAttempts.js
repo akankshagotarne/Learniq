@@ -126,7 +126,7 @@ const finalize = async (attemptId, { reason = 'MANUAL', finalAnswers, now = new 
         deadline,
       },
     },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!updated) return { attempt: await ExamAttempt.findById(attempt._id), exam, alreadyFinal: true };
 

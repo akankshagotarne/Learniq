@@ -91,7 +91,7 @@ const setSchedule = async ({ examIds, eventId, ...input }, admin, now = new Date
     const doc = await InterviewSchedule.findOneAndUpdate(
       { exam: e._id },
       { $set: { standard: e.standard, interviewDate: data.interviewDate, startTime: data.startTime, endTime: data.endTime, note: data.note, updatedBy: admin._id } },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
     // a changed date/time makes the old not-yet-sent reminders wrong: cancel them (new ones are created when due, by the worker)
     await InterviewReminder.updateMany({ exam: e._id, kind: 'SCHEDULE', status: 'PENDING' }, { $set: { status: 'CANCELLED' } });
@@ -134,7 +134,7 @@ const createReminder = async ({ student, exam, slot, kind, startAt }, now = new 
       // same student+exam+time+lead+channel already exists. A SENT/FAILED/PENDING one stays as it is (never a duplicate message);
       // a CANCELLED one (the slot was moved away and back) is revived
       const key = reminderKey(student, exam, startAt, lead, channel);
-      return InterviewReminder.findOneAndUpdate({ dedupeKey: key, status: 'CANCELLED' }, { $set: { status: 'PENDING', dueAt, attempts: 0, slot, lastError: undefined } }, { new: true });
+      return InterviewReminder.findOneAndUpdate({ dedupeKey: key, status: 'CANCELLED' }, { $set: { status: 'PENDING', dueAt, attempts: 0, slot, lastError: undefined } }, { returnDocument: 'after' });
     }
     throw e;
   }
@@ -166,7 +166,7 @@ const upsertSlot = async ({ studentId, examId, startAt, durationMinutes, teacher
   const slot = await InterviewSlot.findOneAndUpdate(
     { student: student._id, exam: exam._id },
     { $set: { startAt: start, endAt: end, status: 'SCHEDULED', setBy: admin._id, teacher: teacher ? teacher._id : undefined } },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
   // re-scheduling: the not-yet-sent reminders for the old time are cancelled, the new one is created (deduplicated by key)
   await InterviewReminder.updateMany({ student: student._id, exam: exam._id, status: 'PENDING' }, { $set: { status: 'CANCELLED' } });
@@ -177,7 +177,7 @@ const upsertSlot = async ({ studentId, examId, startAt, durationMinutes, teacher
 };
 
 const cancelSlot = async (slotId) => {
-  const slot = await InterviewSlot.findOneAndUpdate({ _id: slotId, status: 'SCHEDULED' }, { $set: { status: 'CANCELLED' } }, { new: true });
+  const slot = await InterviewSlot.findOneAndUpdate({ _id: slotId, status: 'SCHEDULED' }, { $set: { status: 'CANCELLED' } }, { returnDocument: 'after' });
   if (!slot) return false;
   await InterviewReminder.updateMany({ student: slot.student, exam: slot.exam, status: 'PENDING' }, { $set: { status: 'CANCELLED' } });
   return true;
@@ -306,7 +306,7 @@ const processDueReminders = async (now = new Date(), env = process.env) => {
 
   const due = await InterviewReminder.find({ status: 'PENDING', dueAt: { $lte: now }, startAt: { $gt: now } }).limit(50);
   for (const r of due) {
-    const claimed = await InterviewReminder.findOneAndUpdate({ _id: r._id, status: 'PENDING' }, { $set: { status: 'SENDING' }, $inc: { attempts: 1 } }, { new: true });
+    const claimed = await InterviewReminder.findOneAndUpdate({ _id: r._id, status: 'PENDING' }, { $set: { status: 'SENDING' }, $inc: { attempts: 1 } }, { returnDocument: 'after' });
     if (!claimed) continue;                                     // another worker has it
     try {
       const [student, exam, slot] = await Promise.all([User.findById(r.student), OlympiadExam.findById(r.exam), r.slot ? InterviewSlot.findById(r.slot) : null]);

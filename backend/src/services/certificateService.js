@@ -71,7 +71,7 @@ const nextSequence = async (prefix) => {
       const counter = await Counter.findOneAndUpdate(
         { _id: `certificate:${prefix}` },
         { $inc: { seq: 1 } },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       return counter.seq;
     } catch (err) {
@@ -301,7 +301,7 @@ const revokeCertificate = async (certificateNumber, adminId, reason, now = new D
   const updated = await Certificate.findOneAndUpdate(
     { certificateNumber, status: 'VALID' },
     { $set: { status: 'REVOKED', revokedAt: now, revokedBy: adminId, revokeReason: String(reason || '').trim().slice(0, 300) } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (updated) return { certificate: updated, changed: true };
   const current = await Certificate.findOne({ certificateNumber });
@@ -312,7 +312,7 @@ const reinstateCertificate = async (certificateNumber, adminId, now = new Date()
   const updated = await Certificate.findOneAndUpdate(
     { certificateNumber, status: 'REVOKED' },
     { $set: { status: 'VALID', reinstatedAt: now, reinstatedBy: adminId }, $unset: { revokedAt: '', revokeReason: '' } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (updated) return { certificate: updated, changed: true };
   const current = await Certificate.findOne({ certificateNumber });

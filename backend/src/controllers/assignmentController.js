@@ -139,7 +139,7 @@ const gradeSubmission = async (req, res) => {
     const submission = await AssignmentSubmission.findByIdAndUpdate(
       req.params.id,
       { marksObtained, feedback, isGraded: true },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate('student', 'name email');
 
     // Notify student

@@ -127,7 +127,7 @@ const loadOwned = async (req) => {
 
 // Compare-and-set: the write only happens if the document is still in the state the caller saw (an empty $set is never sent)
 const cas = (id, filter, set, extra = {}) =>
-  AIInterview.findOneAndUpdate({ _id: id, ...filter }, { ...(Object.keys(set).length ? { $set: set } : {}), ...extra }, { new: true, lean: true });
+  AIInterview.findOneAndUpdate({ _id: id, ...filter }, { ...(Object.keys(set).length ? { $set: set } : {}), ...extra }, { returnDocument: 'after', lean: true });
 
 const remainingSeconds = (s, t = now()) =>
   (s.deadline ? Math.max(0, Math.ceil((new Date(s.deadline).getTime() - t.getTime()) / 1000)) : null);

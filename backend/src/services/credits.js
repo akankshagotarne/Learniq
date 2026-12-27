@@ -71,14 +71,14 @@ const updateSettings = async (patch, admin) => {
   if (!Object.keys(set).length) throw new CreditError(400, 'NOTHING_TO_UPDATE', 'No valid setting was supplied.');
   await getSettings();
   set.updatedBy = admin._id; set.updatedByName = admin.name;
-  const s = await ReferralSettings.findOneAndUpdate({ key: 'default' }, { $set: set }, { new: true });
+  const s = await ReferralSettings.findOneAndUpdate({ key: 'default' }, { $set: set }, { returnDocument: 'after' });
   return publicSettings(s);
 };
 
 // ── accounts ─────────────────────────────────────────────────────────────────────────────────
 const ensureAccount = async (studentId) => {
   try {
-    return await CreditAccount.findOneAndUpdate({ student: studentId }, { $setOnInsert: { student: studentId, balance: 0 } }, { upsert: true, new: true });
+    return await CreditAccount.findOneAndUpdate({ student: studentId }, { $setOnInsert: { student: studentId, balance: 0 } }, { upsert: true, returnDocument: 'after' });
   } catch (e) {
     if (!isDup(e)) throw e;                    // two requests created it at once: the other one won
     return CreditAccount.findOne({ student: studentId });
@@ -122,7 +122,7 @@ const debit = async (o) => {
   const existing = await CreditTransaction.findOne({ idempotencyKey: o.key });
   if (existing) return { tx: existing, duplicate: true };
   await ensureAccount(o.student);
-  const dec = await CreditAccount.findOneAndUpdate({ student: o.student, balance: { $gte: n } }, { $inc: { balance: -n } }, { new: true });
+  const dec = await CreditAccount.findOneAndUpdate({ student: o.student, balance: { $gte: n } }, { $inc: { balance: -n } }, { returnDocument: 'after' });
   if (!dec) throw new CreditError(409, 'INSUFFICIENT_CREDITS', 'There are not enough exam credits available.');
   try {
     const tx = await CreditTransaction.create(ledgerFields(o));
@@ -228,7 +228,7 @@ const grantBatch = async ({ admin, studentIds, credits, reason, note, requestId,
     }
   }
   const status = failed === 0 && skipped === 0 ? 'COMPLETED' : granted === 0 ? 'FAILED' : 'PARTIAL';
-  const done = await CreditGrantBatch.findOneAndUpdate({ _id: batch._id }, { $set: { results, granted, skipped, failed, totalCredits: (batch.totalCredits || 0) + issued, status, completedAt: new Date() } }, { new: true });
+  const done = await CreditGrantBatch.findOneAndUpdate({ _id: batch._id }, { $set: { results, granted, skipped, failed, totalCredits: (batch.totalCredits || 0) + issued, status, completedAt: new Date() } }, { returnDocument: 'after' });
   return { batch: done || batch, alreadyProcessed: false };
 };
 

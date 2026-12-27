@@ -159,7 +159,7 @@ const update = handler(async (req, res) => {
   // atomic, guarded by the version we validated against (a concurrent save makes this match nothing)
   const guard = { _id: exam._id, ...NOT_ENGINEERING };
   if (exam.updatedAt) guard.updatedAt = exam.updatedAt;
-  const updated = await OlympiadExam.findOneAndUpdate(guard, { $set: next }, { new: true });
+  const updated = await OlympiadExam.findOneAndUpdate(guard, { $set: next }, { returnDocument: 'after' });
   if (!updated) {
     const fresh = await OlympiadExam.findById(exam._id);
     return refuse(409, 'This exam was changed by someone else while you were saving. Reload it and apply your change again.', 'STALE_EXAM', fresh ? { exam: await view(fresh, now, { detail: true }) } : {});

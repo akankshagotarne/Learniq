@@ -136,7 +136,7 @@ async function finalizeCoursePayment(ctx, payment, { razorpayPaymentId, via }) {
       $set: { status: 'completed', razorpayPaymentId, verifiedAt: now, verifiedVia: via },
       $unset: { failureReason: 1, failedBy: 1, archivedAt: 1, archiveReason: 1, reconcileLockUntil: 1, reconcileNextAt: 1, reconcileState: 1, reconcileNote: 1 },
     },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!updated) return { changed: false, payment: await Payment.findById(payment._id) };
 
@@ -181,7 +181,7 @@ async function processRecord(ctx, src, doc, phase) {
   const claimed = await Model.findOneAndUpdate(
     { _id: doc._id, status: expected, reconcileLockUntil: { $not: { $gt: now } }, reconcileNextAt: { $not: { $gt: now } } },
     { $set: { reconcileLockUntil: new Date(now.getTime() + LOCK_MS), reconcileLastAt: now }, $inc: { reconcileAttempts: 1 } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!claimed) return 'skipped';
 

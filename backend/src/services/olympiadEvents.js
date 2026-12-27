@@ -574,7 +574,7 @@ const updateEvent = async (id, body, admin, now = new Date()) => {
   const guard = { _id: event._id };
   if (event.updatedAt) guard.updatedAt = event.updatedAt;
   const set = { ...next, updatedBy: admin._id };
-  const updated = await OlympiadEvent.findOneAndUpdate(guard, { $set: set }, { new: true });
+  const updated = await OlympiadEvent.findOneAndUpdate(guard, { $set: set }, { returnDocument: 'after' });
   if (!updated) throw new EventError(409, 'This event was changed by someone else while you were saving. Reload it and apply your change again.', 'STALE_EVENT');
   // event-level fees / results time reach the exams, which are what the payment and release code read (a published result is never moved)
   const toExams = {};

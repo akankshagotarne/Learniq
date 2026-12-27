@@ -299,7 +299,7 @@ const updateStandard = async (req, res) => {
     if (standard === null) {
       return res.status(400).json({ success: false, code: 'INVALID_STANDARD', message: 'Please choose a standard from 1 to 10, or Others.' });
     }
-    const user = await User.findByIdAndUpdate(req.user._id, { currentStandard: standard }, { new: true, runValidators: true });
+    const user = await User.findByIdAndUpdate(req.user._id, { currentStandard: standard }, { returnDocument: 'after', runValidators: true });
     await referrals.syncStandard(req.user._id, standard); // keeps the Refer & Earn standard snapshot current (never throws)
     res.json({ success: true, message: `${standardLabel(standard)} selected.`, user });
   } catch (error) {
@@ -331,7 +331,7 @@ const updateProfile = async (req, res) => {
     if (standards) updateData.standards = standards;
     if (req.file) updateData.avatar = `/uploads/avatars/${req.file.filename}`;
 
-    const user = await User.findByIdAndUpdate(req.user._id, updateData, { new: true });
+    const user = await User.findByIdAndUpdate(req.user._id, updateData, { returnDocument: 'after' });
     res.json({ success: true, message: 'Profile updated!', user });
   } catch (error) {
     const raced = identity.conflictsFromDuplicateKeyError(error);

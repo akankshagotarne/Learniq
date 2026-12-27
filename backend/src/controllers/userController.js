@@ -264,7 +264,7 @@ const updateUserAdmin = async (req, res) => {
       }
     }
 
-    const user = await User.findByIdAndUpdate(req.params.id, update, { new: true }).select('-password');
+    const user = await User.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after' }).select('-password');
     if (revoke) await require('../services/authSessions').endAllSessions(req.params.id, 'access_revoked').catch(() => {});
     res.json({ success: true, user });
   } catch (error) {
