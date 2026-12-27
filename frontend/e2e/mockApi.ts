@@ -334,7 +334,7 @@ const respond = (method: string, path: string, role: Role): Json | null => {
 };
 
 /** Generic answer for anything without a fixture: an empty, successful list. */
-const EMPTY = { success: true, courses: [], sessions: [], exams: [], users: [], students: [], notifications: [], tickets: [], payments: [], doubts: [], quizzes: [], assignments: [], lectures: [], certificates: [], total: 0, totalPages: 1 };
+const EMPTY = { success: true, courses: [], sessions: [], exams: [], users: [], students: [], notifications: [], tickets: [], payments: [], doubts: [], quizzes: [], assignments: [], lectures: [], certificates: [], enrollments: [], total: 0, totalPages: 1 };
 
 export interface MockLog { method: string; path: string }
 
